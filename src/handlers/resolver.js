@@ -49,4 +49,16 @@ defineFor('updateStock', ({ storeId, itemKey, ...count }, actor) => directory.up
 defineFor('setStoreOpen', ({ storeId, open }, actor) => directory.setOpen(storeId, open, actor));
 defineFor('setManager', ({ storeId, accountId }, actor) => directory.setManager(storeId, accountId, actor));
 
+/** The transfer, report or incident behind the ticket being viewed. */
+define('getTicket', async (_, { accountId, extension }) => {
+  const view = await directory.overview(await actorFor(accountId));
+  const mine = (doc) => doc.issueKey === extension.issue.key;
+  return {
+    request: view.requests.find(mine) ?? null,
+    incident: view.incidents.find(mine) ?? null,
+    report: view.reports.find(mine) ?? null,
+    stores: view.stores.map(({ id, name, canAct }) => ({ id, name, canAct })),
+  };
+});
+
 export const handler = resolver.getDefinitions();
