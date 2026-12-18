@@ -1,0 +1,32 @@
+import { randomUUID } from 'node:crypto';
+import { createJira } from './adapters/jira.js';
+import { createRepository } from './adapters/repository.js';
+import { invalid } from './domain/errors.js';
+import { createDirectory } from './services/directory.js';
+import { createIncidents } from './services/incidents.js';
+import { createIntake } from './services/intake.js';
+import { createContext } from './services/network.js';
+import { createTransfers } from './services/transfers.js';
+
+export const repository = createRepository();
+
+export const findSettings = () => repository.get('settings', 'main');
+
+async function requireSettings() {
+  const settings = await findSettings();
+  if (!settings) throw invalid('Store Signal is not set up yet. A Jira admin can open the app to finish setup.');
+  return settings;
+}
+
+const ctx = createContext({ repository, jira: createJira(requireSettings), newId: () => randomUUID() });
+
+export const transfers = createTransfers(ctx);
+export const incidents = createIncidents(ctx, transfers);
+export const intake = createIntake(ctx, transfers, incidents);
+export const directory = createDirectory(ctx);
+
+/** Identity always comes from Forge, never from chat or page input. */
+export async function actorFor(accountId) {
+  const settings = await requireSettings();
+  return { accountId, isHeadOffice: Boolean(accountId) && settings.headOffice.includes(accountId) };
+}
