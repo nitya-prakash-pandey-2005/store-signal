@@ -50,3 +50,12 @@ test('giving back a loan never makes the count negative', () => {
   assert.equal(inventory.giveBack(stock(), 'paneer', 4).items.paneer.quantity, 6);
   assert.equal(inventory.giveBack(stock(), 'paneer', 40).items.paneer.quantity, 0);
 });
+
+test('finds stores with low shelves and old counts', () => {
+  assert.equal(inventory.isLow(stock()), false);
+  assert.equal(inventory.isLow(stock({ quantity: 2 })), true);
+  const day = 24 * 3600_000;
+  assert.equal(inventory.needsCount({ countedAt: 0 }, 1), true);
+  assert.equal(inventory.needsCount({ countedAt: day }, day * 2), false);
+  assert.equal(inventory.needsCount({ countedAt: day }, day * 2 + 1), true);
+});

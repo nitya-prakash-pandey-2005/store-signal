@@ -78,3 +78,11 @@ export function giveBack(stock, itemKey, quantity) {
   if (!entry) return stock;
   return withEntry(stock, itemKey, { quantity: Math.max(0, entry.quantity - quantity) });
 }
+
+/** True when anything on the shelf is below the store's own minimum. */
+export const isLow = (stock) => Object.values(stock.items).some((i) => i.quantity < i.minimum);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Old counts make matching unreliable, so stores should count every day. */
+export const needsCount = (stock, now) => !stock.countedAt || now - stock.countedAt > DAY_MS;

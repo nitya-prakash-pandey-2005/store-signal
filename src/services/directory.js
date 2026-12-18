@@ -13,7 +13,10 @@ export function createDirectory(ctx) {
   async function updateStock(storeId, itemKey, count, actor) {
     requireStoreAccess(actor, await ctx.store(storeId));
     if (!findItem(itemKey)) throw invalid('That item is not in the catalogue.');
-    return repository.update('stock', storeId, (stock) => recordCount(stock, itemKey, count));
+    return repository.update('stock', storeId, (stock) => ({
+      ...recordCount(stock, itemKey, count),
+      countedAt: ctx.now(),
+    }));
   }
 
   /** Adds a store with empty shelves. Its manager then records the first count. */
