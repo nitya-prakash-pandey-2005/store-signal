@@ -26,3 +26,13 @@ test('reads batch numbers', () => {
   assert.equal(parse.matchBatch('batch no. 77'), '77');
   assert.equal(parse.matchBatch('the whole batch is sour'), undefined);
 });
+
+test('builds a structured shortage', () => {
+  const t = parse.parseTicket('Aundh needs 5 kg paneer by 6 pm', stores);
+  assert.deepEqual([t.type, t.storeId, t.itemKey, t.quantity, t.missing], ['shortage', 'c', 'paneer', 5, []]);
+});
+
+test('lists missing details', () => {
+  assert.deepEqual(parse.parseTicket('we are out of paneer', stores).missing, ['store', 'quantity']);
+  assert.deepEqual(parse.parseTicket('Aundh food smells sour', stores).missing, ['item']);
+});

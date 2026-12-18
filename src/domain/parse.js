@@ -33,3 +33,18 @@ export const matchCategory = (text) => CATEGORY_WORDS.find(([, words]) => words.
 
 export const matchBatch = (text) =>
   String(text ?? '').match(/\bbatch\s*(?:no\.?|number|#|:)?\s*([a-z]*-?\d[\w-]*)/i)?.[1].toUpperCase();
+
+/** Turns ticket text into structured fields and lists what is still missing. */
+export function parseTicket(text, stores) {
+  const store = matchStore(text, stores);
+  const item = matchItem(text);
+  const category = matchCategory(text);
+  const fields = { storeId: store?.id, itemKey: item?.key, batch: matchBatch(text) };
+  if (category) {
+    const missing = [!store && 'store', category === 'food-safety' && !item && 'item'];
+    return { type: 'problem', ...fields, category, missing: missing.filter(Boolean) };
+  }
+  const quantity = matchQuantity(text);
+  const missing = [!store && 'store', !item && 'item', !(quantity > 0) && 'quantity'].filter(Boolean);
+  return { type: 'shortage', ...fields, quantity, unit: findItem(item?.key)?.unit, missing };
+}
