@@ -1,0 +1,62 @@
+# Store Signal
+
+Store Signal connects the locations of a food store chain through Jira Service Management and Rovo. A store describes a problem in plain words. The app then finds help at a nearby store, or spots that several stores have the same problem and warns the whole chain.
+
+Built with Atlassian Forge for Codegeist 2026.
+
+## What it does
+
+| Operation | How it works |
+| --- | --- |
+| Store directory | Stores, areas, managers and opening status in one place |
+| Stock sharing | Asks the nearest store that can cover the whole request |
+| Equipment sharing | Uses the same flow for mixers, printers and cooktops |
+| Staff sharing | Uses the same flow for cooks, cashiers and helpers |
+| Transfers | Tracks each request until the receiving store confirms |
+| Common problems | Joins similar tickets into one chain-wide incident |
+| Alerts | Head office approves a message and every store confirms it |
+| Moving orders | Finds a store with spare order capacity |
+| Approval and escalation | Asks the next store after a decline or 15 minutes of silence |
+| Head office view | Map, requests, incidents, stock and costs on one page |
+
+**Unsafe stock is never shared.** One food safety report holds the reported batch at every store. Open transfers that use it are moved to a safe store.
+
+## Where to find it in Jira
+
+- **Rovo agent:** chat with Store Signal to report, reply and check status
+- **Apps menu:** the head office page
+- **Dashboard gadget:** open incidents and requests
+- **Ticket panel:** accept, decline, send and receive from the ticket
+
+## Set up
+
+You need Node.js 22, the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) and a Jira site with a service project.
+
+```sh
+npm install
+npm --prefix static/dashboard install
+npm --prefix static/dashboard run build
+forge register
+forge deploy
+forge install
+```
+
+Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load a sample network of 40 stores in Pune.
+
+## Develop
+
+```sh
+npm test                               # run all tests
+npm --prefix static/dashboard run dev  # preview the dashboard without Jira
+```
+
+The local preview runs the real services on in-memory sample data.
+
+## Limits
+
+- Sample stores, stock, unit costs and coordinates are made up for the demo.
+- Stock levels come from manual counts. No POS is connected yet.
+- Moving orders reserves capacity and tracks the work. It does not change orders in delivery apps.
+- Distances are straight lines, not driving routes.
+
+See [docs/architecture.md](docs/architecture.md) for the design.
