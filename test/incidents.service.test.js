@@ -25,3 +25,21 @@ test('one food safety report already protects open transfers', async () => {
   await incidents.reportProblem(sour('baner'), managerOf('baner'));
   assert.equal((await repository.get('request', id)).donorId, 'aundh');
 });
+
+test('two stores with the same bad batch become one incident', async () => {
+  const { incidents, repository, jira } = await setup();
+  assert.equal((await incidents.reportProblem(sour('baner'), headOffice)).incidentId, null);
+  const second = await incidents.reportProblem(sour('kothrud', { batch: 'pn-1' }), headOffice);
+  const incident = await repository.get('incident', second.incidentId);
+  assert.deepEqual(incident.storeIds, ['baner', 'kothrud']);
+  assert.equal(jira.calls.filter(([name]) => name === 'link').length, 2);
+  const third = await incidents.reportProblem(sour('aundh'), headOffice);
+  assert.equal(third.incidentId, incident.id);
+});
+
+test('different batches stay separate', async () => {
+  const { incidents, repository } = await setup();
+  await incidents.reportProblem(sour('baner'), headOffice);
+  await incidents.reportProblem(sour('aundh', { batch: 'PN-2' }), headOffice);
+  assert.equal((await repository.list('incident')).length, 0);
+});
