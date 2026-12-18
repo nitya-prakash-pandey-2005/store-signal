@@ -2,6 +2,7 @@ import ForgeReconciler, { Button, ButtonGroup, Inline, Lozenge, SectionMessage, 
 import React, { useCallback, useEffect, useState } from 'react';
 import { describeAmount } from '../domain/catalogue.js';
 import { describeStatus, isOnLoan } from '../domain/requests.js';
+import { SEVERITY, currentSeverity } from '../domain/severity.js';
 import { call } from './api.js';
 
 /** Next steps by status: endpoint, button text and the store that must act. */
@@ -52,10 +53,14 @@ function Panel() {
     setBusy(false);
   };
 
+  const tracked = ticket && (ticket.incident ?? ticket.request ?? ticket.report);
+  const level = tracked && currentSeverity(tracked);
+
   return (
     <Stack space="space.150">
       {error && <SectionMessage appearance="warning"><Text>{error}</Text></SectionMessage>}
       {!ticket && !error && <Spinner label="Loading" />}
+      {level && <Text>Severity: {SEVERITY[level].name}. Solve within {SEVERITY[level].targetText}.</Text>}
       {ticket?.request && <Transfer request={ticket.request} stores={ticket.stores} busy={busy} act={act} />}
       {ticket?.incident && (
         <Text>
