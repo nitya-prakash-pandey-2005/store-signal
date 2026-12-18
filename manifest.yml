@@ -76,6 +76,14 @@ modules:
     - key: five-minute-checks
       function: run-checks
       interval: fiveMinute
+  rovo:mcp:
+    - key: store-signal-mcp
+      name: Store Signal
+      tools:
+        - find-nearby-help
+        - get-network-status
+        - report-shortage
+        - report-problem
   action:
     - key: find-nearby-help
       name: Find nearby help
