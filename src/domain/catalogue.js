@@ -1,0 +1,26 @@
+/** Everything stores can share. One matching engine serves all four kinds. */
+export const KINDS = Object.freeze({
+  STOCK: 'stock',
+  EQUIPMENT: 'equipment',
+  STAFF: 'staff',
+  ORDERS: 'orders',
+});
+
+const item = (key, name, kind, unit, unitCost, aliases = []) =>
+  Object.freeze({ key, name, kind, unit, unitCost, aliases });
+
+/** Unit costs are sample values in INR, used only to estimate transfer cost. */
+export const CATALOGUE = Object.freeze([
+  item('paneer', 'Paneer', KINDS.STOCK, 'kg', 360),
+  item('chicken', 'Chicken', KINDS.STOCK, 'kg', 240),
+  item('rice', 'Rice', KINDS.STOCK, 'kg', 70, ['basmati']),
+  item('flour', 'Flour', KINDS.STOCK, 'kg', 45, ['atta', 'maida']),
+  item('cooking-oil', 'Cooking oil', KINDS.STOCK, 'litre', 150, ['oil']),
+  item('milk', 'Milk', KINDS.STOCK, 'litre', 60, ['doodh']),
+  item('tomato', 'Tomato', KINDS.STOCK, 'kg', 40, ['tomatoes', 'tamatar']),
+  item('onion', 'Onion', KINDS.STOCK, 'kg', 35, ['onions', 'pyaz']),
+]);
+
+const byKey = new Map(CATALOGUE.map((entry) => [entry.key, entry]));
+
+export const findItem = (key) => byKey.get(key);
