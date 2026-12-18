@@ -38,6 +38,10 @@ async function seed() {
 }
 const ready = seed();
 
+const people = ['Asha Kulkarni', 'Rohan Patil', 'Meera Joshi'].map((name, i) => ({ accountId: `demo-${i}`, name }));
+const nameOf = (id) => people.find((p) => p.accountId === id)?.name ?? 'You';
+let headOffice = [{ accountId: 'local-user', name: 'You' }];
+
 const endpoints = {
   getSetup: () => ({ ready: true, projectKey: 'QFS', isAdmin: true, projects: [] }),
   getOverview: () => directory.overview(actor),
@@ -56,6 +60,16 @@ const endpoints = {
   resolveIncident: ({ id, note }) => incidents.resolve(id, note, actor),
   resolveReport: ({ id }) => incidents.resolveReport(id, actor),
   updateStock: ({ storeId, itemKey, ...count }) => directory.updateStock(storeId, itemKey, count, actor),
+  searchUsers: ({ query }) => people.filter((p) => p.name.toLowerCase().includes(query.toLowerCase())),
+  setManager: ({ storeId, accountId }) => directory.setManager(storeId, accountId, nameOf(accountId), actor),
+  addStore: (p) => directory.addStore(p, actor),
+  getHeadOffice: () => headOffice,
+  addHeadOffice: ({ accountId }) => (headOffice = [...headOffice, { accountId, name: nameOf(accountId) }]),
+  removeHeadOffice: ({ accountId }) => {
+    if (headOffice.length === 1) throw new Error('At least one person must stay in head office.');
+    headOffice = headOffice.filter((p) => p.accountId !== accountId);
+    return headOffice;
+  },
   setStoreOpen: ({ storeId, open }) => directory.setOpen(storeId, open, actor),
 };
 

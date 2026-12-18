@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CATALOGUE, withUnit } from '../../../src/domain/catalogue.js';
 import { batchesOf, spareQuantity } from '../../../src/domain/inventory.js';
 import { isHeld } from '../../../src/domain/safety.js';
+import { PersonPicker } from './PersonPicker.jsx';
 
 function Count({ entry, item, busy, canAct, onSave }) {
   const [value, setValue] = useState(String(entry.quantity));
@@ -30,6 +31,15 @@ export function StorePanel({ network, storeId, run, busy }) {
           </button>
         )}
       </div>
+      <p className="manager">
+        Manager: {store.managerName ?? 'Not assigned'}
+        {network.isHeadOffice && store.managerAccountId && (
+          <button className="link" disabled={busy} onClick={() => run('setManager', { storeId, accountId: null }, 'Manager removed.')}>Remove</button>
+        )}
+      </p>
+      {network.isHeadOffice && !store.managerAccountId && (
+        <PersonPicker key={storeId} label="Assign a manager" busy={busy} onPick={(p) => run('setManager', { storeId, accountId: p.accountId }, `${p.name} now manages ${store.area}.`)} />
+      )}
       {!store.open && <p className="empty">This store is closed, so it will not be asked to help.</p>}
       <div className="table-wrap">
         <table>

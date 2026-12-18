@@ -118,3 +118,7 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 
 @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); } .map-side { position: static; } }
 @media (max-width: 480px) { .app { padding: 16px; } .store text { font-size: 18px; } }
+
+.manager { display: flex; gap: 10px; margin-bottom: 10px; }
+.picker { display: grid; gap: 6px; margin-bottom: 16px; max-width: 360px; }
+.picker label { font-weight: 500; }
