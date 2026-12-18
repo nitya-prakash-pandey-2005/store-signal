@@ -12,3 +12,21 @@ test('reports about different batches have different signatures', () => {
     incidents.signature(report('2', 'b', 0, { batch: 'P2' })),
   );
 });
+
+test('groups recent reports and ignores old or grouped ones', () => {
+  const now = incidents.WINDOW_MS * 2;
+  const fresh = report('1', 'a', now);
+  const found = incidents.relatedReports(fresh, [
+    fresh,
+    report('2', 'b', now - 1000),
+    report('3', 'c', 0),
+    report('4', 'd', now, { incidentId: 'i1' }),
+  ]);
+  assert.deepEqual(found.map((r) => r.id), ['1', '2']);
+});
+
+test('repeated reports from one store are not chain-wide', () => {
+  assert.equal(incidents.isChainWide([report('1', 'a', 0), report('2', 'a', 1)]), false);
+  assert.equal(incidents.isChainWide([report('1', 'a', 0), report('2', 'b', 1)]), true);
+  assert.equal(incidents.isChainWide([]), false);
+});
