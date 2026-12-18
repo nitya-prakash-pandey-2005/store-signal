@@ -22,12 +22,9 @@ export function createSetup({ repository, isJiraAdmin }) {
     const existing = new Set((await repository.list('store')).map((s) => s.id));
     const missing = sampleStores().filter((s) => !existing.has(s.id));
     const stock = new Map(sampleStock().map((s) => [s.storeId, s]));
-    await Promise.all(
-      missing.map(async (store) => {
-        await repository.update('stock', store.id, () => stock.get(store.id));
-        await repository.create('store', store.id, store);
-      }),
-    );
+    // Stock first: a store must never appear before its shelves exist.
+    await repository.createMany('stock', missing.map((s) => [s.id, stock.get(s.id)]));
+    await repository.createMany('store', missing.map((s) => [s.id, s]));
     return { added: missing.length };
   }
 

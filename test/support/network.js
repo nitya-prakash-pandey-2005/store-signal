@@ -5,8 +5,8 @@ export const headOffice = { accountId: 'hq', isHeadOffice: true };
 export const managerOf = (id) => ({ accountId: `m-${id}` });
 
 const shelf = (quantity, batch) => ({
-  paneer: { quantity, minimum: 3, reserved: 0, batch },
-  mixer: { quantity: quantity > 1 ? 2 : 1, minimum: 1, reserved: 0, batch: null },
+  beef: { quantity, minimum: 3, reserved: 0, batch },
+  fryer: { quantity: quantity > 1 ? 2 : 1, minimum: 1, reserved: 0, batch: null },
   'order-capacity': { quantity, minimum: 3, reserved: 0, batch: null },
 });
 

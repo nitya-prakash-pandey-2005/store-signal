@@ -10,39 +10,39 @@ test('picks the longest matching store name', () => {
 });
 
 test('reads quantities but not times', () => {
-  assert.equal(parse.matchQuantity('need 5 kg paneer by 6 pm'), 5);
-  assert.equal(parse.matchQuantity('need 2.5kg paneer'), 2.5);
-  assert.equal(parse.matchQuantity('paneer needed by 6 pm'), undefined);
+  assert.equal(parse.matchQuantity('need 5 lb beef by 6 pm'), 5);
+  assert.equal(parse.matchQuantity('need 2.5lb beef'), 2.5);
+  assert.equal(parse.matchQuantity('beef needed by 6 pm'), undefined);
 });
 
 test('recognises the type of problem', () => {
-  assert.equal(parse.matchCategory('Paneer smells sour'), 'food-safety');
+  assert.equal(parse.matchCategory('Beef smells sour'), 'food-safety');
   assert.equal(parse.matchCategory('Billing is down'), 'pos-it');
-  assert.equal(parse.matchCategory('We need 5 kg rice'), undefined);
+  assert.equal(parse.matchCategory('We need 5 lb rice'), undefined);
 });
 
 test('reads batch numbers', () => {
-  assert.equal(parse.matchBatch('sour paneer, batch pn-204'), 'PN-204');
+  assert.equal(parse.matchBatch('sour beef, batch pn-204'), 'PN-204');
   assert.equal(parse.matchBatch('batch no. 77'), '77');
   assert.equal(parse.matchBatch('the whole batch is sour'), undefined);
 });
 
 test('builds a structured shortage', () => {
-  const t = parse.parseTicket('Aundh needs 5 kg paneer by 6 pm', stores);
-  assert.deepEqual([t.type, t.storeId, t.itemKey, t.quantity, t.missing], ['shortage', 'c', 'paneer', 5, []]);
+  const t = parse.parseTicket('Aundh needs 5 lb beef by 6 pm', stores);
+  assert.deepEqual([t.type, t.storeId, t.itemKey, t.quantity, t.missing], ['shortage', 'c', 'beef', 5, []]);
 });
 
 test('lists missing details', () => {
-  assert.deepEqual(parse.parseTicket('we are out of paneer', stores).missing, ['store', 'quantity']);
+  assert.deepEqual(parse.parseTicket('we are out of beef', stores).missing, ['store', 'quantity']);
   assert.deepEqual(parse.parseTicket('Aundh food smells sour', stores).missing, ['item']);
 });
 
-const seen = (over) => ({ kind: 'food-safety', itemKey: 'paneer', batch: 'PA-201', storeText: '', description: 'Mould', ...over });
+const seen = (over) => ({ kind: 'food-safety', itemKey: 'beef', batch: 'PA-201', storeText: '', description: 'Mould', ...over });
 
 test('a photo completes a short message', () => {
   const written = parse.parseTicket('Aundh, please look', stores);
   const facts = parse.mergeFacts(written, seen(), stores);
-  assert.deepEqual([facts.type, facts.category, facts.storeId, facts.itemKey, facts.batch, facts.missing], ['problem', 'food-safety', 'c', 'paneer', 'PA-201', []]);
+  assert.deepEqual([facts.type, facts.category, facts.storeId, facts.itemKey, facts.batch, facts.missing], ['problem', 'food-safety', 'c', 'beef', 'PA-201', []]);
 });
 
 test('written details win over the photo', () => {
@@ -52,6 +52,6 @@ test('written details win over the photo', () => {
 });
 
 test('an unclear photo changes nothing', () => {
-  const written = parse.parseTicket('Aundh needs 5 kg paneer', stores);
+  const written = parse.parseTicket('Aundh needs 5 lb beef', stores);
   assert.equal(parse.mergeFacts(written, seen({ kind: 'unclear' }), stores), written);
 });

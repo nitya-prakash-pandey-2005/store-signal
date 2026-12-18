@@ -7,7 +7,7 @@ import { STATUS, isOnLoan } from './requests.js';
  */
 export const OPERATIONS = Object.freeze([
   { key: 'stock', name: 'Stock sharing', about: 'Get ingredients from a nearby store', matches: ofKind('stock') },
-  { key: 'equipment', name: 'Equipment sharing', about: 'Borrow a mixer, printer or cooktop', matches: ofKind('equipment') },
+  { key: 'equipment', name: 'Equipment sharing', about: 'Borrow a fryer, printer or grill', matches: ofKind('equipment') },
   { key: 'staff', name: 'Staff sharing', about: 'Borrow a cook, cashier or helper', matches: ofKind('staff') },
   { key: 'orders', name: 'Moving orders', about: 'Send orders to a store with free capacity', matches: ofKind('orders') },
   {

@@ -11,8 +11,8 @@ test('every kind of sharing has at least one item', () => {
 });
 
 test('finds an item by name or alias', () => {
-  assert.equal(matchItem('We are out of PANEER!').key, 'paneer');
-  assert.equal(matchItem('need atta today').key, 'flour');
+  assert.equal(matchItem('We are out of BEEF!').key, 'beef');
+  assert.equal(matchItem('need cheddar today').key, 'cheese');
 });
 
 test('does not match part of a word', () => {
@@ -24,9 +24,9 @@ test('returns undefined for unknown keys', () => {
 });
 
 test('describes amounts in natural words', () => {
-  assert.equal(describeAmount('paneer', 5), '5 kg of paneer');
-  assert.equal(describeAmount('milk', 1), '1 litre of milk');
+  assert.equal(describeAmount('beef', 5), '5 lb of beef');
+  assert.equal(describeAmount('milk', 1), '1 gallon of milk');
   assert.equal(describeAmount('cook', 1), '1 cook');
-  assert.equal(describeAmount('mixer', 2), '2 mixer grinders');
+  assert.equal(describeAmount('fryer', 2), '2 fryers');
   assert.equal(describeAmount('order-capacity', 20), 'capacity for 20 orders per hour');
 });

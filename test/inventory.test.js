@@ -11,44 +11,44 @@ test('spare quantity keeps the minimum and reservations', () => {
   assert.equal(inventory.spareQuantity(undefined), 0);
 });
 
-const stock = (over) => ({ storeId: 'a', version: 1, items: { paneer: entry(over) } });
+const stock = (over) => ({ storeId: 'a', version: 1, items: { beef: entry(over) } });
 
 test('reserving twice cannot promise the same stock', () => {
-  const held = inventory.reserve(stock(), 'paneer', 5);
-  assert.equal(held.items.paneer.reserved, 5);
-  assert.throws(() => inventory.reserve(held, 'paneer', 5), { code: 'CONFLICT' });
+  const held = inventory.reserve(stock(), 'beef', 5);
+  assert.equal(held.items.beef.reserved, 5);
+  assert.throws(() => inventory.reserve(held, 'beef', 5), { code: 'CONFLICT' });
 });
 
 test('releasing a hold makes the stock spare again', () => {
-  const held = inventory.reserve(stock(), 'paneer', 5);
-  assert.equal(inventory.spareQuantity(inventory.release(held, 'paneer', 5).items.paneer), 7);
+  const held = inventory.reserve(stock(), 'beef', 5);
+  assert.equal(inventory.spareQuantity(inventory.release(held, 'beef', 5).items.beef), 7);
 });
 
 test('dispatch lowers the quantity and clears the hold', () => {
-  const sent = inventory.dispatch(inventory.reserve(stock(), 'paneer', 5), 'paneer', 5);
-  assert.deepEqual([sent.items.paneer.quantity, sent.items.paneer.reserved], [5, 0]);
+  const sent = inventory.dispatch(inventory.reserve(stock(), 'beef', 5), 'beef', 5);
+  assert.deepEqual([sent.items.beef.quantity, sent.items.beef.reserved], [5, 0]);
 });
 
 test('receiving remembers every batch on the shelf', () => {
-  const mixed = inventory.receive(stock({ batch: 'P1' }), 'paneer', 2, 'P2').items.paneer;
+  const mixed = inventory.receive(stock({ batch: 'P1' }), 'beef', 2, 'P2').items.beef;
   assert.equal(mixed.quantity, 12);
   assert.equal(mixed.batch, null);
   assert.deepEqual(inventory.batchesOf(mixed), ['P1', 'P2']);
 });
 
 test('receiving into an empty shelf keeps only the new batch', () => {
-  const fresh = inventory.receive(stock({ quantity: 0, batch: 'P1' }), 'paneer', 2, 'P2');
-  assert.deepEqual(inventory.batchesOf(fresh.items.paneer), ['P2']);
+  const fresh = inventory.receive(stock({ quantity: 0, batch: 'P1' }), 'beef', 2, 'P2');
+  assert.deepEqual(inventory.batchesOf(fresh.items.beef), ['P2']);
 });
 
 test('a manual count rejects negative numbers', () => {
-  assert.throws(() => inventory.recordCount(stock(), 'paneer', { quantity: -1 }), /zero or more/);
-  assert.equal(inventory.recordCount(stock(), 'paneer', { quantity: 4 }).items.paneer.minimum, 3);
+  assert.throws(() => inventory.recordCount(stock(), 'beef', { quantity: -1 }), /zero or more/);
+  assert.equal(inventory.recordCount(stock(), 'beef', { quantity: 4 }).items.beef.minimum, 3);
 });
 
 test('giving back a loan never makes the count negative', () => {
-  assert.equal(inventory.giveBack(stock(), 'paneer', 4).items.paneer.quantity, 6);
-  assert.equal(inventory.giveBack(stock(), 'paneer', 40).items.paneer.quantity, 0);
+  assert.equal(inventory.giveBack(stock(), 'beef', 4).items.beef.quantity, 6);
+  assert.equal(inventory.giveBack(stock(), 'beef', 40).items.beef.quantity, 0);
 });
 
 test('finds stores with low shelves and old counts', () => {

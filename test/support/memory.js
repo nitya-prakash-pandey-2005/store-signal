@@ -9,6 +9,7 @@ export function memoryRepository() {
       if (docs.has(key(kind, id))) throw new Error(`${key(kind, id)} already exists`);
       docs.set(key(kind, id), copy(body));
     },
+    createMany: async (kind, entries) => entries.forEach(([id, body]) => docs.set(key(kind, id), copy(body))),
     list: async (kind) =>
       [...docs].filter(([k]) => k.startsWith(`${kind}:`)).map(([, body]) => copy(body)),
     update: async (kind, id, change) => {

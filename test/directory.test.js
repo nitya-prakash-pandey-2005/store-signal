@@ -10,9 +10,9 @@ async function setup() {
 
 test('managers update their own stock only', async () => {
   const { directory } = await setup();
-  const stock = await directory.updateStock('baner', 'paneer', { quantity: 8 }, managerOf('baner'));
-  assert.equal(stock.items.paneer.quantity, 8);
-  await assert.rejects(directory.updateStock('baner', 'paneer', { quantity: 8 }, managerOf('aundh')));
+  const stock = await directory.updateStock('baner', 'beef', { quantity: 8 }, managerOf('baner'));
+  assert.equal(stock.items.beef.quantity, 8);
+  await assert.rejects(directory.updateStock('baner', 'beef', { quantity: 8 }, managerOf('aundh')));
 });
 
 test('only head office assigns managers', async () => {
@@ -35,6 +35,6 @@ test('head office adds a store once, with valid details', async () => {
   await assert.rejects(directory.addStore(place, managerOf('baner')), { code: 'FORBIDDEN' });
   await assert.rejects(directory.addStore({ ...place, lat: 200 }, headOffice), /latitude/);
   assert.equal((await directory.addStore(place, headOffice)).id, 'bhugaon-road');
-  assert.equal((await repository.get('stock', 'bhugaon-road')).items.paneer.quantity, 0);
+  assert.equal((await repository.get('stock', 'bhugaon-road')).items.beef.quantity, 0);
   await assert.rejects(directory.addStore(place, headOffice), { code: 'CONFLICT' });
 });

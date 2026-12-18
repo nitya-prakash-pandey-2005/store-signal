@@ -21,6 +21,17 @@ export function createRepository(storage = kvs) {
     await entity().set(keyOf(kind, id), wrap(kind, body, 1), { keyPolicy: 'FAIL_IF_EXISTS' });
   }
 
+  /** Adds many new documents with few requests. Storage takes 25 at a time. */
+  async function createMany(kind, entries) {
+    for (let i = 0; i < entries.length; i += 25) {
+      const items = entries
+        .slice(i, i + 25)
+        .map(([id, body]) => ({ key: keyOf(kind, id), value: wrap(kind, body, 1), entityName: ENTITY }));
+      const { failedKeys } = await storage.batchSet(items);
+      if (failedKeys.length) throw new Error(`${failedKeys.length} ${kind} documents were not saved`);
+    }
+  }
+
   async function update(kind, id, change) {
     for (let attempt = 1; ; attempt += 1) {
       const current = await read(kind, id);
@@ -58,5 +69,5 @@ export function createRepository(storage = kvs) {
     return bodies;
   }
 
-  return { get, create, update, list };
+  return { get, create, createMany, update, list };
 }

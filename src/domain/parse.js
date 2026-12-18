@@ -10,7 +10,7 @@ export function matchStore(text, stores) {
     .sort((a, b) => b.area.length - a.area.length)[0];
 }
 
-/** Reads a quantity such as "5 kg" or "need 2 cooks". Ignores clock times. */
+/** Reads a quantity such as "5 lb" or "need 2 cooks". Ignores clock times. */
 export function matchQuantity(text) {
   const found = String(text ?? '').match(
     /(?:^|\s)(\d+(?:\.\d+)?)(?!\s*(?:am|pm|:|\.\d|minutes?|hours?|stores?))(?=\s|[a-z]|$|[,.])/i,
@@ -19,13 +19,13 @@ export function matchQuantity(text) {
 }
 
 const CATEGORY_WORDS = [
-  ['food-safety', /\b(sour|spoil(?:ed|t)?|rotten|smells?|mould|mold|stale|expired|contaminat\w*|khatt?a)\b/i],
+  ['food-safety', /\b(sour|spoil(?:ed|t)?|rotten|smells?|mould|mold|stale|expired|contaminat\w*)\b/i],
   ['pos-it', /\b(pos|billing|internet|wifi|login|software)\b/i],
-  ['payment', /\b(upi|payment|refund|card machine)\b/i],
-  ['online-orders', /\b(swiggy|zomato|online orders?)\b/i],
+  ['payment', /\b(payment|refund|card (?:reader|machine))\b/i],
+  ['online-orders', /\b(delivery app|online orders?)\b/i],
   ['equipment', /\b(fridge|freezer|oven|broken|not working|repair)\b/i],
   ['supply', /\b(late delivery|delivery (?:is )?late|not delivered|damaged)\b/i],
-  ['building', /\b(electricity|power|water|leak\w*|licen[cs]e|fssai|pest\w*)\b/i],
+  ['building', /\b(electricity|power|water|leak\w*|licen[cs]e|pest\w*)\b/i],
   ['complaint', /\b(complain\w*|customer)\b/i],
 ];
 

@@ -31,7 +31,7 @@ const StoreField = ({ stores, initial }) => (
 );
 
 export function ShortageForm({ stores, initialStore, busy, onClose, onSubmit }) {
-  const [itemKey, setItemKey] = useState('paneer');
+  const [itemKey, setItemKey] = useState('beef');
   return (
     <Dialog title="Request help" submitText="Create request" busy={busy} onClose={onClose}
       onSubmit={(f) => onSubmit({ ...f, blocking: f.blocking === 'on', quantity: Number(f.quantity), neededBy: f.neededBy || undefined })}>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { rupees } from './format.js';
+import { dollars } from './format.js';
 
 /** Estimated goods value between stores, from finished transfers only. */
 export function Balances({ network }) {
@@ -15,7 +15,7 @@ export function Balances({ network }) {
             <thead><tr><th scope="col">Store</th><th scope="col">Balance</th></tr></thead>
             <tbody>
               {rows.map(([id, value]) => (
-                <tr key={id}><th scope="row">{area(id)}</th><td>{value > 0 ? `Is owed ${rupees(value)}` : `Owes ${rupees(-value)}`}</td></tr>
+                <tr key={id}><th scope="row">{area(id)}</th><td>{value > 0 ? `Is owed ${dollars(value)}` : `Owes ${dollars(-value)}`}</td></tr>
               ))}
             </tbody>
           </table>

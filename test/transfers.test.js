@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createTransfers } from '../src/services/transfers.js';
 import { headOffice, managerOf, testNetwork } from './support/network.js';
 
-const shortage = { storeId: 'kothrud', itemKey: 'paneer', quantity: 5 };
+const shortage = { storeId: 'kothrud', itemKey: 'beef', quantity: 5 };
 
 async function setup() {
   const net = await testNetwork();
@@ -34,16 +34,16 @@ test('accepting reserves the stock at the giving store', async () => {
   const { id } = await transfers.report(shortage, headOffice);
   await assert.rejects(transfers.accept(id, managerOf('aundh')), { code: 'FORBIDDEN' });
   assert.equal((await transfers.accept(id, managerOf('baner'))).status, 'APPROVED');
-  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 5);
+  assert.equal((await repository.get('stock', 'baner')).items.beef.reserved, 5);
   await assert.rejects(transfers.accept(id, managerOf('baner')), { code: 'CONFLICT' });
-  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 5);
+  assert.equal((await repository.get('stock', 'baner')).items.beef.reserved, 5);
 });
 
 test('stock under a safety hold cannot be accepted', async () => {
   const { transfers, repository } = await setup();
   const { id } = await transfers.report(shortage, headOffice);
   await repository.create('report', 'x', {
-    category: 'food-safety', itemKey: 'paneer', batch: 'PN-1', storeId: 'kothrud', status: 'OPEN',
+    category: 'food-safety', itemKey: 'beef', batch: 'PN-1', storeId: 'kothrud', status: 'OPEN',
   });
   await assert.rejects(transfers.accept(id, managerOf('baner')), /safety hold/);
 });
@@ -65,8 +65,8 @@ async function approved() {
 test('sending removes stock and records the batch', async () => {
   const { transfers, repository, id } = await approved();
   assert.deepEqual((await transfers.send(id, managerOf('baner'))).batches, ['PN-1']);
-  const { paneer } = (await repository.get('stock', 'baner')).items;
-  assert.deepEqual([paneer.quantity, paneer.reserved], [15, 0]);
+  const { beef } = (await repository.get('stock', 'baner')).items;
+  assert.deepEqual([beef.quantity, beef.reserved], [15, 0]);
 });
 
 test('receipt adds the stock and closes the ticket', async () => {
@@ -74,14 +74,14 @@ test('receipt adds the stock and closes the ticket', async () => {
   await assert.rejects(transfers.confirmReceipt(id, managerOf('kothrud')), { code: 'CONFLICT' });
   await transfers.send(id, managerOf('baner'));
   await transfers.confirmReceipt(id, managerOf('kothrud'));
-  assert.equal((await repository.get('stock', 'kothrud')).items.paneer.quantity, 6);
+  assert.equal((await repository.get('stock', 'kothrud')).items.beef.quantity, 6);
   assert.deepEqual(jira.calls.at(-1), ['close', 'QFS-1']);
 });
 
 test('cancelling an approved transfer releases the stock', async () => {
   const { transfers, repository, id } = await approved();
   await transfers.cancel(id, managerOf('kothrud'));
-  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 0);
+  assert.equal((await repository.get('stock', 'baner')).items.beef.reserved, 0);
 });
 
 test('silence moves the request on, then to head office', async () => {
@@ -110,12 +110,12 @@ test('head office can ask a store again but cannot force it', async () => {
 test('a new safety hold moves an approved transfer to a safe store', async () => {
   const { transfers, repository, id } = await approved();
   await repository.create('report', 'x', {
-    category: 'food-safety', itemKey: 'paneer', batch: 'PN-1', storeId: 'kothrud', status: 'OPEN',
+    category: 'food-safety', itemKey: 'beef', batch: 'PN-1', storeId: 'kothrud', status: 'OPEN',
   });
   assert.equal(await transfers.rerouteHeld(), 1);
   const next = await repository.get('request', id);
   assert.deepEqual([next.status, next.donorId], ['WAITING_FOR_STORE', 'aundh']);
-  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 0);
+  assert.equal((await repository.get('stock', 'baner')).items.beef.reserved, 0);
 });
 
 async function lend(itemKey, quantity) {
@@ -128,8 +128,8 @@ async function lend(itemKey, quantity) {
   return { ...net, id, count };
 }
 
-test('a borrowed mixer goes back to the giving store', async () => {
-  const { transfers, jira, id, count } = await lend('mixer', 1);
+test('a borrowed fryer goes back to the giving store', async () => {
+  const { transfers, jira, id, count } = await lend('fryer', 1);
   assert.deepEqual([await count('kothrud'), await count('baner')], [2, 1]);
   assert.equal(jira.calls.some(([name]) => name === 'close'), false);
   await assert.rejects(transfers.confirmReturn(id, managerOf('kothrud')), { code: 'FORBIDDEN' });

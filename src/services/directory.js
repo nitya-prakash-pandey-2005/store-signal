@@ -28,7 +28,7 @@ export function createDirectory(ctx) {
     const inRange = (value, limit) => Number.isFinite(value) && Math.abs(value) <= limit;
     if (!inRange(lat, 90) || !inRange(lon, 180)) throw invalid('Enter a valid latitude and longitude.');
     if (await repository.get('store', id)) throw conflict(`A store in ${name} already exists.`);
-    const store = { id, name: `Quinckle ${name}`, area: name, lat, lon, open: true, managerAccountId: null };
+    const store = { id, name, area: name, lat, lon, open: true, managerAccountId: null };
     const empty = { quantity: 0, minimum: 0, reserved: 0, batch: null };
     await repository.create('stock', id, {
       storeId: id,

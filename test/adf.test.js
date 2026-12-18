@@ -14,9 +14,9 @@ test('reads plain text back from a comment', () => {
 });
 
 test('the analysis keeps the original text', () => {
-  const body = analysisBody({ Item: 'Paneer', Batch: undefined }, commentBody('Please help'));
+  const body = analysisBody({ Item: 'Beef', Batch: undefined }, commentBody('Please help'));
   const text = toPlainText(body);
-  assert.match(text, /Item:\s+Paneer/);
+  assert.match(text, /Item:\s+Beef/);
   assert.match(text, /Please help/);
   assert.doesNotMatch(text, /Batch/);
 });

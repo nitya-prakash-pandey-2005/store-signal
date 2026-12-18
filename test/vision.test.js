@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createVision } from '../src/adapters/vision.js';
 
-const reading = { kind: 'food-safety', item: 'paneer', batch: 'PA-201', quantity: null, store: null, description: 'Mould on paneer' };
+const reading = { kind: 'food-safety', item: 'beef', batch: 'PA-201', quantity: null, store: null, description: 'Mould on beef' };
 const reply = (text) => ({ ok: true, json: async () => ({ output: [{ type: 'reasoning' }, { content: [{ type: 'output_text', text }] }] }) });
 const ask = { text: 'help', photos: ['data:image/jpeg;base64,AAAA'] };
 const env = { OPENAI_API_KEY: 'test-key' };
@@ -11,7 +11,7 @@ test('sends the photo and asks for a fixed format', async () => {
   let sent;
   const fetch = async (url, options) => { sent = JSON.parse(options.body); return reply(JSON.stringify(reading)); };
   const result = await createVision({ fetch, env }).read(ask);
-  assert.equal(result.itemKey, 'paneer');
+  assert.equal(result.itemKey, 'beef');
   assert.equal(sent.input[0].content[1].type, 'input_image');
   assert.equal(sent.text.format.strict, true);
   assert.equal(sent.store, false);

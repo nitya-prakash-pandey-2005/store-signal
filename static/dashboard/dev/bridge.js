@@ -20,35 +20,35 @@ const directory = createDirectory(ctx);
 async function seed() {
   for (const store of sampleStores()) await repository.create('store', store.id, store);
   for (const stock of sampleStock()) await repository.create('stock', stock.storeId, stock);
-  for (const { id } of sampleStores().slice(0, 34)) {
+  for (const { id } of sampleStores().slice(0, 113)) {
     await repository.update('stock', id, (s) => ({ ...s, countedAt: Date.now() - 3600_000 }));
   }
-  await directory.updateStock('katraj', 'mixer', { quantity: 0 }, actor);
-  await directory.updateStock('hadapsar', 'milk', { quantity: 2 }, actor);
+  await directory.updateStock('oak-lawn', 'fryer', { quantity: 0 }, actor);
+  await directory.updateStock('hyde-park', 'milk', { quantity: 2 }, actor);
   const ask = (storeId, itemKey, quantity) => transfers.report({ storeId, itemKey, quantity }, actor);
-  const first = await ask('kothrud', 'rice', 5);
+  const first = await ask('lincoln-park', 'fries', 5);
   await transfers.accept(first.id, actor);
   await transfers.send(first.id, actor);
   await transfers.confirmReceipt(first.id, actor);
-  const second = await ask('wakad', 'cook', 1);
+  const second = await ask('logan-square', 'cook', 1);
   await transfers.accept(second.id, actor);
-  await ask('hadapsar', 'milk', 6);
-  await ask('katraj', 'mixer', 1);
-  await ask('nigdi', 'chicken', 60);
-  const loan = await ask('deccan', 'induction', 1);
+  await ask('hyde-park', 'milk', 6);
+  await ask('oak-lawn', 'fryer', 1);
+  await ask('schaumburg', 'chicken', 45);
+  const loan = await ask('west-loop', 'grill', 1);
   for (const step of ['accept', 'send', 'confirmReceipt']) await transfers[step](loan.id, actor);
-  const sour = { category: 'food-safety', itemKey: 'paneer', batch: 'PA-201' };
-  for (const storeId of ['viman-nagar', 'kharadi', 'wagholi']) await incidents.reportProblem({ storeId, ...sour }, actor);
-  await incidents.reportProblem({ storeId: 'camp', category: 'payment', note: 'UPI and card payments both fail' }, actor);
-  await incidents.reportProblem({ storeId: 'baner', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
-  await incidents.reportProblem({ storeId: 'warje', category: 'building', note: 'Licence renewal due next month' }, actor);
+  const sour = { category: 'food-safety', itemKey: 'beef', batch: 'BE-201' };
+  for (const storeId of ['wicker-park', 'bucktown', 'humboldt-park']) await incidents.reportProblem({ storeId, ...sour }, actor);
+  await incidents.reportProblem({ storeId: 'evanston', category: 'payment', note: 'Card readers stopped working' }, actor);
+  await incidents.reportProblem({ storeId: 'naperville', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
+  await incidents.reportProblem({ storeId: 'cicero', category: 'building', note: 'Food license renewal is due next month' }, actor);
   // Older work, so the preview also shows an overdue item.
   const [milk] = (await repository.list('request')).filter((r) => r.itemKey === 'milk');
   await repository.update('request', milk.id, (r) => ({ ...r, severity: 'medium', createdAt: r.createdAt - 13 * 3600_000 }));
 }
 const ready = seed();
 
-const people = ['Asha Kulkarni', 'Rohan Patil', 'Meera Joshi'].map((name, i) => ({ accountId: `demo-${i}`, name }));
+const people = ['Ashley Carter', 'Marcus Reed', 'Elena Torres'].map((name, i) => ({ accountId: `demo-${i}`, name }));
 const nameOf = (id) => people.find((p) => p.accountId === id)?.name ?? 'You';
 let headOffice = [{ accountId: 'local-user', name: 'You' }];
 

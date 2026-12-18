@@ -3,8 +3,8 @@ import { describeAmount, findItem } from '../../../src/domain/catalogue.js';
 export const amount = ({ itemKey, quantity }) => describeAmount(itemKey, quantity);
 export const itemName = (key) => findItem(key)?.name ?? key;
 export const sentence = (text) => text.replace(/^./, (c) => c.toUpperCase());
-export const rupees = (value) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
+export const dollars = (value) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
 
 export function ago(time, now = Date.now()) {
   const minutes = Math.max(0, Math.round((now - time) / 60000));

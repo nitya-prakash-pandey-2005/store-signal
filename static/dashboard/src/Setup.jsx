@@ -53,7 +53,7 @@ export function Setup({ setup, onReady }) {
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         </label>
-        <label className="check"><input type="checkbox" checked={withSample} onChange={(e) => setWithSample(e.target.checked)} /> Load the sample network of 40 stores</label>
+        <label className="check"><input type="checkbox" checked={withSample} onChange={(e) => setWithSample(e.target.checked)} /> Load the sample network (120 outlets around Chicago)</label>
         {error && <p className="notice notice-error" role="alert">{error}</p>}
         <button className="primary" disabled={busy || !issueTypeId}>{busy ? 'Working...' : 'Finish setup'}</button>
       </form>

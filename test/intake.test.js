@@ -6,7 +6,7 @@ import { createTransfers } from '../src/services/transfers.js';
 import { testNetwork } from './support/network.js';
 
 const blank = { summary: '', description: null, descriptionText: '', replies: [], labels: [], reporterId: 'customer', photoIds: [] };
-const mould = { kind: 'food-safety', itemKey: 'paneer', batch: 'PN-1', storeText: '', description: 'Green mould on paneer' };
+const mould = { kind: 'food-safety', itemKey: 'beef', batch: 'PN-1', storeText: '', description: 'Green mould on beef' };
 
 async function setup(ticket, reading = null) {
   const net = await testNetwork();
@@ -23,9 +23,9 @@ test('one photo from a store manager becomes a complete ticket', async () => {
   const net = await setup({ summary: 'Please check', reporterId: 'm-baner', photoIds: ['1'] }, mould);
   const result = await net.intake.handleTicket('QFS-9');
   const report = await net.repository.get('report', result.id);
-  assert.deepEqual([report.storeId, report.category, report.itemKey, report.batch, report.severity], ['baner', 'food-safety', 'paneer', 'PN-1', 'critical']);
+  assert.deepEqual([report.storeId, report.category, report.itemKey, report.batch, report.severity], ['baner', 'food-safety', 'beef', 'PN-1', 'critical']);
   const [, , analysis] = net.sent('describe')[0];
-  assert.equal(analysis.rows['In the photo'], 'Green mould on paneer');
+  assert.equal(analysis.rows['In the photo'], 'Green mould on beef');
   const [, , parts] = net.sent('note')[0];
   assert.match(parts[0].lines[0], /Stop using/);
   assert.match(parts[1].lines[0], /^aundh/, 'kothrud has the same batch, so aundh is offered');
@@ -33,21 +33,21 @@ test('one photo from a store manager becomes a complete ticket', async () => {
 });
 
 test('a short message is enough for a shortage', async () => {
-  const net = await setup({ summary: 'Kothrud needs 5 kg paneer' });
+  const net = await setup({ summary: 'Kothrud needs 5 lb beef' });
   const { id } = await net.intake.handleTicket('QFS-9');
   assert.equal((await net.repository.get('request', id)).donorId, 'baner');
 });
 
 test('a reply completes a ticket that was missing details', async () => {
-  const net = await setup({ summary: 'We need paneer' });
+  const net = await setup({ summary: 'We need beef' });
   assert.deepEqual((await net.intake.handleTicket('QFS-9')).missing, ['store', 'quantity']);
   assert.match(net.sent('comment')[0][2], /Which store is this\? How much do you need\?/);
-  net.current.replies.push('Kothrud, 5 kg');
+  net.current.replies.push('Kothrud, 5 lb');
   assert.equal((await net.intake.handleTicket('QFS-9')).handled, true);
 });
 
 test('repeated events create only one report', async () => {
-  const net = await setup({ summary: 'Sour paneer at Baner' });
+  const net = await setup({ summary: 'Sour beef at Baner' });
   await Promise.all([net.intake.handleTicket('QFS-9'), net.intake.handleTicket('QFS-9')]);
   await net.intake.handleTicket('QFS-9');
   assert.equal((await net.repository.list('report')).length, 1);
@@ -60,7 +60,7 @@ test('the app stops asking after a few rounds', async () => {
 });
 
 test('an unsafe item can be replaced once', async () => {
-  const net = await setup({ summary: 'Sour paneer at Baner, batch PN-1' });
+  const net = await setup({ summary: 'Sour beef at Baner, batch PN-1' });
   const { id } = await net.intake.handleTicket('QFS-9');
   const actor = { accountId: 'hq', isHeadOffice: true };
   const request = await net.incidents.requestReplacement(id, actor);

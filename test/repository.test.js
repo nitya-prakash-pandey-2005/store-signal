@@ -55,3 +55,13 @@ test('does not retry when storage itself fails', async () => {
   await assert.rejects(repo.update('stock', 'a', (s) => s), /DOWN/);
   assert.equal(writes, 1);
 });
+
+test('saves many documents in groups of 25 and reports failures', async () => {
+  const sizes = [];
+  const batchSet = async (items) => { sizes.push(items.length); return { failedKeys: [] }; };
+  const entries = Array.from({ length: 60 }, (_, i) => [`s${i}`, { n: i }]);
+  await createRepository({ entity: () => ({}), batchSet }).createMany('store', entries);
+  assert.deepEqual(sizes, [25, 25, 10]);
+  const failing = createRepository({ entity: () => ({}), batchSet: async () => ({ failedKeys: [{}] }) });
+  await assert.rejects(failing.createMany('store', entries), /not saved/);
+});

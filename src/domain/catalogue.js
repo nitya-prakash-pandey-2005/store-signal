@@ -9,19 +9,21 @@ export const KINDS = Object.freeze({
 const item = (key, name, kind, unit, unitCost, aliases = []) =>
   Object.freeze({ key, name, kind, unit, unitCost, aliases });
 
-/** Unit costs are sample values in INR, used only to estimate transfer cost. */
+/** Unit costs are sample values in US dollars, used only to estimate transfer cost. */
 export const CATALOGUE = Object.freeze([
-  item('paneer', 'Paneer', KINDS.STOCK, 'kg', 360),
-  item('chicken', 'Chicken', KINDS.STOCK, 'kg', 240),
-  item('rice', 'Rice', KINDS.STOCK, 'kg', 70, ['basmati']),
-  item('flour', 'Flour', KINDS.STOCK, 'kg', 45, ['atta', 'maida']),
-  item('cooking-oil', 'Cooking oil', KINDS.STOCK, 'litre', 150, ['oil']),
-  item('milk', 'Milk', KINDS.STOCK, 'litre', 60, ['doodh']),
-  item('tomato', 'Tomato', KINDS.STOCK, 'kg', 40, ['tomatoes', 'tamatar']),
-  item('onion', 'Onion', KINDS.STOCK, 'kg', 35, ['onions', 'pyaz']),
-  item('mixer', 'Mixer grinder', KINDS.EQUIPMENT, 'unit', 0, ['mixer', 'grinder']),
-  item('billing-printer', 'Billing printer', KINDS.EQUIPMENT, 'unit', 0, ['printer']),
-  item('induction', 'Induction cooktop', KINDS.EQUIPMENT, 'unit', 0, ['cooktop']),
+  item('beef', 'Beef', KINDS.STOCK, 'lb', 6, ['patties', 'burger meat']),
+  item('chicken', 'Chicken', KINDS.STOCK, 'lb', 4, ['wings']),
+  item('cheese', 'Cheese', KINDS.STOCK, 'lb', 5, ['cheddar']),
+  item('buns', 'Burger buns', KINDS.STOCK, 'pack', 3, ['buns', 'bread']),
+  item('fries', 'Fries', KINDS.STOCK, 'lb', 2, ['french fries']),
+  item('lettuce', 'Lettuce', KINDS.STOCK, 'lb', 2),
+  item('tomato', 'Tomatoes', KINDS.STOCK, 'lb', 2, ['tomatoes']),
+  item('onion', 'Onions', KINDS.STOCK, 'lb', 1, ['onions']),
+  item('cooking-oil', 'Cooking oil', KINDS.STOCK, 'gallon', 12, ['oil']),
+  item('milk', 'Milk', KINDS.STOCK, 'gallon', 4),
+  item('fryer', 'Fryer', KINDS.EQUIPMENT, 'unit', 0, ['fryer']),
+  item('grill', 'Countertop grill', KINDS.EQUIPMENT, 'unit', 0, ['griddle']),
+  item('receipt-printer', 'Receipt printer', KINDS.EQUIPMENT, 'unit', 0, ['printer']),
   item('cook', 'Cook', KINDS.STAFF, 'person', 0, ['cooks', 'chef', 'chefs']),
   item('cashier', 'Cashier', KINDS.STAFF, 'person', 0, ['cashiers']),
   item('helper', 'Kitchen helper', KINDS.STAFF, 'person', 0, ['helper', 'helpers']),
@@ -53,12 +55,12 @@ export function matchItem(text) {
   return best?.entry;
 }
 
-const PLURALS = { unit: 'units', litre: 'litres', person: 'people' };
+const PLURALS = { unit: 'units', gallon: 'gallons', person: 'people' };
 
 export const withUnit = (quantity, unit) =>
   `${quantity} ${quantity === 1 ? unit : (PLURALS[unit] ?? unit)}`;
 
-/** Reads naturally for every kind: "5 kg of paneer", "2 cooks", "1 mixer grinder". */
+/** Reads naturally for every kind: "5 lb of beef", "2 cooks", "1 fryer". */
 export function describeAmount(itemKey, quantity) {
   const { name, kind, unit } = findItem(itemKey);
   const lower = name.toLowerCase();

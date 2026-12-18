@@ -10,7 +10,7 @@ Built with Atlassian Forge for Codegeist 2026.
 | --- | --- |
 | Store directory | Head office adds stores and assigns managers |
 | Stock sharing | Asks the nearest store that can cover the request, or splits it between stores |
-| Equipment sharing | Lends mixers, printers and cooktops, and tracks the return |
+| Equipment sharing | Lends fryers, printers and grills, and tracks the return |
 | Staff sharing | Lends cooks, cashiers and helpers, and tracks the return |
 | Transfers | Tracks each request until the receiving store confirms |
 | Common problems | Joins similar tickets into one chain-wide incident |
@@ -76,7 +76,7 @@ forge deploy
 
 You can choose another vision model with `forge variables set OPENAI_MODEL <model>`.
 
-Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load a sample network of 40 stores in Pune, or add your own stores under **Settings**.
+Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load the sample network: 120 outlets of Brightfork Burgers, an invented chain around Chicago, or add your own stores under **Settings**.
 
 ## Develop
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as incidents from '../src/domain/incidents.js';
 
 const report = (id, storeId, at, over = {}) => ({
-  id, storeId, createdAt: at, category: 'food-safety', itemKey: 'paneer', batch: 'P1', status: 'OPEN', ...over,
+  id, storeId, createdAt: at, category: 'food-safety', itemKey: 'beef', batch: 'P1', status: 'OPEN', ...over,
 });
 
 test('reports about different batches have different signatures', () => {

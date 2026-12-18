@@ -20,10 +20,10 @@ test('setup keeps existing head office users', async () => {
 test('loading sample data twice adds nothing new', async () => {
   const repository = memoryRepository();
   const setup = createSetup({ repository, isJiraAdmin: async () => true });
-  assert.equal((await setup.loadSample()).added, 40);
-  await repository.update('store', 'baner', (s) => ({ ...s, open: false }));
+  assert.equal((await setup.loadSample()).added, 120);
+  await repository.update('store', 'austin', (s) => ({ ...s, open: false }));
   assert.equal((await setup.loadSample()).added, 0);
-  assert.equal((await repository.get('store', 'baner')).open, false);
+  assert.equal((await repository.get('store', 'austin')).open, false);
 });
 
 test('head office can be shared but never left empty', async () => {
