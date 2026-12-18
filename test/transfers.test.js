@@ -77,3 +77,9 @@ test('receipt adds the stock and closes the ticket', async () => {
   assert.equal((await repository.get('stock', 'kothrud')).items.paneer.quantity, 6);
   assert.deepEqual(jira.calls.at(-1), ['close', 'QFS-1']);
 });
+
+test('cancelling an approved transfer releases the stock', async () => {
+  const { transfers, repository, id } = await approved();
+  await transfers.cancel(id, managerOf('kothrud'));
+  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 0);
+});

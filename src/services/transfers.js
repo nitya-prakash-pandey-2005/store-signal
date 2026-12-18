@@ -137,5 +137,19 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt };
+  async function cancel(id, actor, note) {
+    const request = await ctx.load('request', id);
+    requireStoreAccess(actor, await ctx.store(request.storeId));
+    const next = await repository.update('request', id, (r) =>
+      moveTo(r, STATUS.CANCELLED, { at: now(), by: actor.accountId, note }),
+    );
+    if (request.status === STATUS.APPROVED) {
+      await repository.update('stock', request.donorId, (s) => release(s, request.itemKey, request.quantity));
+    }
+    await jira.comment(next.issueKey, 'This request was cancelled.');
+    await jira.close(next.issueKey);
+    return next;
+  }
+
+  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel };
 }
