@@ -92,7 +92,14 @@ export function createJira(getSettings) {
     }),
   );
 
-  return { createIssue, comment, link, close, describe, note };
+  const setDueDate = bestEffort('due date', (issueKey, date) =>
+    request(route`/rest/api/3/issue/${issueKey}`, {
+      method: 'PUT',
+      body: JSON.stringify({ fields: { duedate: date } }),
+    }),
+  );
+
+  return { createIssue, comment, link, close, describe, note, setDueDate };
 }
 
 export async function listProjects() {
