@@ -25,7 +25,7 @@ test('chat creates a structured ticket', async () => {
   const { assistant, jira } = await setup();
   const result = await assistant.reportShortage({ store: 'Kothrud', item: 'paneer', quantity: '5' }, headOffice);
   assert.deepEqual([result.ticket, result.status, result.askedStore], ['QFS-1', 'waiting for store', 'baner']);
-  assert.equal(jira.calls[0][1].summary, 'kothrud needs 5 kg of Paneer');
+  assert.equal(jira.calls[0][1].summary, 'kothrud needs 5 kg of paneer');
 });
 
 test('chat can report a problem', async () => {

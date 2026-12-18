@@ -1,4 +1,4 @@
-import { KINDS, findItem } from '../domain/catalogue.js';
+import { KINDS, describeAmount, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
 import { batchesOf, dispatch, receive, release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
@@ -21,11 +21,10 @@ export function createTransfers(ctx) {
   async function route(request) {
     const { candidates } = await candidatesFor(request);
     const next = await repository.update('request', request.id, (r) => askNextStore(r, candidates, now()));
-    const item = findItem(next.itemKey);
     await jira.comment(
       next.issueKey,
       next.status === STATUS.WAITING
-        ? `Asked ${(await ctx.store(next.donorId)).name} (${next.distanceKm} km away) for ${next.quantity} ${item.unit} of ${item.name}. They have 15 minutes to reply.`
+        ? `Asked ${(await ctx.store(next.donorId)).name} (${next.distanceKm} km away) for ${describeAmount(next.itemKey, next.quantity)}. They have 15 minutes to reply.`
         : 'No single store can cover this request. Head office needs to decide.',
     );
     return next;
@@ -42,7 +41,7 @@ export function createTransfers(ctx) {
     const key =
       issueKey ??
       (await jira.createIssue({
-        summary: `${store.name} needs ${quantity} ${item.unit} of ${item.name}`,
+        summary: `${store.name} needs ${describeAmount(itemKey, quantity)}`,
         details: { Store: store.name, Item: item.name, Quantity: `${quantity} ${item.unit}`, 'Needed by': neededBy, Note: note },
         labels: ['store-signal', `op-${item.kind}`, `store-${store.id}`],
       }));
