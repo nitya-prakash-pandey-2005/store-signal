@@ -30,3 +30,13 @@ test('repeated reports from one store are not chain-wide', () => {
   assert.equal(incidents.isChainWide([report('1', 'a', 0), report('2', 'b', 1)]), true);
   assert.equal(incidents.isChainWide([]), false);
 });
+
+test('late reports join the open incident', () => {
+  const incident = incidents.createIncident({
+    id: 'i1', at: 1, reports: [report('1', 'a', 0), report('2', 'b', 0)],
+  });
+  const late = report('3', 'c', 5);
+  assert.equal(incidents.belongsTo(incident, late), true);
+  assert.deepEqual(incidents.addReport(incident, late, 5).storeIds, ['a', 'b', 'c']);
+  assert.equal(incidents.belongsTo({ ...incident, status: 'RESOLVED' }, late), false);
+});

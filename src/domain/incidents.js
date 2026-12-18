@@ -27,3 +27,33 @@ export function isChainWide(reports) {
   const stores = new Set(reports.map((r) => r.storeId));
   return stores.size >= CATEGORIES[reports[0].category].threshold;
 }
+
+export function createIncident({ id, reports, at }) {
+  const [{ category, itemKey = null, batch = null }] = reports;
+  return {
+    id,
+    category,
+    itemKey,
+    batch,
+    priority: CATEGORIES[category].priority,
+    status: 'OPEN',
+    reportIds: reports.map((r) => r.id),
+    storeIds: [...new Set(reports.map((r) => r.storeId))],
+    alert: null,
+    createdAt: at,
+    updatedAt: at,
+  };
+}
+
+/** Adds a late report to an incident that is still open. */
+export function addReport(incident, report, at) {
+  return {
+    ...incident,
+    reportIds: [...new Set([...incident.reportIds, report.id])],
+    storeIds: [...new Set([...incident.storeIds, report.storeId])],
+    updatedAt: at,
+  };
+}
+
+export const belongsTo = (incident, report) =>
+  incident.status !== 'RESOLVED' && signature(incident) === signature(report);
