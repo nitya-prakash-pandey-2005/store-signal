@@ -20,3 +20,10 @@ test('finds nearby help using everyday names', async () => {
   assert.equal(help.options[0].store, 'baner');
   await assert.rejects(assistant.findHelp({ store: 'Nashik', item: 'Paneer' }), { code: 'NOT_FOUND' });
 });
+
+test('chat creates a structured ticket', async () => {
+  const { assistant, jira } = await setup();
+  const result = await assistant.reportShortage({ store: 'Kothrud', item: 'paneer', quantity: '5' }, headOffice);
+  assert.deepEqual([result.ticket, result.status, result.askedStore], ['QFS-1', 'waiting for store', 'baner']);
+  assert.equal(jira.calls[0][1].summary, 'kothrud needs 5 kg of Paneer');
+});

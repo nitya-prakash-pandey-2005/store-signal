@@ -1,6 +1,7 @@
 import { findItem, matchItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
 import { matchStore } from '../domain/parse.js';
+import { label } from '../domain/requests.js';
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
 export function createAssistant(ctx, { transfers }) {
@@ -33,5 +34,25 @@ export function createAssistant(ctx, { transfers }) {
     };
   }
 
-  return { findHelp };
+  async function reportShortage({ store, item, quantity, neededBy, note }, actor) {
+    const request = await transfers.report(
+      {
+        storeId: (await resolveStore(store)).id,
+        itemKey: resolveItem(item).key,
+        quantity: Number(quantity),
+        neededBy,
+        note,
+      },
+      actor,
+    );
+    const donor = request.donorId ? await ctx.store(request.donorId) : null;
+    return {
+      ticket: request.issueKey,
+      status: label(request.status),
+      askedStore: donor?.name ?? null,
+      distanceKm: donor ? request.distanceKm : null,
+    };
+  }
+
+  return { findHelp, reportShortage };
 }
