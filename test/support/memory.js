@@ -5,7 +5,10 @@ export function memoryRepository() {
   const copy = (value) => (value === undefined ? undefined : structuredClone(value));
   return {
     get: async (kind, id) => copy(docs.get(key(kind, id))),
-    create: async (kind, id, body) => void docs.set(key(kind, id), copy(body)),
+    create: async (kind, id, body) => {
+      if (docs.has(key(kind, id))) throw new Error(`${key(kind, id)} already exists`);
+      docs.set(key(kind, id), copy(body));
+    },
     list: async (kind) =>
       [...docs].filter(([k]) => k.startsWith(`${kind}:`)).map(([, body]) => copy(body)),
     update: async (kind, id, change) => {
@@ -29,5 +32,7 @@ export function fakeJira() {
     comment: record('comment'),
     close: record('close'),
     link: record('link'),
+    describe: record('describe'),
+    note: record('note'),
   };
 }

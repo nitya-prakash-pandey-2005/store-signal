@@ -102,6 +102,12 @@ modules:
         - avi:jira:created:issue
       filter:
         ignoreSelf: true
+    - key: ticket-updated
+      function: on-ticket-updated
+      events:
+        - avi:jira:commented:issue
+      filter:
+        ignoreSelf: true
   scheduledTrigger:
     - key: five-minute-checks
       function: run-checks
@@ -289,6 +295,10 @@ modules:
       handler: index.resolver
     - key: on-issue-created
       handler: index.onIssueCreated
+      timeoutSeconds: 55
+    - key: on-ticket-updated
+      handler: index.onTicketUpdated
+      timeoutSeconds: 55
     - key: run-checks
       handler: index.runChecks
       timeoutSeconds: 55
@@ -316,6 +326,10 @@ resources:
   - key: panel
     path: src/frontend/panel.jsx
 permissions:
+  external:
+    fetch:
+      backend:
+        - address: https://api.openai.com
   scopes:
     - storage:app
     - read:jira-work

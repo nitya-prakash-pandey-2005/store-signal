@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { createJira } from './adapters/jira.js';
+import { fetch } from '@forge/api';
+import { createJira, loadPhoto, readTicket } from './adapters/jira.js';
 import { createRepository } from './adapters/repository.js';
+import { createVision } from './adapters/vision.js';
 import { invalid } from './domain/errors.js';
 import { createAssistant } from './services/assistant.js';
 import { createDirectory } from './services/directory.js';
@@ -23,7 +25,12 @@ const ctx = createContext({ repository, jira: createJira(requireSettings), newId
 
 export const transfers = createTransfers(ctx);
 export const incidents = createIncidents(ctx, transfers);
-export const intake = createIntake(ctx, transfers, incidents);
+export const intake = createIntake(ctx, {
+  transfers,
+  incidents,
+  tickets: { read: readTicket, loadPhoto },
+  vision: createVision({ fetch }),
+});
 export const directory = createDirectory(ctx);
 export const assistant = createAssistant(ctx, { transfers, incidents, directory });
 

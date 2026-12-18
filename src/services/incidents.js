@@ -116,6 +116,28 @@ export function createIncidents(ctx, transfers) {
     return incident;
   }
 
+  /** The nearest stores with safe stock of an item. */
+  async function nearbyHelp(storeId, itemKey, quantity = 1) {
+    const { candidates } = await transfers.candidatesFor({ storeId, itemKey, quantity, declinedBy: [] });
+    return candidates.slice(0, 3);
+  }
+
+  /** Asks a nearby store to replace unsafe stock, up to the store's usual minimum. */
+  async function requestReplacement(reportId, actor) {
+    const report = await ctx.load('report', reportId);
+    if (!report.itemKey) throw invalid('This report does not name an item.');
+    if (report.replacementKey) throw conflict(`A replacement was already requested in ${report.replacementKey}.`);
+    const stock = await repository.get('stock', report.storeId);
+    const quantity = Math.max(1, stock?.items[report.itemKey]?.minimum ?? 1);
+    const request = await transfers.report(
+      { storeId: report.storeId, itemKey: report.itemKey, quantity, note: `Replacement for ${report.issueKey}` },
+      actor,
+    );
+    await repository.update('report', reportId, (r) => ({ ...r, replacementKey: request.issueKey }));
+    await jira.link(report.issueKey, request.issueKey);
+    return request;
+  }
+
   /** Closes a single report that never became chain-wide. */
   async function resolveReport(id, actor) {
     requireHeadOffice(actor);
@@ -126,5 +148,5 @@ export function createIncidents(ctx, transfers) {
     return next;
   }
 
-  return { reportProblem, regroup, approveAlert, confirm, resolve, resolveReport };
+  return { reportProblem, regroup, approveAlert, confirm, resolve, resolveReport, nearbyHelp, requestReplacement };
 }
