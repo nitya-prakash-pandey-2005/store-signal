@@ -65,6 +65,31 @@ modules:
         - reply-to-request
         - confirm-alert
         - update-stock
+  jira:globalPage:
+    - key: head-office-page
+      title: Store Signal
+      icon: resource:icons;store-signal.svg
+      resource: dashboard
+      resolver:
+        function: resolver
+      layout: basic
+  jira:dashboardGadget:
+    - key: network-gadget
+      title: Store Signal
+      description: Open requests, chain-wide incidents and unconfirmed alerts
+      thumbnail: resource:icons;store-signal.svg
+      resource: gadget
+      render: native
+      resolver:
+        function: resolver
+  jira:issuePanel:
+    - key: ticket-panel
+      title: Store Signal
+      icon: resource:icons;store-signal.svg
+      resource: panel
+      render: native
+      resolver:
+        function: resolver
   trigger:
     - key: issue-created
       function: on-issue-created
@@ -87,7 +112,7 @@ modules:
   action:
     - key: find-nearby-help
       name: Find nearby help
-      function: find-nearby-help
+      function: find-nearby-help-fn
       actionVerb: GET
       description: >-
         Finds the nearest stores that can share an item, equipment, staff or order capacity. Use it before reporting a shortage when the user only wants to know who can help.
@@ -109,14 +134,14 @@ modules:
           description: How much is needed, as a number
     - key: get-network-status
       name: Get network status
-      function: get-network-status
+      function: get-network-status-fn
       actionVerb: GET
       description: >-
         Returns open requests, escalated requests, chain-wide incidents and unconfirmed alerts for all stores.
       inputs: {}
     - key: report-shortage
       name: Report a shortage
-      function: report-shortage
+      function: report-shortage-fn
       actionVerb: CREATE
       description: >-
         Creates a ticket for something a store needs and asks the nearest store that can help. Works for stock, equipment, staff and order capacity.
@@ -148,7 +173,7 @@ modules:
           description: Any extra detail from the user
     - key: report-problem
       name: Report a problem
-      function: report-problem
+      function: report-problem-fn
       actionVerb: CREATE
       description: >-
         Creates a ticket for a problem at a store. Similar reports from other stores are joined into one chain-wide incident.
@@ -180,7 +205,7 @@ modules:
           description: A short description of the problem
     - key: reply-to-request
       name: Reply to a request
-      function: reply-to-request
+      function: reply-to-request-fn
       actionVerb: UPDATE
       description: >-
         Moves a transfer forward. Only call it after the user has clearly stated the decision.
@@ -202,7 +227,7 @@ modules:
           description: Why the user declined or cancelled
     - key: confirm-alert
       name: Confirm an alert
-      function: confirm-alert
+      function: confirm-alert-fn
       actionVerb: UPDATE
       description: >-
         Records that a store has read a chain-wide alert and acted on it. Only call it after the user confirms both.
@@ -219,7 +244,7 @@ modules:
           description: Area name of the store, for example Baner
     - key: update-stock
       name: Update stock
-      function: update-stock
+      function: update-stock-fn
       actionVerb: UPDATE
       description: >-
         Records how much of an item a store has right now.
@@ -245,25 +270,36 @@ modules:
           required: false
           description: Batch number printed on the pack
   function:
+    - key: resolver
+      handler: index.resolver
     - key: on-issue-created
       handler: index.onIssueCreated
     - key: run-checks
       handler: index.runChecks
       timeoutSeconds: 55
-    - key: find-nearby-help
+    - key: find-nearby-help-fn
       handler: index.findNearbyHelp
-    - key: get-network-status
+    - key: get-network-status-fn
       handler: index.getNetworkStatus
-    - key: report-shortage
+    - key: report-shortage-fn
       handler: index.reportShortage
-    - key: report-problem
+    - key: report-problem-fn
       handler: index.reportProblem
-    - key: reply-to-request
+    - key: reply-to-request-fn
       handler: index.replyToRequest
-    - key: confirm-alert
+    - key: confirm-alert-fn
       handler: index.confirmAlert
-    - key: update-stock
+    - key: update-stock-fn
       handler: index.updateStock
+resources:
+  - key: icons
+    path: static/icons
+  - key: dashboard
+    path: static/dashboard/build
+  - key: gadget
+    path: src/frontend/gadget.jsx
+  - key: panel
+    path: src/frontend/panel.jsx
 permissions:
   scopes:
     - storage:app
