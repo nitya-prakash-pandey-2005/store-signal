@@ -31,3 +31,21 @@ export const CATALOGUE = Object.freeze([
 const byKey = new Map(CATALOGUE.map((entry) => [entry.key, entry]));
 
 export const findItem = (key) => byKey.get(key);
+
+const normalise = (text) =>
+  String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Finds the catalogue item named in free text. The longest matching name wins. */
+export function matchItem(text) {
+  const haystack = ` ${normalise(text)} `;
+  let best;
+  for (const entry of CATALOGUE) {
+    for (const name of [entry.name, entry.key, ...entry.aliases]) {
+      const needle = normalise(name);
+      if (haystack.includes(` ${needle} `) && needle.length > (best?.length ?? 0)) {
+        best = { entry, length: needle.length };
+      }
+    }
+  }
+  return best?.entry;
+}
