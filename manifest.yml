@@ -236,7 +236,7 @@ modules:
           title: Ticket
           type: string
           required: true
-          description: Ticket key, for example QFS-12
+          description: Ticket key, for example SIG-12
         decision:
           title: Decision
           type: string

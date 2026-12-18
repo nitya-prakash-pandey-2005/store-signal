@@ -40,7 +40,10 @@ async function seed() {
   const loan = await ask('west-loop', 'grill', 1);
   for (const step of ['accept', 'send', 'confirmReceipt']) await transfers[step](loan.id, actor);
   const sour = { category: 'food-safety', itemKey: 'beef', batch: 'BE-201' };
-  for (const storeId of ['wicker-park', 'bucktown', 'humboldt-park']) await incidents.reportProblem({ storeId, ...sour }, actor);
+  for (const storeId of ['wicker-park', 'bucktown', 'humboldt-park']) {
+    await directory.updateStock(storeId, 'beef', { quantity: 9, batch: sour.batch }, actor);
+    await incidents.reportProblem({ storeId, ...sour }, actor);
+  }
   await incidents.reportProblem({ storeId: 'evanston', category: 'payment', note: 'Card readers stopped working' }, actor);
   await incidents.reportProblem({ storeId: 'naperville', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
   await incidents.reportProblem({ storeId: 'cicero', category: 'building', note: 'Food license renewal is due next month' }, actor);
@@ -65,7 +68,7 @@ const nameOf = (id) => people.find((p) => p.accountId === id)?.name ?? 'You';
 let headOffice = [{ accountId: 'local-user', name: 'You' }];
 
 const endpoints = {
-  getSetup: () => ({ ready: true, projectKey: 'QFS', isAdmin: true, projects: [] }),
+  getSetup: () => ({ ready: true, projectKey: 'SIG', isAdmin: true, projects: [] }),
   getOverview: () => directory.overview(actor),
   reportShortage: (p) => transfers.report(p, actor),
   acceptRequest: ({ id }) => transfers.accept(id, actor),
