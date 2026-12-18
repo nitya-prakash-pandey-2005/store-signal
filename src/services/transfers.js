@@ -3,7 +3,7 @@ import { conflict, invalid } from '../domain/errors.js';
 import { batchesOf, dispatch, receive, release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
 import { requireStoreAccess } from '../domain/policy.js';
-import { STATUS, askNextStore, decline, moveTo } from '../domain/requests.js';
+import { STATUS, askNextStore, decline, isOverdue, moveTo } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
 
 export function createTransfers(ctx) {
@@ -151,5 +151,19 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel };
+  /** Moves requests on when the asked store has not replied in 15 minutes. */
+  async function escalateOverdue() {
+    const overdue = (await repository.list('request')).filter((r) => isOverdue(r, now()));
+    for (const request of overdue) {
+      const next = await repository.update('request', request.id, (r) =>
+        isOverdue(r, now())
+          ? decline(r, { at: now(), by: 'system', reason: 'No reply in 15 minutes' })
+          : r,
+      );
+      if (next.declinedBy.length > request.declinedBy.length) await route(next);
+    }
+    return overdue.length;
+  }
+
+  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel, escalateOverdue };
 }

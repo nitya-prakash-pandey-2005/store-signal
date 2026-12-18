@@ -83,3 +83,17 @@ test('cancelling an approved transfer releases the stock', async () => {
   await transfers.cancel(id, managerOf('kothrud'));
   assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 0);
 });
+
+test('silence moves the request on, then to head office', async () => {
+  const { transfers, repository, advance } = await setup();
+  const { id } = await transfers.report(shortage, headOffice);
+  assert.equal(await transfers.escalateOverdue(), 0);
+  const donors = [];
+  for (let i = 0; i < 3; i += 1) {
+    donors.push((await repository.get('request', id)).donorId);
+    advance(15 * 60 * 1000);
+    await transfers.escalateOverdue();
+  }
+  assert.deepEqual(donors, ['baner', 'aundh', 'wakad']);
+  assert.equal((await repository.get('request', id)).status, 'ESCALATED');
+});
