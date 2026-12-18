@@ -65,3 +65,13 @@ test('a manager confirms only for their own store', async () => {
   const after = await incidents.confirm(incidentId, 'baner', managerOf('baner'));
   assert.ok(after.alert.confirmations.baner);
 });
+
+test('resolving lifts the safety hold', async () => {
+  const { incidents, incidentId, ctx } = await withIncident();
+  await incidents.approveAlert(incidentId, 'Stop', headOffice);
+  await assert.rejects(incidents.resolve(incidentId, 'Done', headOffice), /not confirmed/);
+  for (const s of ['kothrud', 'baner', 'aundh', 'wakad']) await incidents.confirm(incidentId, s, managerOf(s));
+  assert.ok((await ctx.holds()).length > 0);
+  await incidents.resolve(incidentId, 'Batch returned', headOffice);
+  assert.equal((await ctx.holds()).length, 0);
+});

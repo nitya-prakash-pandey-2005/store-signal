@@ -1,4 +1,4 @@
-import { confirmAlert, sendAlert } from '../domain/alerts.js';
+import { confirmAlert, resolveIncident, sendAlert } from '../domain/alerts.js';
 import { findItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
 import { addReport, belongsTo, createIncident, isChainWide, relatedReports } from '../domain/incidents.js';
@@ -85,5 +85,20 @@ export function createIncidents(ctx, transfers) {
     );
   }
 
-  return { reportProblem, group, approveAlert, confirm };
+  /** Closes the incident and its tickets, which also lifts any safety hold. */
+  async function resolve(id, note, actor) {
+    requireHeadOffice(actor);
+    await ctx.load('incident', id);
+    const incident = await repository.update('incident', id, (i) =>
+      resolveIncident(i, { by: actor.accountId, at: now(), note }),
+    );
+    for (const reportId of incident.reportIds) {
+      const report = await repository.update('report', reportId, (r) => ({ ...r, status: 'RESOLVED', updatedAt: now() }));
+      await jira.close(report.issueKey);
+    }
+    await jira.close(incident.issueKey);
+    return incident;
+  }
+
+  return { reportProblem, group, approveAlert, confirm, resolve };
 }
