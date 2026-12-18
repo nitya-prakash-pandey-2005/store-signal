@@ -4,12 +4,12 @@ import { recentActivity } from '../src/domain/activity.js';
 
 test('tells the story of a transfer, newest first', () => {
   const events = recentActivity({
-    stores: [{ id: 'a', area: 'Kothrud' }, { id: 'b', area: 'Baner' }],
+    stores: [{ id: 'a', area: 'Kenwood' }, { id: 'b', area: 'Bridgeport' }],
     requests: [{
-      id: 'r', issueKey: 'QFS-1', storeId: 'a', donorId: 'b', itemKey: 'beef', quantity: 5,
+      id: 'r', issueKey: 'SIG-1', storeId: 'a', donorId: 'b', itemKey: 'beef', quantity: 5,
       history: [{ status: 'OPEN', at: 1 }, { status: 'WAITING_FOR_STORE', at: 2 }, { status: 'SENT', at: 3 }],
     }],
     incidents: [], reports: [],
   });
-  assert.deepEqual(events.map((e) => e.text), ['Baner sent 5 lb of beef to Kothrud', 'Kothrud asked for 5 lb of beef']);
+  assert.deepEqual(events.map((e) => e.text), ['Bridgeport sent 5 lb of beef to Kenwood', 'Kenwood asked for 5 lb of beef']);
 });

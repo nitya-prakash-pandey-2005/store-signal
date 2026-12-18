@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as matching from '../src/domain/matching.js';
 
-const store = (id, lat, over = {}) => ({ id, name: id, lat, lon: 73.8, open: true, ...over });
+const store = (id, lat, over = {}) => ({ id, name: id, lat, lon: -87.6, open: true, ...over });
 const shelf = (quantity, over = {}) => ({
   items: { beef: { quantity, minimum: 2, reserved: 0, batch: 'P1', ...over } },
 });
@@ -11,18 +11,18 @@ const request = { storeId: 'me', itemKey: 'beef', quantity: 5, declinedBy: [] };
 test('explains why a store cannot help', () => {
   const reason = (donor, stock, over = {}, holds = []) =>
     matching.exclusionReason({ donor, stock, request: { ...request, ...over }, holds });
-  assert.equal(reason(store('me', 18.5), shelf(20)), 'same-store');
-  assert.equal(reason(store('b', 18.5, { open: false }), shelf(20)), 'closed');
-  assert.equal(reason(store('b', 18.5), shelf(20), { declinedBy: ['b'] }), 'declined');
-  assert.equal(reason(store('b', 18.5), shelf(2)), 'no-spare');
+  assert.equal(reason(store('me', 41.5), shelf(20)), 'same-store');
+  assert.equal(reason(store('b', 41.5, { open: false }), shelf(20)), 'closed');
+  assert.equal(reason(store('b', 41.5), shelf(20), { declinedBy: ['b'] }), 'declined');
+  assert.equal(reason(store('b', 41.5), shelf(2)), 'no-spare');
   assert.equal(
-    reason(store('b', 18.5), shelf(20), {}, [{ itemKey: 'beef', batch: 'P1', storeIds: ['x'] }]),
+    reason(store('b', 41.5), shelf(20), {}, [{ itemKey: 'beef', batch: 'P1', storeIds: ['x'] }]),
     'safety-hold',
   );
-  assert.equal(reason(store('b', 18.5), shelf(20)), null);
+  assert.equal(reason(store('b', 41.5), shelf(20)), null);
 });
 
-const stores = [store('me', 18.5), store('near', 18.51), store('far', 18.6), store('small', 18.505)];
+const stores = [store('me', 41.5), store('near', 41.51), store('far', 41.6), store('small', 41.505)];
 
 test('prefers the nearest store that covers the whole request', () => {
   const { candidates } = matching.rankDonors({

@@ -28,7 +28,7 @@ export function fakeJira() {
     calls,
     createIssue: async (issue) => {
       calls.push(['createIssue', issue]);
-      return `QFS-${next++}`;
+      return `SIG-${next++}`;
     },
     comment: record('comment'),
     close: record('close'),

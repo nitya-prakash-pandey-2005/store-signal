@@ -16,44 +16,44 @@ async function setup() {
 
 test('a food safety report must name the item', async () => {
   const { incidents } = await setup();
-  await assert.rejects(incidents.reportProblem(sour('baner', { itemKey: undefined }), headOffice), /which item/);
+  await assert.rejects(incidents.reportProblem(sour('bridgeport', { itemKey: undefined }), headOffice), /which item/);
 });
 
 test('one food safety report already protects open transfers', async () => {
   const { incidents, transfers, repository } = await setup();
-  const { id } = await transfers.report({ storeId: 'kothrud', itemKey: 'beef', quantity: 5 }, headOffice);
-  await incidents.reportProblem(sour('baner'), managerOf('baner'));
-  assert.equal((await repository.get('request', id)).donorId, 'aundh');
+  const { id } = await transfers.report({ storeId: 'kenwood', itemKey: 'beef', quantity: 5 }, headOffice);
+  await incidents.reportProblem(sour('bridgeport'), managerOf('bridgeport'));
+  assert.equal((await repository.get('request', id)).donorId, 'austin');
 });
 
 test('two stores with the same bad batch become one incident', async () => {
   const { incidents, repository, jira } = await setup();
-  assert.equal((await incidents.reportProblem(sour('baner'), headOffice)).incidentId, null);
-  const second = await incidents.reportProblem(sour('kothrud', { batch: 'pn-1' }), headOffice);
+  assert.equal((await incidents.reportProblem(sour('bridgeport'), headOffice)).incidentId, null);
+  const second = await incidents.reportProblem(sour('kenwood', { batch: 'pn-1' }), headOffice);
   const incident = await repository.get('incident', second.incidentId);
-  assert.deepEqual(incident.storeIds, ['baner', 'kothrud']);
+  assert.deepEqual(incident.storeIds, ['bridgeport', 'kenwood']);
   assert.equal(jira.calls.filter(([name]) => name === 'link').length, 2);
-  const third = await incidents.reportProblem(sour('aundh'), headOffice);
+  const third = await incidents.reportProblem(sour('austin'), headOffice);
   assert.equal(third.incidentId, incident.id);
 });
 
 test('different batches stay separate', async () => {
   const { incidents, repository } = await setup();
-  await incidents.reportProblem(sour('baner'), headOffice);
-  await incidents.reportProblem(sour('aundh', { batch: 'PN-2' }), headOffice);
+  await incidents.reportProblem(sour('bridgeport'), headOffice);
+  await incidents.reportProblem(sour('austin', { batch: 'PN-2' }), headOffice);
   assert.equal((await repository.list('incident')).length, 0);
 });
 
 async function withIncident() {
   const net = await setup();
-  await net.incidents.reportProblem(sour('baner'), headOffice);
-  const { incidentId } = await net.incidents.reportProblem(sour('kothrud'), headOffice);
+  await net.incidents.reportProblem(sour('bridgeport'), headOffice);
+  const { incidentId } = await net.incidents.reportProblem(sour('kenwood'), headOffice);
   return { ...net, incidentId };
 }
 
 test('only head office can send an alert', async () => {
   const { incidents, incidentId } = await withIncident();
-  await assert.rejects(incidents.approveAlert(incidentId, 'Stop', managerOf('baner')), { code: 'FORBIDDEN' });
+  await assert.rejects(incidents.approveAlert(incidentId, 'Stop', managerOf('bridgeport')), { code: 'FORBIDDEN' });
   const sent = await incidents.approveAlert(incidentId, 'Stop using PN-1', headOffice);
   assert.equal(sent.alert.storeIds.length, 4);
 });
@@ -61,16 +61,16 @@ test('only head office can send an alert', async () => {
 test('a manager confirms only for their own store', async () => {
   const { incidents, incidentId } = await withIncident();
   await incidents.approveAlert(incidentId, 'Stop', headOffice);
-  await assert.rejects(incidents.confirm(incidentId, 'aundh', managerOf('baner')), { code: 'FORBIDDEN' });
-  const after = await incidents.confirm(incidentId, 'baner', managerOf('baner'));
-  assert.ok(after.alert.confirmations.baner);
+  await assert.rejects(incidents.confirm(incidentId, 'austin', managerOf('bridgeport')), { code: 'FORBIDDEN' });
+  const after = await incidents.confirm(incidentId, 'bridgeport', managerOf('bridgeport'));
+  assert.ok(after.alert.confirmations.bridgeport);
 });
 
 test('resolving lifts the safety hold', async () => {
   const { incidents, incidentId, ctx } = await withIncident();
   await incidents.approveAlert(incidentId, 'Stop', headOffice);
   await assert.rejects(incidents.resolve(incidentId, 'Done', headOffice), /not confirmed/);
-  for (const s of ['kothrud', 'baner', 'aundh', 'wakad']) await incidents.confirm(incidentId, s, managerOf(s));
+  for (const s of ['kenwood', 'bridgeport', 'austin', 'pilsen']) await incidents.confirm(incidentId, s, managerOf(s));
   assert.ok((await ctx.holds()).length > 0);
   await incidents.resolve(incidentId, 'Batch returned', headOffice);
   assert.equal((await ctx.holds()).length, 0);
@@ -78,14 +78,14 @@ test('resolving lifts the safety hold', async () => {
 
 test('a single report can be closed on its own', async () => {
   const { incidents, ctx } = await setup();
-  const { id } = await incidents.reportProblem(sour('baner'), headOffice);
+  const { id } = await incidents.reportProblem(sour('bridgeport'), headOffice);
   await incidents.resolveReport(id, headOffice);
   assert.equal((await ctx.holds()).length, 0);
 });
 
 test('regrouping finds reports that missed each other', async () => {
   const { incidents, repository, ctx } = await setup();
-  for (const storeId of ['baner', 'kothrud']) {
+  for (const storeId of ['bridgeport', 'kenwood']) {
     await repository.create('report', storeId, {
       id: storeId, issueKey: `T-${storeId}`, ...sour(storeId), status: 'OPEN', incidentId: null, createdAt: ctx.now(),
     });
@@ -104,16 +104,16 @@ test('an alert mentions every store manager', async () => {
 test('a problem becomes more serious when it spreads', async () => {
   const { incidents, repository } = await setup();
   const supply = (storeId) => ({ storeId, category: 'supply' });
-  const first = await incidents.reportProblem(supply('baner'), headOffice);
+  const first = await incidents.reportProblem(supply('bridgeport'), headOffice);
   assert.equal(first.severity, 'medium');
-  await incidents.reportProblem(supply('aundh'), headOffice);
-  const { incidentId } = await incidents.reportProblem(supply('wakad'), headOffice);
+  await incidents.reportProblem(supply('austin'), headOffice);
+  const { incidentId } = await incidents.reportProblem(supply('pilsen'), headOffice);
   assert.equal((await repository.get('incident', incidentId)).severity, 'high');
 });
 
 test('payment failures and blocked stores are critical', async () => {
   const { incidents } = await setup();
-  const level = async (input) => (await incidents.reportProblem({ storeId: 'baner', ...input }, headOffice)).severity;
+  const level = async (input) => (await incidents.reportProblem({ storeId: 'bridgeport', ...input }, headOffice)).severity;
   assert.equal(await level({ category: 'payment' }), 'critical');
   assert.equal(await level({ category: 'building' }), 'low');
   assert.equal(await level({ category: 'building', blocking: true }), 'critical');

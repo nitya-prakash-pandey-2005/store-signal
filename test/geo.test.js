@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { distanceKm, inMiles } from '../src/domain/geo.js';
 
 test('distance from a point to itself is zero', () => {
-  assert.equal(distanceKm({ lat: 18.5, lon: 73.8 }, { lat: 18.5, lon: 73.8 }), 0);
+  assert.equal(distanceKm({ lat: 41.5, lon: -87.6 }, { lat: 41.5, lon: -87.6 }), 0);
 });
 
 test('one degree of latitude is about 111 km', () => {

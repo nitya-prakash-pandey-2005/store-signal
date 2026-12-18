@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createSetup } from '../src/services/setup.js';
 import { memoryRepository } from './support/memory.js';
 
-const choice = { projectId: '1', projectKey: 'QFS', issueTypeId: '2' };
+const choice = { projectId: '1', projectKey: 'SIG', issueTypeId: '2' };
 
 test('only Jira admins can run setup', async () => {
   const setup = createSetup({ repository: memoryRepository(), isJiraAdmin: async () => false });

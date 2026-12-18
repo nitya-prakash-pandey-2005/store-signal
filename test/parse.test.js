@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as parse from '../src/domain/parse.js';
 
-const stores = [{ id: 'a', area: 'Pimple' }, { id: 'b', area: 'Pimple Saudagar' }, { id: 'c', area: 'Aundh' }];
+const stores = [{ id: 'a', area: 'Pimple' }, { id: 'b', area: 'Pimple Saudagar' }, { id: 'c', area: 'Austin' }];
 
 test('picks the longest matching store name', () => {
   assert.equal(parse.matchStore('Pimple Saudagar is out of milk', stores).id, 'b');
@@ -28,34 +28,34 @@ test('reads batch numbers', () => {
 });
 
 test('builds a structured shortage', () => {
-  const t = parse.parseTicket('Aundh needs 5 lb beef by 6 pm', stores);
+  const t = parse.parseTicket('Austin needs 5 lb beef by 6 pm', stores);
   assert.deepEqual([t.type, t.storeId, t.itemKey, t.quantity, t.missing], ['shortage', 'c', 'beef', 5, []]);
 });
 
 test('lists missing details', () => {
   assert.deepEqual(parse.parseTicket('we are out of beef', stores).missing, ['store', 'quantity']);
-  assert.deepEqual(parse.parseTicket('Aundh food smells sour', stores).missing, ['item']);
+  assert.deepEqual(parse.parseTicket('Austin food smells sour', stores).missing, ['item']);
 });
 
 const seen = (over) => ({ kind: 'food-safety', itemKey: 'beef', batch: 'PA-201', storeText: '', description: 'Mould', ...over });
 
 test('a photo completes a short message', () => {
-  const written = parse.parseTicket('Aundh, please look', stores);
+  const written = parse.parseTicket('Austin, please look', stores);
   const facts = parse.mergeFacts(written, seen(), stores);
   assert.deepEqual([facts.type, facts.category, facts.storeId, facts.itemKey, facts.batch, facts.missing], ['problem', 'food-safety', 'c', 'beef', 'PA-201', []]);
 });
 
 test('written details win over the photo', () => {
-  const written = parse.parseTicket('Aundh milk smells sour, batch M-9', stores);
+  const written = parse.parseTicket('Austin milk smells sour, batch M-9', stores);
   const facts = parse.mergeFacts(written, seen(), stores);
   assert.deepEqual([facts.itemKey, facts.batch], ['milk', 'M-9']);
 });
 
 test('an unclear photo changes nothing', () => {
-  const written = parse.parseTicket('Aundh needs 5 lb beef', stores);
+  const written = parse.parseTicket('Austin needs 5 lb beef', stores);
   assert.equal(parse.mergeFacts(written, seen({ kind: 'unclear' }), stores), written);
 });
 
 test('the first store mentioned is the one that needs help', () => {
-  assert.equal(parse.matchStore('Aundh is out of beef, Pimple has extra', stores).id, 'c');
+  assert.equal(parse.matchStore('Austin is out of beef, Pimple has extra', stores).id, 'c');
 });

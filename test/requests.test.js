@@ -20,7 +20,7 @@ test('stock requests finish when received, returned or cancelled', () => {
   assert.deepEqual(finished, ['RECEIVED', 'RETURNED', 'CANCELLED']);
 });
 
-const donor = { storeId: 'b', name: 'Baner', coversAll: true, distanceKm: 4 };
+const donor = { storeId: 'b', name: 'Bridgeport', coversAll: true, distanceKm: 4 };
 
 test('asks the best store first', () => {
   const next = requests.askNextStore(base(), [donor], 10);

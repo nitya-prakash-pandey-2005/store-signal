@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { analysisBody, commentBody, detailsBody, noteBody, toPlainText } from '../src/adapters/adf.js';
 
 test('leaves empty details out', () => {
-  const body = detailsBody({ Store: 'Baner', Note: null, Batch: undefined });
+  const body = detailsBody({ Store: 'Bridgeport', Note: null, Batch: undefined });
   assert.equal(body.content[0].content.length, 1);
-  assert.match(toPlainText(body), /Store:\s+Baner/);
+  assert.match(toPlainText(body), /Store:\s+Bridgeport/);
 });
 
 test('reads plain text back from a comment', () => {

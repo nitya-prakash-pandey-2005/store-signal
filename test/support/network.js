@@ -10,7 +10,7 @@ const shelf = (quantity, batch) => ({
   'order-capacity': { quantity, minimum: 3, reserved: 0, batch: null },
 });
 
-/** Four stores on a line: kothrud is short, baner is nearest, then aundh, then wakad. */
+/** Four stores on a line: kenwood is short, bridgeport is nearest, then austin, then pilsen. */
 export async function testNetwork() {
   const repository = memoryRepository();
   const jira = fakeJira();
@@ -18,14 +18,14 @@ export async function testNetwork() {
   let id = 0;
   const ctx = createContext({ repository, jira, now: () => time, newId: () => `id${++id}` });
   const rows = [
-    ['kothrud', 18.5, 1, 'PN-1'],
-    ['baner', 18.52, 20, 'PN-1'],
-    ['aundh', 18.54, 20, 'PN-2'],
-    ['wakad', 18.6, 20, 'PN-2'],
+    ['kenwood', 41.5, 1, 'PN-1'],
+    ['bridgeport', 41.52, 20, 'PN-1'],
+    ['austin', 41.54, 20, 'PN-2'],
+    ['pilsen', 41.6, 20, 'PN-2'],
   ];
   for (const [store, lat, quantity, batch] of rows) {
     await repository.create('store', store, {
-      id: store, name: store, area: store, lat, lon: 73.8, open: true, managerAccountId: `m-${store}`,
+      id: store, name: store, area: store, lat, lon: -87.6, open: true, managerAccountId: `m-${store}`,
     });
     await repository.create('stock', store, { storeId: store, items: shelf(quantity, batch) });
   }
