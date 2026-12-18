@@ -1,7 +1,8 @@
+import { confirmAlert, sendAlert } from '../domain/alerts.js';
 import { findItem } from '../domain/catalogue.js';
-import { invalid } from '../domain/errors.js';
+import { invalid, notFound } from '../domain/errors.js';
 import { addReport, belongsTo, createIncident, isChainWide, relatedReports } from '../domain/incidents.js';
-import { requireStoreAccess } from '../domain/policy.js';
+import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
 
 export function createIncidents(ctx, transfers) {
@@ -65,5 +66,24 @@ export function createIncidents(ctx, transfers) {
     return { ...report, incidentId: incident?.id ?? null };
   }
 
-  return { reportProblem, group };
+  async function approveAlert(id, message, actor) {
+    requireHeadOffice(actor);
+    const stores = (await repository.list('store')).filter((s) => s.open);
+    const incident = await repository.update('incident', id, (i) => {
+      if (!i) throw notFound('That incident was not found.');
+      return sendAlert(i, { message, storeIds: stores.map((s) => s.id), by: actor.accountId, at: now() });
+    });
+    await jira.comment(incident.issueKey, `Alert sent to ${stores.length} stores: ${incident.alert.message}`);
+    return incident;
+  }
+
+  async function confirm(id, storeId, actor) {
+    requireStoreAccess(actor, await ctx.store(storeId));
+    await ctx.load('incident', id);
+    return repository.update('incident', id, (i) =>
+      confirmAlert(i, { storeId, by: actor.accountId, at: now() }),
+    );
+  }
+
+  return { reportProblem, group, approveAlert, confirm };
 }

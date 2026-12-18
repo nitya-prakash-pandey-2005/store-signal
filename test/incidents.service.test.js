@@ -43,3 +43,25 @@ test('different batches stay separate', async () => {
   await incidents.reportProblem(sour('aundh', { batch: 'PN-2' }), headOffice);
   assert.equal((await repository.list('incident')).length, 0);
 });
+
+async function withIncident() {
+  const net = await setup();
+  await net.incidents.reportProblem(sour('baner'), headOffice);
+  const { incidentId } = await net.incidents.reportProblem(sour('kothrud'), headOffice);
+  return { ...net, incidentId };
+}
+
+test('only head office can send an alert', async () => {
+  const { incidents, incidentId } = await withIncident();
+  await assert.rejects(incidents.approveAlert(incidentId, 'Stop', managerOf('baner')), { code: 'FORBIDDEN' });
+  const sent = await incidents.approveAlert(incidentId, 'Stop using PN-1', headOffice);
+  assert.equal(sent.alert.storeIds.length, 4);
+});
+
+test('a manager confirms only for their own store', async () => {
+  const { incidents, incidentId } = await withIncident();
+  await incidents.approveAlert(incidentId, 'Stop', headOffice);
+  await assert.rejects(incidents.confirm(incidentId, 'aundh', managerOf('baner')), { code: 'FORBIDDEN' });
+  const after = await incidents.confirm(incidentId, 'baner', managerOf('baner'));
+  assert.ok(after.alert.confirmations.baner);
+});
