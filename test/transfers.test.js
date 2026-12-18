@@ -54,3 +54,17 @@ test('declining moves the request to the next store', async () => {
   const next = await transfers.decline(id, managerOf('baner'), 'Busy day');
   assert.deepEqual([next.donorId, next.declinedBy], ['aundh', ['baner']]);
 });
+
+async function approved() {
+  const net = await setup();
+  const { id } = await net.transfers.report(shortage, headOffice);
+  await net.transfers.accept(id, managerOf('baner'));
+  return { ...net, id };
+}
+
+test('sending removes stock and records the batch', async () => {
+  const { transfers, repository, id } = await approved();
+  assert.deepEqual((await transfers.send(id, managerOf('baner'))).batches, ['PN-1']);
+  const { paneer } = (await repository.get('stock', 'baner')).items;
+  assert.deepEqual([paneer.quantity, paneer.reserved], [15, 0]);
+});

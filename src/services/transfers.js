@@ -1,6 +1,6 @@
 import { findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
-import { release, reserve } from '../domain/inventory.js';
+import { batchesOf, dispatch, release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
 import { requireStoreAccess } from '../domain/policy.js';
 import { STATUS, askNextStore, decline, moveTo } from '../domain/requests.js';
@@ -98,5 +98,22 @@ export function createTransfers(ctx) {
     return route(next);
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest };
+  async function send(id, actor) {
+    const request = await ctx.load('request', id);
+    if (request.status !== STATUS.APPROVED) throw conflict('This transfer is not approved yet.');
+    const donor = await ctx.store(request.donorId);
+    requireStoreAccess(actor, donor);
+    await assertSafe(request);
+    const stock = await repository.get('stock', donor.id);
+    const batches = batchesOf(stock.items[request.itemKey]);
+    const next = await repository.update('request', id, (r) => ({
+      ...moveTo(r, STATUS.SENT, { at: now(), by: actor.accountId }),
+      batches,
+    }));
+    await repository.update('stock', donor.id, (s) => dispatch(s, request.itemKey, request.quantity));
+    await jira.comment(next.issueKey, `${donor.name} has sent the transfer.`);
+    return next;
+  }
+
+  return { report, route, candidatesFor, accept, decline: declineRequest, send };
 }
