@@ -24,8 +24,19 @@ const bestEffort = (name, run) => async (...args) => {
   }
 };
 
+/** Jira's default priority names. */
+const PRIORITY = { critical: 'Highest', high: 'High', medium: 'Medium', low: 'Low' };
+
 export function createJira(getSettings) {
-  async function createIssue({ summary, details, labels }) {
+  /** Not every project shows the priority field, so this never blocks a ticket. */
+  const setPriority = bestEffort('priority', (issueKey, name) =>
+    request(route`/rest/api/3/issue/${issueKey}`, {
+      method: 'PUT',
+      body: JSON.stringify({ fields: { priority: { name } } }),
+    }),
+  );
+
+  async function createIssue({ summary, details, labels, severity }) {
     const { projectId, issueTypeId } = await getSettings();
     const issue = await post(route`/rest/api/3/issue`, {
       fields: {
@@ -36,6 +47,7 @@ export function createJira(getSettings) {
         labels,
       },
     });
+    await setPriority(issue.key, PRIORITY[severity]);
     return issue.key;
   }
 

@@ -26,6 +26,7 @@ export function createIncidents(ctx, transfers) {
     const item = findItem(draft.itemKey);
     const type = CATEGORIES[draft.category];
     const issueKey = await jira.createIssue({
+      severity: draft.severity,
       summary: `Chain-wide: ${type.name} at ${draft.storeIds.length} stores${item ? ` (${item.name})` : ''}`,
       details: { Type: type.name, Severity: SEVERITY[draft.severity].name, 'Solve within': SEVERITY[draft.severity].targetText, Item: item?.name, Batch: draft.batch, Stores: draft.storeIds.join(', ') },
       labels: ['store-signal', 'chain-wide', `problem-${draft.category}`, `severity-${draft.severity}`],
@@ -63,6 +64,7 @@ export function createIncidents(ctx, transfers) {
     const key =
       issueKey ??
       (await jira.createIssue({
+        severity,
         summary: `${store.name}: ${type.name}${item ? ` problem with ${item.name}` : ' problem'}`,
         details: { Store: store.name, Type: type.name, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, Item: item?.name, Batch: batch, Note: note },
         labels: ['store-signal', `problem-${category}`, `severity-${severity}`, `store-${store.id}`],

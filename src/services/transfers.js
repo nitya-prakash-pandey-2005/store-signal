@@ -76,6 +76,7 @@ export function createTransfers(ctx) {
     const key =
       issueKey ??
       (await jira.createIssue({
+        severity,
         summary: `${store.name} needs ${describeAmount(itemKey, quantity)}`,
         details: { Store: store.name, Item: item.name, Quantity: `${quantity} ${item.unit}`, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, 'Needed by': neededBy, Note: note },
         labels: ['store-signal', `op-${item.kind}`, `severity-${severity}`, `store-${store.id}`],
