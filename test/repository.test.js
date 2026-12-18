@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRepository } from '../src/adapters/repository.js';
+
+/** Storage double that enforces the version condition like the real service. */
+function fakeStorage({ beforeWrite = () => {} } = {}) {
+  const data = new Map();
+  const entity = {
+    get: async (key) => structuredClone(data.get(key)),
+    set: async (key, value) => {
+      if (data.has(key)) throw new Error('KEY_EXISTS');
+      data.set(key, value);
+    },
+  };
+  return {
+    data,
+    entity: () => entity,
+    transact: () => {
+      let write;
+      return {
+        set(key, value) {
+          write = { key, value };
+          return this;
+        },
+        async execute() {
+          beforeWrite(data);
+          const version = data.get(write.key)?.version ?? 0;
+          if (write.value.version !== version + 1) throw new Error('CONDITION_FAILED');
+          data.set(write.key, write.value);
+        },
+      };
+    },
+  };
+}
+
+test('retries when another user changed the document first', async () => {
+  let interfered = false;
+  const storage = fakeStorage({
+    beforeWrite: (data) => {
+      if (interfered) return;
+      interfered = true;
+      data.set('stock:a', { kind: 'stock', version: 2, body: { n: 10 } });
+    },
+  });
+  const repo = createRepository(storage);
+  await repo.create('stock', 'a', { n: 1 });
+  assert.deepEqual(await repo.update('stock', 'a', (s) => ({ n: s.n + 1 })), { n: 11 });
+});
+
+test('does not retry when storage itself fails', async () => {
+  let writes = 0;
+  const storage = fakeStorage({ beforeWrite: () => { writes += 1; throw new Error('DOWN'); } });
+  const repo = createRepository(storage);
+  await repo.create('stock', 'a', { n: 1 });
+  await assert.rejects(repo.update('stock', 'a', (s) => s), /DOWN/);
+  assert.equal(writes, 1);
+});
