@@ -14,7 +14,7 @@ flowchart LR
   Services --> Domain[Domain rules]
   Services --> Storage[(Forge storage)]
   Services --> Jira[Jira tickets]
-  Intake --> Vision[OpenAI photo reading]
+  Intake --> Vision[OpenAI: photos, voice, text]
 ```
 
 ## Layers
@@ -37,7 +37,7 @@ flowchart LR
 
 **Two people can act at once.** Documents have a version number. A write fails and retries if someone else changed the document, so the same stock cannot be promised twice.
 
-**AI reads, code checks.** OpenAI reads photos and must answer in a fixed format. The app checks every value again and drops anything unknown. Text in a photo cannot trigger an action. Tickets without photos use a small parser and no AI.
+**AI reads, code checks.** OpenAI reads photos, voice notes and unclear messages, and must answer in a fixed format. The app checks every value again and drops anything unknown. Text in a photo or message cannot trigger an action. Clear messages use a small parser and no AI.
 
 **Written details win.** If the text and the photo disagree, the app uses what the person wrote.
 

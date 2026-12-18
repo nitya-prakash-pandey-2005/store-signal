@@ -17,17 +17,18 @@ Built with Atlassian Forge for Codegeist 2026.
 | Alerts | Head office approves a message and every store confirms it |
 | Moving orders | Finds a store with spare order capacity |
 | Approval and escalation | Asks the next store after a decline, or after 5 to 15 minutes of silence |
+| Hiring | Plans interviews without double booking and checks safety training before the first shift |
 | Head office view | Map, requests, incidents, stock and costs on one page |
 
 **Unsafe stock is never shared.** One food safety report holds the reported batch at every store. Open transfers that use it are moved to a safe store.
 
 ![Home page with every operation, a store map and the latest activity](docs/images/dashboard.png)
 
-## One photo is enough
+## A photo, a voice note or one line is enough
 
-A store sends a photo or one line to the service project, by email or through the portal. The app then:
+A store sends it to the service project, by email or through the portal, in any language. The app then:
 
-1. Reads the photo and the text
+1. Reads the photo, turns the voice note into text and understands the message
 2. Fills in the store, problem, item, batch and severity on the ticket
 3. Adds the next steps, and the nearest stores with safe stock, as an internal note
 4. Checks whether other stores reported the same problem
@@ -67,14 +68,14 @@ forge deploy
 forge install
 ```
 
-To read photos, add an OpenAI API key. It is stored encrypted by Forge. Without a key, the app still works from the ticket text.
+To read photos, voice notes and unclear messages, add an OpenAI API key. It is stored encrypted by Forge. Without a key, the app still understands simple messages like "Lincoln Park needs 5 lb beef".
 
 ```sh
 forge variables set --encrypt OPENAI_API_KEY
 forge deploy
 ```
 
-You can choose another vision model with `forge variables set OPENAI_MODEL <model>`.
+You can choose other models with `forge variables set OPENAI_MODEL <model>` and `OPENAI_SPEECH_MODEL`.
 
 Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load the sample network: 120 outlets of Brightfork Burgers, an invented chain around Chicago, or add your own stores under **Settings**.
 
@@ -87,13 +88,19 @@ npm --prefix static/dashboard run dev  # preview the dashboard without Jira
 
 The local preview runs the real services on in-memory sample data.
 
+## Hiring
+
+![Hiring board from new candidate to ready to work](docs/images/hiring.png)
+
 ## Privacy
 
-For tickets with photos, the app sends up to three photos and the ticket text to OpenAI, and asks OpenAI not to store the response. Tickets without photos are not sent outside Atlassian.
+When a ticket has a photo, a voice note or an unclear message, the app sends its text, up to three photos and up to three voice notes to OpenAI. It asks OpenAI not to store the answer. Other tickets stay inside Atlassian.
+
+Candidate details are never sent to OpenAI by this app, and only the store's manager and head office see them on the Hiring page. People who can open the Jira project can also see the hiring tickets. AI never scores or chooses candidates.
 
 ## Limits
 
-- Sample stores, stock, unit costs and coordinates are made up for the demo.
+- Brightfork Burgers is an invented chain. Its stores, stock, unit costs and coordinates are made up for the demo.
 - Stock levels come from manual counts. No POS is connected yet.
 - Moving orders reserves capacity and tracks the work. It does not change orders in delivery apps.
 - Distances are straight lines, not driving routes.
