@@ -36,3 +36,22 @@ test('lists missing details', () => {
   assert.deepEqual(parse.parseTicket('we are out of paneer', stores).missing, ['store', 'quantity']);
   assert.deepEqual(parse.parseTicket('Aundh food smells sour', stores).missing, ['item']);
 });
+
+const seen = (over) => ({ kind: 'food-safety', itemKey: 'paneer', batch: 'PA-201', storeText: '', description: 'Mould', ...over });
+
+test('a photo completes a short message', () => {
+  const written = parse.parseTicket('Aundh, please look', stores);
+  const facts = parse.mergeFacts(written, seen(), stores);
+  assert.deepEqual([facts.type, facts.category, facts.storeId, facts.itemKey, facts.batch, facts.missing], ['problem', 'food-safety', 'c', 'paneer', 'PA-201', []]);
+});
+
+test('written details win over the photo', () => {
+  const written = parse.parseTicket('Aundh milk smells sour, batch M-9', stores);
+  const facts = parse.mergeFacts(written, seen(), stores);
+  assert.deepEqual([facts.itemKey, facts.batch], ['milk', 'M-9']);
+});
+
+test('an unclear photo changes nothing', () => {
+  const written = parse.parseTicket('Aundh needs 5 kg paneer', stores);
+  assert.equal(parse.mergeFacts(written, seen({ kind: 'unclear' }), stores), written);
+});

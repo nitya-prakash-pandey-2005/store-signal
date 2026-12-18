@@ -48,3 +48,35 @@ export function parseTicket(text, stores) {
   const missing = [!store && 'store', !item && 'item', !(quantity > 0) && 'quantity'].filter(Boolean);
   return { type: 'shortage', ...fields, quantity, unit: findItem(item?.key)?.unit, missing };
 }
+
+/**
+ * Joins what the person wrote with what the photo shows. Written details win,
+ * because the person at the store knows more than a picture does.
+ */
+export function mergeFacts(written, photo, stores) {
+  if (!photo || photo.kind === 'unclear') return written;
+  const isProblem = written.type === 'problem' || photo.kind !== 'shortage';
+  const itemKey = written.itemKey ?? photo.itemKey;
+  const facts = {
+    storeId: written.storeId ?? matchStore(photo.storeText, stores)?.id,
+    itemKey,
+    batch: written.batch ?? photo.batch,
+    seen: photo.description,
+  };
+  if (isProblem) {
+    const category = written.category ?? photo.kind;
+    return withMissing({ type: 'problem', ...facts, category });
+  }
+  return withMissing({ type: 'shortage', ...facts, quantity: written.quantity ?? photo.quantity, unit: findItem(itemKey)?.unit });
+}
+
+/** Lists what is still needed before the app can act. */
+export function withMissing(facts) {
+  const needsItem = facts.type === 'shortage' || facts.category === 'food-safety';
+  const missing = [
+    !facts.storeId && 'store',
+    needsItem && !facts.itemKey && 'item',
+    facts.type === 'shortage' && !(facts.quantity > 0) && 'quantity',
+  ];
+  return { ...facts, missing: missing.filter(Boolean) };
+}
