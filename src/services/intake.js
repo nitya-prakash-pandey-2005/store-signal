@@ -1,3 +1,4 @@
+import { inMiles } from '../domain/geo.js';
 import { findItem } from '../domain/catalogue.js';
 import { mergeFacts, parseTicket, withMissing } from '../domain/parse.js';
 import { CATEGORIES } from '../domain/problems.js';
@@ -110,7 +111,7 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
       const help = itemKey ? await incidents.nearbyHelp(storeId, itemKey) : [];
       await jira.note(issueKey, [
         { title: 'Next steps', lines: stepsFor(category) },
-        { title: 'Safe replacement nearby', lines: help.map((h) => `${h.name}: ${h.spare} ${item.unit} spare, ${h.distanceKm} km away`) },
+        { title: 'Safe replacement nearby', lines: help.map((h) => `${h.name}: ${h.spare} ${item.unit} spare, ${inMiles(h.distanceKm)} away`) },
       ]);
     }
     return { handled: true, type: facts.type, id: result.id };

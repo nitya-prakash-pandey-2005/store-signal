@@ -1,3 +1,4 @@
+import { inMiles } from '../../../src/domain/geo.js';
 import React, { useState } from 'react';
 import { describeStatus, isOnLoan } from '../../../src/domain/requests.js';
 import { amount, sentence } from './format.js';
@@ -51,7 +52,7 @@ export function RequestCard({ item, network, run, busy, byId }) {
   const cancellable = !['SENT', 'RECEIVED'].includes(r.status) && can(r.storeId);
   return (
     <WorkItem item={item} title={`${byId.get(r.storeId)?.area} needs ${amount(r)}`} status={sentence(describeStatus(r))}
-      detail={r.donorId && `${r.status === 'WAITING_FOR_STORE' ? 'Asked' : 'From'} ${byId.get(r.donorId)?.area}, ${r.distanceKm} km away`}>
+      detail={r.donorId && `${r.status === 'WAITING_FOR_STORE' ? 'Asked' : 'From'} ${byId.get(r.donorId)?.area}, ${inMiles(r.distanceKm)} away`}>
       {(steps.length > 0 || decide || cancellable) && (
         <div className="item-actions">
           {steps.map(([name, text, look]) => (

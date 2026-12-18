@@ -1,3 +1,4 @@
+import { inMiles } from '../domain/geo.js';
 import { storesPending } from '../domain/alerts.js';
 import { findItem, matchItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
@@ -38,7 +39,7 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring }
       item: name,
       unit,
       options: candidates.slice(0, 5).map((c) => ({
-        store: c.name, spare: c.spare, distanceKm: c.distanceKm, coversAll: c.coversAll,
+        store: c.name, spare: c.spare, distance: inMiles(c.distanceKm), coversAll: c.coversAll,
       })),
       onSafetyHold: excluded.filter((e) => e.reason === 'safety-hold').length,
     };
@@ -62,7 +63,7 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring }
       severity: SEVERITY[request.severity].name,
       status: label(request.status),
       askedStore: donor?.name ?? null,
-      distanceKm: donor ? request.distanceKm : null,
+      distance: donor ? inMiles(request.distanceKm) : null,
     };
   }
 

@@ -1,3 +1,4 @@
+import { inMiles } from '../domain/geo.js';
 import { KINDS, describeAmount, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
 import { batchesOf, dispatch, giveBack, receive, release, reserve } from '../domain/inventory.js';
@@ -27,7 +28,7 @@ export function createTransfers(ctx) {
     await jira.comment(
       next.issueKey,
       donor
-        ? `Asked ${donor.name} (${next.distanceKm} km away) for ${describeAmount(next.itemKey, next.quantity)}. They have ${replyMinutes(next)} minutes to reply.`
+        ? `Asked ${donor.name} (${inMiles(next.distanceKm)} away) for ${describeAmount(next.itemKey, next.quantity)}. They have ${replyMinutes(next)} minutes to reply.`
         : 'No single store can cover this request. Head office needs to decide.',
       managersOf([donor]),
     );

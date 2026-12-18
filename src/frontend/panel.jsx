@@ -1,3 +1,4 @@
+import { inMiles } from '../domain/geo.js';
 import ForgeReconciler, { Button, ButtonGroup, Inline, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { suggestedAlert } from '../domain/alerts.js';
@@ -23,7 +24,7 @@ function Transfer({ request, stores, busy, act }) {
         <Text>{store(request.storeId)?.name} needs {describeAmount(request.itemKey, request.quantity)}</Text>
         <Lozenge appearance={request.status === 'ESCALATED' ? 'moved' : 'inprogress'}>{describeStatus(request)}</Lozenge>
       </Inline>
-      {request.donorId && <Text>Giving store: {store(request.donorId)?.name}, {request.distanceKm} km away</Text>}
+      {request.donorId && <Text>Giving store: {store(request.donorId)?.name}, {inMiles(request.distanceKm)} away</Text>}
       {steps.length > 0 && (
         <ButtonGroup label="Next steps">
           {steps.map(([name, text], i) => (
@@ -47,7 +48,7 @@ function Report({ ticket, busy, act }) {
       {report.replacementKey && <Text>Replacement requested in {report.replacementKey}.</Text>}
       {!report.replacementKey && help.length > 0 && (
         <Inline space="space.100" alignBlock="center">
-          <Text>{help[0].name} has {withUnit(help[0].spare, item.unit)} of safe {item.name.toLowerCase()}, {help[0].distanceKm} km away.</Text>
+          <Text>{help[0].name} has {withUnit(help[0].spare, item.unit)} of safe {item.name.toLowerCase()}, {inMiles(help[0].distanceKm)} away.</Text>
           {canAct && <Button appearance="primary" isDisabled={busy} onClick={() => act('requestReplacement', { id: report.id })}>Ask for a replacement</Button>}
         </Inline>
       )}
