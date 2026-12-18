@@ -5,7 +5,7 @@ export const CATEGORIES = Object.freeze({
   supply: { name: 'Supply', severity: 'medium', threshold: 3 },
   payment: { name: 'Payment', severity: 'critical', threshold: 3 },
   'online-orders': { name: 'Online orders', severity: 'high', threshold: 3 },
-  complaint: { name: 'Customer complaint', severity: 'medium', threshold: 3 },
+  complaint: { name: 'Customer service', severity: 'medium', threshold: 3 },
   building: { name: 'Building and licences', severity: 'low', threshold: 3 },
 });
 

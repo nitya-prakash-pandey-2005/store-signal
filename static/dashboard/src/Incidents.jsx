@@ -66,11 +66,16 @@ export function IncidentCard({ item, network, run, busy, byId }) {
   );
 }
 
+const problemName = ({ category, itemKey }) => {
+  const type = CATEGORIES[category].name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+  return itemKey ? `${type} problem with ${itemName(itemKey).toLowerCase()}` : `${type} problem`;
+};
+
 /** A problem that only one store has reported so far. */
 export function ReportCard({ item, network, run, busy, byId }) {
   const r = item.doc;
   return (
-    <WorkItem item={item} title={`${byId.get(r.storeId)?.area}: ${title(r).toLowerCase().replace(/^pos and it/, 'POS and IT')}`} status="Reported" detail={r.note}>
+    <WorkItem item={item} title={`${byId.get(r.storeId)?.area}: ${problemName(r)}`} status="Reported" detail={r.note}>
       {network.isHeadOffice && <div className="item-actions"><button disabled={busy} onClick={() => run('resolveReport', { id: r.id }, 'Report closed.')}>Mark as solved</button></div>}
     </WorkItem>
   );
