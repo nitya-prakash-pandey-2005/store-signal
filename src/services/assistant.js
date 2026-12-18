@@ -19,6 +19,13 @@ export function createAssistant(ctx, { transfers, incidents }) {
     return item;
   }
 
+  async function byTicket(kind, ticket) {
+    const key = String(ticket ?? '').trim().toUpperCase();
+    const found = (await repository.list(kind)).find((doc) => doc.issueKey === key);
+    if (!found) throw notFound(`Ticket ${key || '(missing)'} is not an active ${kind}.`);
+    return found;
+  }
+
   async function findHelp({ store, item, quantity }) {
     const origin = await resolveStore(store);
     const { key, name, unit } = resolveItem(item);
@@ -68,5 +75,23 @@ export function createAssistant(ctx, { transfers, incidents }) {
     return { ticket: report.issueKey, partOfChainWideIncident: Boolean(report.incidentId) };
   }
 
-  return { findHelp, reportShortage, reportProblem };
+  /** Moves a transfer forward. Each step checks that this person is allowed to do it. */
+  async function replyToRequest({ ticket, decision, reason }, actor) {
+    const steps = {
+      accept: transfers.accept,
+      decline: (id, who) => transfers.decline(id, who, reason),
+      sent: transfers.send,
+      received: transfers.confirmReceipt,
+      cancel: (id, who) => transfers.cancel(id, who, reason),
+    };
+    const choice = String(decision ?? '').trim().toLowerCase();
+    if (!Object.hasOwn(steps, choice)) {
+      throw invalid('The decision must be accept, decline, sent, received or cancel.');
+    }
+    const request = await byTicket('request', ticket);
+    const next = await steps[choice](request.id, actor);
+    return { ticket: next.issueKey, status: label(next.status) };
+  }
+
+  return { findHelp, reportShortage, reportProblem, replyToRequest };
 }

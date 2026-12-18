@@ -34,3 +34,12 @@ test('chat can report a problem', async () => {
   assert.equal((await assistant.reportProblem({ store: 'Baner', ...problem }, headOffice)).partOfChainWideIncident, false);
   assert.equal((await assistant.reportProblem({ store: 'Kothrud', ...problem }, headOffice)).partOfChainWideIncident, true);
 });
+
+test('a manager can accept from chat and others cannot', async () => {
+  const { assistant } = await setup();
+  await assistant.reportShortage({ store: 'Kothrud', item: 'paneer', quantity: 5 }, headOffice);
+  const reply = { ticket: 'qfs-1', decision: 'Accept' };
+  await assert.rejects(assistant.replyToRequest(reply, managerOf('aundh')), { code: 'FORBIDDEN' });
+  assert.equal((await assistant.replyToRequest(reply, managerOf('baner'))).status, 'approved');
+  await assert.rejects(assistant.replyToRequest({ ticket: 'QFS-1', decision: 'constructor' }, headOffice), { code: 'INVALID' });
+});
