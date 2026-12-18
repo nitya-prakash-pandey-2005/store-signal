@@ -1,0 +1,68 @@
+/**
+ * Local stand-in for the Forge bridge. It runs the real services on in-memory
+ * storage with sample data. It is never part of the deployed app.
+ */
+import { createDirectory } from '../../../src/services/directory.js';
+import { createIncidents } from '../../../src/services/incidents.js';
+import { createContext } from '../../../src/services/network.js';
+import { createTransfers } from '../../../src/services/transfers.js';
+import { sampleStock, sampleStores } from '../../../src/data/sample.js';
+import { fakeJira, memoryRepository } from '../../../test/support/memory.js';
+
+const actor = { accountId: 'local-user', isHeadOffice: true };
+const repository = memoryRepository();
+let counter = 0;
+const ctx = createContext({ repository, jira: fakeJira(), newId: () => `local-${++counter}` });
+const transfers = createTransfers(ctx);
+const incidents = createIncidents(ctx, transfers);
+const directory = createDirectory(ctx);
+
+async function seed() {
+  for (const store of sampleStores()) await repository.create('store', store.id, store);
+  for (const stock of sampleStock()) await repository.create('stock', stock.storeId, stock);
+  const ask = (storeId, itemKey, quantity) => transfers.report({ storeId, itemKey, quantity }, actor);
+  const first = await ask('kothrud', 'rice', 5);
+  await transfers.accept(first.id, actor);
+  await transfers.send(first.id, actor);
+  await transfers.confirmReceipt(first.id, actor);
+  const second = await ask('wakad', 'cook', 1);
+  await transfers.accept(second.id, actor);
+  await ask('hadapsar', 'milk', 6);
+  await ask('katraj', 'mixer', 1);
+  await ask('nigdi', 'chicken', 60);
+  const sour = { category: 'food-safety', itemKey: 'paneer', batch: 'PA-201' };
+  for (const storeId of ['viman-nagar', 'kharadi', 'wagholi']) await incidents.reportProblem({ storeId, ...sour }, actor);
+  await incidents.reportProblem({ storeId: 'camp', category: 'pos-it' }, actor);
+}
+const ready = seed();
+
+const endpoints = {
+  getSetup: () => ({ ready: true, projectKey: 'QFS', isAdmin: true, projects: [] }),
+  getOverview: () => directory.overview(actor),
+  reportShortage: (p) => transfers.report(p, actor),
+  acceptRequest: ({ id }) => transfers.accept(id, actor),
+  declineRequest: ({ id, reason }) => transfers.decline(id, actor, reason),
+  sendTransfer: ({ id }) => transfers.send(id, actor),
+  receiveTransfer: ({ id }) => transfers.confirmReceipt(id, actor),
+  cancelRequest: ({ id }) => transfers.cancel(id, actor),
+  assignRequest: ({ id, storeId }) => transfers.assign(id, storeId, actor),
+  reportProblem: (p) => incidents.reportProblem(p, actor),
+  sendAlert: ({ id, message }) => incidents.approveAlert(id, message, actor),
+  confirmAlert: ({ id, storeId }) => incidents.confirm(id, storeId, actor),
+  resolveIncident: ({ id, note }) => incidents.resolve(id, note, actor),
+  resolveReport: ({ id }) => incidents.resolveReport(id, actor),
+  updateStock: ({ storeId, itemKey, ...count }) => directory.updateStock(storeId, itemKey, count, actor),
+  setStoreOpen: ({ storeId, open }) => directory.setOpen(storeId, open, actor),
+};
+
+export async function invoke(name, payload) {
+  await ready;
+  try {
+    return { ok: true, data: await endpoints[name](payload ?? {}) };
+  } catch (error) {
+    return { ok: false, message: error.message };
+  }
+}
+
+export const router = { open: (path) => console.info('Open', path) };
+export const view = { theme: { enable: async () => {} } };
