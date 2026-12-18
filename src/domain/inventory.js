@@ -36,3 +36,26 @@ export function dispatch(stock, itemKey, quantity) {
     quantity: entry.quantity - quantity,
   });
 }
+
+/**
+ * Adds received goods. Mixing two batches makes the batch unknown, so a later
+ * food safety check has to treat the whole shelf with care.
+ */
+export function receive(stock, itemKey, quantity, batch = null) {
+  const entry = stock.items[itemKey] ?? { quantity: 0, minimum: 0, reserved: 0, batch };
+  const sameBatch = entry.quantity === 0 || entry.batch === batch;
+  return {
+    ...stock,
+    items: {
+      ...stock.items,
+      [itemKey]: {
+        ...entry,
+        quantity: entry.quantity + quantity,
+        batch: sameBatch ? batch : null,
+        batches: [...new Set([...(entry.quantity ? batchesOf(entry) : []), batch].filter(Boolean))],
+      },
+    },
+  };
+}
+
+export const batchesOf = (entry) => entry?.batches ?? (entry?.batch ? [entry.batch] : []);

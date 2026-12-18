@@ -28,3 +28,15 @@ test('dispatch lowers the quantity and clears the hold', () => {
   const sent = inventory.dispatch(inventory.reserve(stock(), 'paneer', 5), 'paneer', 5);
   assert.deepEqual([sent.items.paneer.quantity, sent.items.paneer.reserved], [5, 0]);
 });
+
+test('receiving remembers every batch on the shelf', () => {
+  const mixed = inventory.receive(stock({ batch: 'P1' }), 'paneer', 2, 'P2').items.paneer;
+  assert.equal(mixed.quantity, 12);
+  assert.equal(mixed.batch, null);
+  assert.deepEqual(inventory.batchesOf(mixed), ['P1', 'P2']);
+});
+
+test('receiving into an empty shelf keeps only the new batch', () => {
+  const fresh = inventory.receive(stock({ quantity: 0, batch: 'P1' }), 'paneer', 2, 'P2');
+  assert.deepEqual(inventory.batchesOf(fresh.items.paneer), ['P2']);
+});
