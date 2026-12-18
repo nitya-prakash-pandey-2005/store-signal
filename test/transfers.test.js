@@ -97,3 +97,12 @@ test('silence moves the request on, then to head office', async () => {
   assert.deepEqual(donors, ['baner', 'aundh', 'wakad']);
   assert.equal((await repository.get('request', id)).status, 'ESCALATED');
 });
+
+test('head office can ask a store again but cannot force it', async () => {
+  const { transfers } = await setup();
+  const { id } = await transfers.report(shortage, headOffice);
+  for (const s of ['baner', 'aundh', 'wakad']) await transfers.decline(id, managerOf(s));
+  await assert.rejects(transfers.assign(id, 'aundh', managerOf('aundh')), { code: 'FORBIDDEN' });
+  const next = await transfers.assign(id, 'aundh', headOffice);
+  assert.deepEqual([next.status, next.donorId], ['WAITING_FOR_STORE', 'aundh']);
+});

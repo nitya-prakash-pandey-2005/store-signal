@@ -2,7 +2,7 @@ import { KINDS, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
 import { batchesOf, dispatch, receive, release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
-import { requireStoreAccess } from '../domain/policy.js';
+import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { STATUS, askNextStore, decline, isOverdue, moveTo } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
 
@@ -165,5 +165,21 @@ export function createTransfers(ctx) {
     return overdue.length;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel, escalateOverdue };
+  /** Head office picks a store for an escalated request. The store must still accept. */
+  async function assign(id, donorId, actor) {
+    requireHeadOffice(actor);
+    const request = await ctx.load('request', id);
+    const donor = await ctx.store(donorId);
+    const { candidates, excluded } = await candidatesFor({ ...request, declinedBy: [] });
+    const choice = candidates.find((c) => c.storeId === donorId && c.coversAll);
+    if (!choice) {
+      const reason = excluded.find((e) => e.storeId === donorId)?.reason ?? 'not enough spare';
+      throw conflict(`${donor.name} cannot help: ${reason.replaceAll('-', ' ')}.`);
+    }
+    const next = await repository.update('request', id, (r) => askNextStore(r, [choice], now()));
+    await jira.comment(next.issueKey, `Head office asked ${donor.name} to help.`);
+    return next;
+  }
+
+  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel, escalateOverdue, assign };
 }
