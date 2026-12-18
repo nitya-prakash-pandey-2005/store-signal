@@ -46,6 +46,7 @@ defineFor('cancelRequest', ({ id, reason }, actor) => transfers.cancel(id, actor
 defineFor('splitRequest', ({ id }, actor) => transfers.split(id, actor));
 defineFor('assignRequest', ({ id, storeId }, actor) => transfers.assign(id, storeId, actor));
 
+defineFor('requestReplacement', ({ id }, actor) => incidents.requestReplacement(id, actor));
 defineFor('reportProblem', (input, actor) => incidents.reportProblem({ ...input, issueKey: undefined }, actor));
 defineFor('sendAlert', ({ id, message }, actor) => incidents.approveAlert(id, message, actor));
 defineFor('confirmAlert', ({ id, storeId }, actor) => incidents.confirm(id, storeId, actor));
@@ -72,10 +73,14 @@ defineFor('setManager', async ({ storeId, accountId }, actor) =>
 define('getTicket', async (_, { accountId, extension }) => {
   const view = await directory.overview(await actorFor(accountId));
   const mine = (doc) => doc.issueKey === extension.issue.key;
+  const report = view.reports.find(mine) ?? null;
   return {
     request: view.requests.find(mine) ?? null,
     incident: view.incidents.find(mine) ?? null,
-    report: view.reports.find(mine) ?? null,
+    report,
+    reportIncident: view.incidents.find((i) => i.id === report?.incidentId) ?? null,
+    help: report?.itemKey && report.status === 'OPEN' ? await incidents.nearbyHelp(report.storeId, report.itemKey) : [],
+    isHeadOffice: view.isHeadOffice,
     stores: view.stores.map(({ id, name, canAct }) => ({ id, name, canAct })),
   };
 });

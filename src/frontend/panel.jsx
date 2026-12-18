@@ -1,6 +1,7 @@
 import ForgeReconciler, { Button, ButtonGroup, Inline, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import React, { useCallback, useEffect, useState } from 'react';
-import { describeAmount } from '../domain/catalogue.js';
+import { suggestedAlert } from '../domain/alerts.js';
+import { describeAmount, findItem, withUnit } from '../domain/catalogue.js';
 import { describeStatus, isOnLoan } from '../domain/requests.js';
 import { SEVERITY, currentSeverity } from '../domain/severity.js';
 import { call } from './api.js';
@@ -34,6 +35,39 @@ function Transfer({ request, stores, busy, act }) {
   );
 }
 
+/** A problem, with the two things that help most: safe stock and a warning. */
+function Report({ ticket, busy, act }) {
+  const { report, reportIncident: incident, help, stores, isHeadOffice } = ticket;
+  const item = findItem(report.itemKey);
+  const canAct = stores.find((s) => s.id === report.storeId)?.canAct;
+  const others = incident ? incident.storeIds.length - 1 : 0;
+  return (
+    <Stack space="space.150">
+      <Text>{others > 0 ? `${others} more ${others === 1 ? 'store' : 'stores'} reported the same problem.` : 'No other store has reported this problem yet.'}</Text>
+      {report.replacementKey && <Text>Replacement requested in {report.replacementKey}.</Text>}
+      {!report.replacementKey && help.length > 0 && (
+        <Inline space="space.100" alignBlock="center">
+          <Text>{help[0].name} has {withUnit(help[0].spare, item.unit)} of safe {item.name.toLowerCase()}, {help[0].distanceKm} km away.</Text>
+          {canAct && <Button appearance="primary" isDisabled={busy} onClick={() => act('requestReplacement', { id: report.id })}>Ask for a replacement</Button>}
+        </Inline>
+      )}
+      {incident && <Warn incident={incident} canSend={isHeadOffice} busy={busy} act={act} />}
+    </Stack>
+  );
+}
+
+function Warn({ incident, canSend, busy, act }) {
+  if (incident.alert) return <Text>{incident.pending.length} stores still have to confirm the alert.</Text>;
+  const message = suggestedAlert(incident, findItem(incident.itemKey)?.name);
+  if (!canSend || !message) return <Text>No alert has been sent yet.</Text>;
+  return (
+    <Stack space="space.100">
+      <Text>Alert: {message}</Text>
+      <Button appearance="danger" isDisabled={busy} onClick={() => act('sendAlert', { id: incident.id, message })}>Warn all stores</Button>
+    </Stack>
+  );
+}
+
 function Panel() {
   const [ticket, setTicket] = useState(null);
   const [error, setError] = useState(null);
@@ -63,12 +97,12 @@ function Panel() {
       {level && <Text>Severity: {SEVERITY[level].name}. Solve within {SEVERITY[level].targetText}.</Text>}
       {ticket?.request && <Transfer request={ticket.request} stores={ticket.stores} busy={busy} act={act} />}
       {ticket?.incident && (
-        <Text>
-          {ticket.incident.storeIds.length} stores reported this problem.{' '}
-          {ticket.incident.alert ? `${ticket.incident.pending.length} stores still have to confirm the alert.` : 'No alert has been sent yet.'}
-        </Text>
+        <>
+          <Text>{ticket.incident.storeIds.length} stores reported this problem.</Text>
+          {ticket.incident.status !== 'RESOLVED' && <Warn incident={ticket.incident} canSend={ticket.isHeadOffice} busy={busy} act={act} />}
+        </>
       )}
-      {ticket?.report && <Text>{ticket.report.incidentId ? 'This report is part of a chain-wide incident.' : 'No other store has reported this problem yet.'}</Text>}
+      {ticket?.report && <Report ticket={ticket} busy={busy} act={act} />}
       {ticket && !ticket.request && !ticket.incident && !ticket.report && <Text>Store Signal is not tracking this ticket.</Text>}
     </Stack>
   );

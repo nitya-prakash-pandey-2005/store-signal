@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
+import { suggestedAlert } from '../../../src/domain/alerts.js';
 import { CATEGORIES } from '../../../src/domain/problems.js';
 import { itemName } from './format.js';
 import { WorkItem } from './WorkItem.jsx';
 
-function draftAlert(incident) {
-  if (incident.category !== 'food-safety') return '';
-  const batch = incident.batch ? ` from batch ${incident.batch}` : '';
-  return `Stop using ${itemName(incident.itemKey).toLowerCase()}${batch}. Keep it apart, label it "Do not use" and wait for head office.`;
-}
-
 function AlertForm({ incident, count, busy, onSend }) {
-  const [message, setMessage] = useState(() => draftAlert(incident));
+  const [message, setMessage] = useState(() => suggestedAlert(incident, incident.itemKey && itemName(incident.itemKey)));
   return (
     <form className="alert-form" onSubmit={(e) => { e.preventDefault(); onSend(message); }}>
       <label htmlFor={`alert-${incident.id}`}>Alert message for all {count} open stores</label>

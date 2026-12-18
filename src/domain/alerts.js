@@ -42,3 +42,10 @@ export function resolveIncident(incident, { by, at, note }) {
   }
   return { ...incident, status: 'RESOLVED', resolvedBy: by, resolvedAt: at, note, updatedAt: at };
 }
+
+/** A ready message for food safety, so head office can act in one click. */
+export function suggestedAlert(incident, itemName) {
+  if (incident.category !== 'food-safety' || !itemName) return '';
+  const batch = incident.batch ? ` from batch ${incident.batch}` : '';
+  return `Stop using ${itemName.toLowerCase()}${batch}. Keep it apart, label it "Do not use" and wait for head office.`;
+}
