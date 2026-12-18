@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PHOTO_SCHEMA, cleanReading } from '../src/domain/photo.js';
+import { READING_SCHEMA, cleanReading } from '../src/domain/reading.js';
 
-const answer = { kind: 'food-safety', item: 'beef', batch: 'pa-201', quantity: null, store: 'Baner', description: 'Beef with  mould' };
+const answer = { kind: 'food-safety', item: 'beef', batch: 'pa-201', quantity: null, store: 'Baner', blocking: false, description: 'Beef with  mould' };
 
 test('every field is required, as strict output needs', () => {
-  assert.deepEqual(PHOTO_SCHEMA.required, Object.keys(PHOTO_SCHEMA.properties));
+  assert.deepEqual(READING_SCHEMA.required, Object.keys(READING_SCHEMA.properties));
 });
 
 test('cleans a good answer', () => {
   assert.deepEqual(cleanReading(answer), {
-    kind: 'food-safety', itemKey: 'beef', batch: 'PA-201', quantity: undefined, storeText: 'Baner', description: 'Beef with mould',
+    kind: 'food-safety', itemKey: 'beef', batch: 'PA-201', quantity: undefined, blocking: false, storeText: 'Baner', description: 'Beef with mould',
   });
 });
 

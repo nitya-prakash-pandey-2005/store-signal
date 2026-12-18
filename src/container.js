@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { fetch } from '@forge/api';
 import { createJira, loadPhoto, readTicket } from './adapters/jira.js';
 import { createRepository } from './adapters/repository.js';
-import { createVision } from './adapters/vision.js';
+import { createReader } from './adapters/reader.js';
 import { invalid } from './domain/errors.js';
 import { createAssistant } from './services/assistant.js';
 import { createDirectory } from './services/directory.js';
@@ -29,7 +29,7 @@ export const intake = createIntake(ctx, {
   transfers,
   incidents,
   tickets: { read: readTicket, loadPhoto },
-  vision: createVision({ fetch }),
+  vision: createReader({ fetch }),
 });
 export const directory = createDirectory(ctx);
 export const assistant = createAssistant(ctx, { transfers, incidents, directory });
