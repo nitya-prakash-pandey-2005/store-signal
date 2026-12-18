@@ -14,3 +14,15 @@ test('reads quantities but not times', () => {
   assert.equal(parse.matchQuantity('need 2.5kg paneer'), 2.5);
   assert.equal(parse.matchQuantity('paneer needed by 6 pm'), undefined);
 });
+
+test('recognises the type of problem', () => {
+  assert.equal(parse.matchCategory('Paneer smells sour'), 'food-safety');
+  assert.equal(parse.matchCategory('Billing is down'), 'pos-it');
+  assert.equal(parse.matchCategory('We need 5 kg rice'), undefined);
+});
+
+test('reads batch numbers', () => {
+  assert.equal(parse.matchBatch('sour paneer, batch pn-204'), 'PN-204');
+  assert.equal(parse.matchBatch('batch no. 77'), '77');
+  assert.equal(parse.matchBatch('the whole batch is sour'), undefined);
+});

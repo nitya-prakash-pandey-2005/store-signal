@@ -17,3 +17,19 @@ export function matchQuantity(text) {
   );
   return found ? Number(found[1]) : undefined;
 }
+
+const CATEGORY_WORDS = [
+  ['food-safety', /\b(sour|spoil(?:ed|t)?|rotten|smells?|mould|mold|stale|expired|contaminat\w*|khatt?a)\b/i],
+  ['pos-it', /\b(pos|billing|internet|wifi|login|software)\b/i],
+  ['payment', /\b(upi|payment|refund|card machine)\b/i],
+  ['online-orders', /\b(swiggy|zomato|online orders?)\b/i],
+  ['equipment', /\b(fridge|freezer|oven|broken|not working|repair)\b/i],
+  ['supply', /\b(late delivery|delivery (?:is )?late|not delivered|damaged)\b/i],
+  ['building', /\b(electricity|power|water|leak\w*|licen[cs]e|fssai|pest\w*)\b/i],
+  ['complaint', /\b(complain\w*|customer)\b/i],
+];
+
+export const matchCategory = (text) => CATEGORY_WORDS.find(([, words]) => words.test(text))?.[0];
+
+export const matchBatch = (text) =>
+  String(text ?? '').match(/\bbatch\s*(?:no\.?|number|#|:)?\s*([a-z]*-?\d[\w-]*)/i)?.[1].toUpperCase();
