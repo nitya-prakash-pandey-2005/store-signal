@@ -1,4 +1,4 @@
-import { readIssue } from '../adapters/jira.js';
+import { readTicket } from '../adapters/jira.js';
 import { findSettings, intake, repository } from '../container.js';
 
 /** Forge can deliver an event more than once, so each ticket is claimed first. */
@@ -16,7 +16,7 @@ export async function onIssueCreated(event) {
   const settings = await findSettings();
   if (!settings) return;
   const issueKey = event.issue.key;
-  const issue = await readIssue(issueKey);
+  const issue = await readTicket(issueKey);
   if (issue.projectId !== settings.projectId || issue.labels.includes('store-signal')) return;
-  if (await claim(issueKey)) await intake.handleTicket({ issueKey, ...issue });
+  if (await claim(issueKey)) await intake.handleTicket({ issueKey, summary: issue.summary, description: issue.descriptionText });
 }

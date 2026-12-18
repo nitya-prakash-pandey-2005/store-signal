@@ -31,6 +31,34 @@ export function detailsBody(details) {
   };
 }
 
+/** The analysis box at the top of a ticket. The person's own text stays below it. */
+export function analysisBody(rows, original) {
+  const filled = Object.entries(rows).filter(([, value]) => value);
+  const panel = {
+    type: 'panel',
+    attrs: { panelType: 'info' },
+    content: [
+      paragraph({ ...text('Store Signal filled this in'), marks: [{ type: 'strong' }] }),
+      ...filled.map(([name, value]) =>
+        paragraph({ ...text(`${name}: `), marks: [{ type: 'strong' }] }, text(value)),
+      ),
+    ],
+  };
+  return { version: 1, type: 'doc', content: [panel, ...(original?.content ?? [])] };
+}
+
+/** A note with a heading and a list for each part. */
+export const noteBody = (parts) => ({
+  version: 1,
+  type: 'doc',
+  content: parts
+    .filter(({ lines }) => lines.length)
+    .flatMap(({ title, lines }) => [
+      paragraph({ ...text(title), marks: [{ type: 'strong' }] }),
+      { type: 'bulletList', content: lines.map((line) => ({ type: 'listItem', content: [paragraph(text(line))] })) },
+    ]),
+});
+
 /** Plain text from a Jira rich text field. */
 export function toPlainText(node) {
   if (!node) return '';

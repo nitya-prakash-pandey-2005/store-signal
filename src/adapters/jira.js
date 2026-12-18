@@ -1,5 +1,5 @@
 import api, { route } from '@forge/api';
-import { commentBody, detailsBody, toPlainText } from './adf.js';
+import { analysisBody, commentBody, detailsBody, noteBody, toPlainText } from './adf.js';
 
 const HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
@@ -71,7 +71,27 @@ export function createJira(getSettings) {
     return post(route`/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: done.id } });
   });
 
-  return { createIssue, comment, link, close };
+  /** Adds the analysis, labels and priority without removing what the person wrote. */
+  const describe = bestEffort('analysis', async (issueKey, { rows, original, labels, severity }) => {
+    await request(route`/rest/api/3/issue/${issueKey}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        fields: { description: analysisBody(rows, original) },
+        update: { labels: labels.map((label) => ({ add: label })) },
+      }),
+    });
+    await setPriority(issueKey, PRIORITY[severity]);
+  });
+
+  /** An internal note, which the person who raised the ticket does not see. */
+  const note = bestEffort('note', (issueKey, parts) =>
+    post(route`/rest/api/3/issue/${issueKey}/comment`, {
+      body: noteBody(parts),
+      properties: [{ key: 'sd.public.comment', value: { internal: true } }],
+    }),
+  );
+
+  return { createIssue, comment, link, close, describe, note };
 }
 
 export async function listProjects() {
@@ -91,27 +111,37 @@ export async function isJiraAdmin() {
   return Boolean((await response.json()).permissions?.ADMINISTER?.havePermission);
 }
 
-export async function readIssue(issueKey) {
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_PHOTOS = 3;
+
+/** Everything people wrote or attached. The app's own comments are left out. */
+export async function readTicket(issueKey) {
   const { fields } = await request(
-    route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,project`,
+    route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,project,reporter,attachment,comment`,
   );
   return {
     summary: fields.summary,
-    description: toPlainText(fields.description),
+    description: fields.description,
+    descriptionText: toPlainText(fields.description),
+    replies: (fields.comment?.comments ?? [])
+      .filter((c) => c.author?.accountType !== 'app')
+      .map((c) => toPlainText(c.body)),
     labels: fields.labels ?? [],
     projectId: fields.project.id,
+    reporterId: fields.reporter?.accountId ?? null,
+    photoIds: (fields.attachment ?? [])
+      .filter((a) => PHOTO_TYPES.includes(a.mimeType))
+      .slice(-MAX_PHOTOS)
+      .map((a) => a.id),
   };
 }
 
-/** People who can be chosen as managers. Apps and closed accounts are left out. */
-export async function searchUsers(query) {
-  const text = String(query ?? '').trim();
-  if (text.length < 2) return [];
-  const users = await request(route`/rest/api/3/user/search?query=${text}&maxResults=10`);
-  return users
-    .filter((u) => u.active && u.accountType === 'atlassian')
-    .map((u) => ({ accountId: u.accountId, name: u.displayName }));
+/** A smaller copy is enough to read labels, and is faster to send. */
+export async function loadPhoto(id) {
+  const response = await api
+    .asApp()
+    .requestJira(route`/rest/api/3/attachment/thumbnail/${id}?width=1280&height=1280&redirect=false`);
+  if (!response.ok) throw new Error(`Photo ${id} returned ${response.status}`);
+  const type = response.headers.get('content-type')?.split(';')[0] || 'image/png';
+  return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
 }
-
-export const userName = async (accountId) =>
-  (await request(route`/rest/api/3/user?accountId=${accountId}`)).displayName;
