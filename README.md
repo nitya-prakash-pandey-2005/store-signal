@@ -1,108 +1,314 @@
 # Store Signal
 
-Store Signal connects the locations of a food store chain through Jira Service Management and Rovo. A store describes a problem in plain words. The app then finds help at a nearby store, or spots that several stores have the same problem and warns the whole chain.
+**Store Signal helps a food store chain solve problems together, inside Jira.**
 
-Built with Atlassian Forge for Codegeist 2026.
+A store sends a photo, a voice note or one line of text. The app turns it into a complete ticket, finds help at a nearby store, and warns the whole chain when several stores have the same problem.
+
+Built with Atlassian Forge, Jira Service Management and Rovo for Codegeist 2026.
+
+![Home page with critical work, every operation, a store map and the latest activity](docs/images/home.png)
+
+## Contents
+
+- [The problem](#the-problem)
+- [One example from start to finish](#one-example-from-start-to-finish)
+- [What it does](#what-it-does)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [How the main parts work](#how-the-main-parts-work)
+- [Security and privacy](#security-and-privacy)
+- [Try it without Jira](#try-it-without-jira)
+- [Install it in Jira](#install-it-in-jira)
+- [Development](#development)
+- [Project status and limits](#project-status-and-limits)
+
+## The problem
+
+Think of a burger chain with 120 stores. One store runs out of beef at 5 PM. Another store 2 miles away has more than it needs, but nobody knows. Three stores get the same bad batch of beef, and each one reports it as a separate ticket.
+
+The help and the warning signs are already in the chain. They are just not connected. Store Signal connects them, and uses Jira as the place where all of this work is tracked.
+
+## One example from start to finish
+
+1. A cook sees green beef and sends a photo of the pack and its label to the service project.
+2. Store Signal reads the photo and fills in the ticket: food safety, beef, batch BE-201, Critical.
+3. Every store that holds batch BE-201 can no longer share its beef. Open transfers of that batch move to a safe store.
+4. The ticket panel shows the nearest store with safe beef. The manager asks for a replacement with one click.
+5. A second store reports the same batch. The app joins both tickets into one chain-wide incident and writes a draft alert.
+6. Head office approves the alert. Every open store must confirm it, and the app shows who has not.
 
 ## What it does
 
 | Operation | How it works |
 | --- | --- |
-| Store directory | Head office adds stores and assigns managers |
-| Stock sharing | Asks the nearest store that can cover the request, or splits it between stores |
+| Stock sharing | Asks the nearest store that can cover the request. Head office can split a large request between stores |
 | Equipment sharing | Lends fryers, printers and grills, and tracks the return |
 | Staff sharing | Lends cooks, cashiers and helpers, and tracks the return |
-| Transfers | Tracks each request until the receiving store confirms |
-| Common problems | Joins similar tickets into one chain-wide incident |
-| Alerts | Head office approves a message and every store confirms it |
 | Moving orders | Finds a store with spare order capacity |
-| Approval and escalation | Asks the next store after a decline, or after 5 to 15 minutes of silence |
-| Hiring | Plans interviews without double booking and checks safety training before the first shift |
-| Head office view | Map, requests, incidents, stock and costs on one page |
+| Approvals | Asks the next store after a decline, or when a store does not reply in time |
+| Transfers | Tracks each request until the receiving store confirms |
+| Store problems | Joins matching tickets from several stores into one incident |
+| Chain alerts | Head office approves a message and every open store confirms it |
+| Hiring | Plans interviews, then tracks onboarding until the person is ready to work |
+| Store directory | Shows the stock, manager and status of each store |
 
-**Unsafe stock is never shared.** One food safety report holds the reported batch at every store. Open transfers that use it are moved to a safe store.
+People can use it in five places:
 
-![Home page with every operation, a store map and the latest activity](docs/images/dashboard.png)
+| Place | Best for |
+| --- | --- |
+| Service project (portal or email) | Store teams who want to send a photo, a voice note or a message |
+| Rovo agent | Managers who want to ask, report or reply in chat |
+| Ticket panel | Accepting, sending and receiving from the ticket |
+| Head office page | Seeing and managing the whole chain |
+| Dashboard gadget | A quick view on any Jira dashboard |
 
-## A photo, a voice note or one line is enough
+Four actions are also available as MCP tools, so other AI assistants can find help, check status and report work.
 
-A store sends it to the service project, by email or through the portal, in any language. The app then:
+## Screenshots
 
-1. Reads the photo, turns the voice note into text and understands the message
-2. Fills in the store, problem, item, batch and severity on the ticket
-3. Adds the next steps, and the nearest stores with safe stock, as an internal note
-4. Checks whether other stores reported the same problem
+### Work queue
 
-If something is missing, the app asks in a comment. The store just replies.
+All open work, sorted by severity. Each item shows the next step, so a manager does not have to open every ticket.
 
-## Severity
+![Work queue grouped into critical, high, medium and low, next to a map of the stores](docs/images/work-queue.png)
 
-The app sets the level itself, so every store is treated the same way.
+### Chain-wide alert
 
-| Level | Solve within | Examples |
+The app writes a draft from the incident. Head office can edit it before it is sent. The progress bar shows how many stores have confirmed.
+
+![A sent alert that names the beef batch and counts the stores that confirmed](docs/images/alert.png)
+
+### Store details
+
+Beef at this store is on a safety hold, so it cannot be shared. Other items show how much the store can give away and still keep its own minimum.
+
+![Stock table of one store with beef on a safety hold](docs/images/store.png)
+
+### Hiring
+
+Each candidate has a Jira ticket. The three required safety and document tasks must be finished before anyone can be marked as ready.
+
+![Hiring board with the stages new, interview planned, onboarding and ready to work](docs/images/hiring.png)
+
+### On a phone
+
+<img src="docs/images/mobile.png" alt="Home page and work queue on a phone" width="520">
+
+These images come from the local preview, which runs the real services on sample data.
+
+## Architecture
+
+![Architecture: people use tickets, Rovo or Jira pages. Handlers call services, which use the domain rules, Forge storage, Jira and an optional AI reader](docs/images/architecture.png)
+
+The code has four layers. The domain rules import nothing from the other three, so they are easy to read and test.
+
+| Layer | Folder | Job |
 | --- | --- | --- |
-| Critical | 1 hour | Unsafe food, payment or billing down, a store that cannot serve |
-| High | 4 hours | An item has run out, broken equipment, online orders down |
-| Medium | 12 hours | Stock below the minimum, late supply, customer service |
-| Low | 3 days | Building work and licences, stock still above the minimum |
+| Handlers | `src/handlers` | Receive events, Rovo actions, page calls and the timer |
+| Services | `src/services` | Run one complete flow, such as a transfer or an incident |
+| Domain | `src/domain` | Hold every business rule, with no Forge code |
+| Adapters | `src/adapters` | Talk to Forge storage, Jira and OpenAI |
+
+`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site.
+
+### Technology
+
+| Part | Choice |
+| --- | --- |
+| Backend | Forge functions on Node.js 22 |
+| Head office page | Forge Custom UI with React 18 and Vite |
+| Gadget and ticket panel | Forge UI Kit |
+| Chat | Rovo agent with 8 actions, 4 of them also as MCP tools |
+| Storage | Forge custom entity store |
+| AI reading (optional) | OpenAI Responses API and speech to text |
+
+More detail about the design choices is in [docs/architecture.md](docs/architecture.md).
+
+## How the main parts work
+
+### From a message to a ticket
+
+```mermaid
+flowchart TD
+  A[New ticket or reply] --> B{Voice note?}
+  B -- Yes --> C[Turn speech into text]
+  B -- No --> D[Simple text parser]
+  C --> D
+  D --> E{Photo attached or<br/>details missing?}
+  E -- Yes --> F[AI reads text and photos]
+  E -- No --> H{All details known?}
+  F --> G[App checks every value]
+  G --> H
+  H -- No --> I[Ask for them in a comment]
+  I --> A
+  H -- Yes --> J[Fill in ticket, set severity,<br/>start the right flow]
+```
+
+- A clear message like `Lincoln Park needs 5 lb beef` uses no AI.
+- AI must answer in a fixed format. The app checks each value again and drops anything it does not know.
+- Written details win when the text and the photo disagree.
+- Two events for the same ticket cannot create two requests, because only one run can claim a ticket.
+
+### Finding the best store
+
+A store is skipped when it is closed, has already declined, has nothing spare, or has stock on a safety hold. The app asks the nearest store that can cover the full amount. A store never has to give away the minimum it needs for itself.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Waiting: nearest store asked
+  [*] --> Escalated: no store can help
+  Waiting --> Waiting: declined or no reply, next store asked
+  Waiting --> Approved: store accepts, stock reserved
+  Waiting --> Escalated: no store left
+  Escalated --> Waiting: head office picks a store
+  Approved --> Waiting: stock put on safety hold
+  Approved --> Sent
+  Sent --> Received
+  Received --> [*]: stock
+  Received --> Returned: equipment, staff or capacity
+  Returned --> [*]
+```
+
+### Severity
+
+The app sets the level from facts, so a louder message does not get a higher level.
+
+| Level | Solve within | Store must reply in | Examples |
+| --- | --- | --- | --- |
+| Critical | 1 hour | 5 minutes | Unsafe food, payment or POS down, a store that cannot serve |
+| High | 4 hours | 10 minutes | An item has run out, broken equipment, online orders down |
+| Medium | 12 hours | 15 minutes | Stock below the minimum, late supply, customer service |
+| Low | 3 days | 15 minutes | Building work and licences, stock still above the minimum |
 
 A problem moves up one level when it spreads to several stores, or when no single store can cover a request. The Jira ticket gets the matching priority.
 
-## Where to find it in Jira
+The reply times are checked every 5 minutes, so the next store can be asked up to 5 minutes later.
 
-- **Rovo agent:** chat with Store Signal to report, reply and check status
-- **Apps menu:** the head office page
-- **Dashboard gadget:** open incidents and requests
-- **Ticket panel:** accept, decline, send and receive from the ticket
+### Chain-wide incidents
 
-## Set up
+Reports belong together when the problem type, item and batch are the same and they arrive within 2 hours. Food safety needs 2 stores. Other problems need 3.
 
-You need Node.js 22, the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) and a Jira site with a service project.
+### Two people acting at once
+
+Every document has a version number. A write only succeeds if nobody changed the document since it was read. If someone did, the app reads it again and retries. This stops two requests from reserving the same stock.
+
+## Security and privacy
+
+- **Identity comes from Forge.** The app uses the account ID from Jira, never a name written in chat.
+- **Managers act for their own store.** Only head office can send alerts, add stores and settle escalated requests.
+- **People decide.** AI cannot accept a transfer, send an alert or choose a candidate.
+- **Photos and messages are data.** Text inside them cannot give the app instructions.
+- **Candidate details are limited.** The Hiring page shows them only to the store's manager and head office. Hiring tickets can also be seen by people who can open the Jira project.
+
+Anyone who can create a ticket in the service project can ask for help for any store. The giving store still has to accept.
+
+### Permissions
+
+| Permission | Why it is needed |
+| --- | --- |
+| `storage:app` | Save stores, stock and requests |
+| `read:jira-work` | Read new tickets, replies and attachments |
+| `write:jira-work` | Create, update, link and close tickets |
+| `read:jira-user` | Find and name managers and interviewers |
+| `https://api.openai.com` | Read photos, voice notes and unclear messages |
+
+### What leaves Atlassian
+
+Nothing is sent to OpenAI until you add an API key. After that, a ticket with a photo, a voice note or an unclear message sends its text, up to 3 photos and up to 3 voice notes. The app asks OpenAI not to store its answers to messages and photos. Data on the Hiring page is never sent.
+
+## Try it without Jira
+
+You need Node.js 22.
 
 ```sh
 npm install
 npm --prefix static/dashboard install
-npm --prefix static/dashboard run build
-forge register
-forge deploy
-forge install
+npm --prefix static/dashboard run dev
 ```
 
-To read photos, voice notes and unclear messages, add an OpenAI API key. It is stored encrypted by Forge. Without a key, the app still understands simple messages like "Lincoln Park needs 5 lb beef".
+Open <http://localhost:5173>. You get 120 sample stores and open work at every level. Data is kept in memory and starts fresh after a reload.
+
+## Install it in Jira
+
+You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) and a Jira site with a service project.
+
+1. Build the head office page.
+
+   ```sh
+   npm install
+   npm --prefix static/dashboard install
+   npm --prefix static/dashboard run build
+   ```
+
+2. Register and deploy the app.
+
+   ```sh
+   forge login
+   forge register
+   forge deploy
+   forge install
+   ```
+
+3. Add an OpenAI API key if you want photos, voice notes and unclear messages to be read. Deploy again after you change it.
+
+   ```sh
+   forge variables set --encrypt OPENAI_API_KEY
+   forge deploy
+   ```
+
+4. In Jira, open **Apps > Store Signal** as a Jira admin. Choose the service project and a work type.
+5. Load the sample stores, or add your own under **Settings**.
+
+### Settings for AI
+
+| Variable | Needed | Default |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | Only for AI reading | None |
+| `OPENAI_MODEL` | No | `gpt-6.1-terra` |
+| `OPENAI_SPEECH_MODEL` | No | `gpt-transcribe` |
+
+Without a key, the app still understands simple messages. For anything else, it asks for the missing details.
+
+### A quick tour
+
+1. Ask the Rovo agent: `Lincoln Park needs 5 lb of beef by 6 PM`.
+2. Open the new ticket and accept the request in the ticket panel.
+3. Report sour beef with batch `BE-201` at two stores.
+4. Open **Apps > Store Signal** and send the alert.
+
+## Development
 
 ```sh
-forge variables set --encrypt OPENAI_API_KEY
-forge deploy
+npm test                                 # business rules, services and the manifest
+npm run check                            # make sure the Forge code can be bundled
+npm --prefix static/dashboard run build  # build the head office page
 ```
 
-You can choose other models with `forge variables set OPENAI_MODEL <model>` and `OPENAI_SPEECH_MODEL`.
+The same checks are set up in GitHub Actions for every push to `main` and every pull request.
 
-Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load the sample network: 120 outlets of Brightfork Burgers, an invented chain around Chicago, or add your own stores under **Settings**.
-
-## Develop
-
-```sh
-npm test                               # run all tests
-npm --prefix static/dashboard run dev  # preview the dashboard without Jira
+```text
+src/
+  domain/      Business rules
+  services/    Complete flows
+  adapters/    Forge storage, Jira and OpenAI
+  handlers/    Entry points
+  frontend/    Gadget and ticket panel
+  data/        Sample stores
+static/dashboard/
+  src/         Head office page
+  dev/         In-memory preview, never deployed
+test/          Tests and in-memory helpers
+docs/          Architecture and images
+manifest.yml   Forge modules and permissions
 ```
 
-The local preview runs the real services on in-memory sample data.
+To change a rule, start in `src/domain`. For example, severity levels are in `severity.js`, and the number of stores needed for an incident is in `problems.js`.
 
-## Hiring
+## Project status and limits
 
-![Hiring board from new candidate to ready to work](docs/images/hiring.png)
-
-## Privacy
-
-When a ticket has a photo, a voice note or an unclear message, the app sends its text, up to three photos and up to three voice notes to OpenAI. It asks OpenAI not to store the answer. Other tickets stay inside Atlassian.
-
-Candidate details are never sent to OpenAI by this app, and only the store's manager and head office see them on the Hiring page. People who can open the Jira project can also see the hiring tickets. AI never scores or chooses candidates.
-
-## Limits
-
-- Brightfork Burgers is an invented chain. Its stores, stock, unit costs and coordinates are made up for the demo.
+- The automated tests use in-memory storage and test versions of Jira and OpenAI. A full test on a live Jira site and with a real OpenAI key is the next step.
+- Brightfork Burgers is an invented chain. Its stores, stock and costs are made up for the demo.
 - Stock levels come from manual counts. No POS is connected yet.
 - Moving orders reserves capacity and tracks the work. It does not change orders in delivery apps.
 - Distances are straight lines, not driving routes.
-
-See [docs/architecture.md](docs/architecture.md) for the design.
+- The app's own pages are in English. Messages can be in other languages when AI reading is on.
