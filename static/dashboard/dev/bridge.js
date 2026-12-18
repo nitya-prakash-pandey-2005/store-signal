@@ -20,6 +20,11 @@ const directory = createDirectory(ctx);
 async function seed() {
   for (const store of sampleStores()) await repository.create('store', store.id, store);
   for (const stock of sampleStock()) await repository.create('stock', stock.storeId, stock);
+  for (const { id } of sampleStores().slice(0, 34)) {
+    await repository.update('stock', id, (s) => ({ ...s, countedAt: Date.now() - 3600_000 }));
+  }
+  await directory.updateStock('katraj', 'mixer', { quantity: 0 }, actor);
+  await directory.updateStock('hadapsar', 'milk', { quantity: 2 }, actor);
   const ask = (storeId, itemKey, quantity) => transfers.report({ storeId, itemKey, quantity }, actor);
   const first = await ask('kothrud', 'rice', 5);
   await transfers.accept(first.id, actor);

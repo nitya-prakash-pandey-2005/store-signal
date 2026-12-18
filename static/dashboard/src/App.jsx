@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { OPERATIONS, findOperation } from '../../../src/domain/operations.js';
 import { buildQueue, countByLevel } from '../../../src/domain/queue.js';
 import { call } from './api.js';
 import { Balances } from './Balances.jsx';
 import { ProblemForm, ShortageForm } from './Forms.jsx';
+import { Home } from './Home.jsx';
 import { NetworkMap, levelsByStore } from './NetworkMap.jsx';
 import { Queue } from './Queue.jsx';
 import { Settings } from './Settings.jsx';
@@ -11,12 +13,13 @@ import { SeverityBar } from './Severity.jsx';
 import { Stores } from './Stores.jsx';
 import { useNetwork } from './useNetwork.js';
 
-const TABS = { work: 'Work queue', stores: 'Stores', costs: 'Costs', settings: 'Settings' };
+const TABS = { home: 'Home', work: 'Work queue', stores: 'Stores', costs: 'Costs', settings: 'Settings' };
 
 function Dashboard({ projectKey }) {
   const { network, notice, busy, run, dismiss } = useNetwork();
-  const [tab, setTab] = useState('work');
+  const [tab, setTab] = useState('home');
   const [level, setLevel] = useState(null);
+  const [operation, setOperation] = useState('');
   const [storeId, setStoreId] = useState(null);
   const [form, setForm] = useState(null);
   const queue = useMemo(() => (network ? buildQueue(network, Date.now()) : []), [network]);
@@ -29,6 +32,12 @@ function Dashboard({ projectKey }) {
     if (created) setForm(null);
   };
   const common = { network, run, busy };
+  const openQueue = (nextOperation, nextLevel = null) => {
+    setOperation(nextOperation ?? '');
+    setLevel(nextLevel);
+    setTab('work');
+  };
+  const shown = operation ? queue.filter(findOperation(operation).matches) : queue;
   const openStore = (id) => {
     setStoreId(id);
     setTab('stores');
@@ -39,7 +48,7 @@ function Dashboard({ projectKey }) {
       <header className="top">
         <div className="top-row">
           <div>
-            <h1>Store Signal</h1>
+            <h1><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 17 12 7l6 10" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="6" r="3.2" /><circle cx="5.5" cy="18" r="2.7" /><circle cx="18.5" cy="18" r="2.7" /></svg>Store Signal</h1>
             <p className="row-meta">{network.summary.openStores} of {network.summary.stores} stores open, tickets in {projectKey}</p>
           </div>
           {network.stores.some((s) => s.canAct) && (
@@ -59,11 +68,20 @@ function Dashboard({ projectKey }) {
         <div aria-live="polite">
           {notice && <p className={`notice notice-${notice.kind}`}>{notice.text} <button className="link" onClick={dismiss}>Dismiss</button></p>}
         </div>
+        {tab === 'home' && (
+          <Home network={network} queue={queue} storeLevels={storeLevels} onQueue={openQueue} onCritical={() => openQueue(null, 'critical')} onStores={() => setTab('stores')} onStore={openStore} />
+        )}
         {tab === 'work' && (
           <>
-            <SeverityBar counts={countByLevel(queue)} selected={level} onSelect={setLevel} />
+            <label className="operation-filter">Show
+              <select value={operation} onChange={(e) => setOperation(e.target.value)}>
+                <option value="">All operations</option>
+                {OPERATIONS.map((o) => <option key={o.key} value={o.key}>{o.name}</option>)}
+              </select>
+            </label>
+            <SeverityBar counts={countByLevel(shown)} selected={level} onSelect={setLevel} />
             <div className="layout">
-              <div className="queue"><Queue queue={queue} level={level} {...common} /></div>
+              <div className="queue"><Queue queue={shown} operation={operation} level={level} {...common} /></div>
               <aside className="panel map-side" aria-label="Store map">
                 <h2>Stores</h2>
                 <NetworkMap network={network} storeLevels={storeLevels} onSelect={openStore} />
