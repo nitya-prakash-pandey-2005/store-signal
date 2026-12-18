@@ -40,6 +40,7 @@ defineFor('acceptRequest', ({ id }, actor) => transfers.accept(id, actor));
 defineFor('declineRequest', ({ id, reason }, actor) => transfers.decline(id, actor, reason));
 defineFor('sendTransfer', ({ id }, actor) => transfers.send(id, actor));
 defineFor('receiveTransfer', ({ id }, actor) => transfers.confirmReceipt(id, actor));
+defineFor('returnTransfer', ({ id }, actor) => transfers.confirmReturn(id, actor));
 defineFor('cancelRequest', ({ id, reason }, actor) => transfers.cancel(id, actor, reason));
 defineFor('assignRequest', ({ id, storeId }, actor) => transfers.assign(id, storeId, actor));
 

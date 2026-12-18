@@ -219,7 +219,7 @@ modules:
           title: Decision
           type: string
           required: true
-          description: One of accept, decline, sent, received or cancel
+          description: One of accept, decline, sent, received, returned or cancel. Use returned when the giving store has a loan back
         reason:
           title: Reason
           type: string

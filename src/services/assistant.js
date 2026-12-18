@@ -2,7 +2,7 @@ import { storesPending } from '../domain/alerts.js';
 import { findItem, matchItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
 import { matchStore } from '../domain/parse.js';
-import { label } from '../domain/requests.js';
+import { describeStatus, label } from '../domain/requests.js';
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
 export function createAssistant(ctx, { transfers, incidents, directory }) {
@@ -83,15 +83,16 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
       decline: (id, who) => transfers.decline(id, who, reason),
       sent: transfers.send,
       received: transfers.confirmReceipt,
+      returned: transfers.confirmReturn,
       cancel: (id, who) => transfers.cancel(id, who, reason),
     };
     const choice = String(decision ?? '').trim().toLowerCase();
     if (!Object.hasOwn(steps, choice)) {
-      throw invalid('The decision must be accept, decline, sent, received or cancel.');
+      throw invalid('The decision must be accept, decline, sent, received, returned or cancel.');
     }
     const request = await byTicket('request', ticket);
     const next = await steps[choice](request.id, actor);
-    return { ticket: next.issueKey, status: label(next.status) };
+    return { ticket: next.issueKey, status: describeStatus(next) };
   }
 
   async function confirmAlert({ ticket, store }, actor) {
