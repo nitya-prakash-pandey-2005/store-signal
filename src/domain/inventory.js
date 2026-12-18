@@ -1,6 +1,22 @@
+import { conflict } from './errors.js';
+
 /** Quantity a store can give away without going below its own minimum. */
 export function spareQuantity(entry) {
   if (!entry) return 0;
   const spare = entry.quantity - entry.minimum - (entry.reserved ?? 0);
   return Math.max(0, spare);
+}
+
+const withEntry = (stock, itemKey, change) => ({
+  ...stock,
+  items: { ...stock.items, [itemKey]: { ...stock.items[itemKey], ...change } },
+});
+
+/** Holds stock for an approved transfer so it cannot be promised twice. */
+export function reserve(stock, itemKey, quantity) {
+  const entry = stock.items[itemKey];
+  if (spareQuantity(entry) < quantity) {
+    throw conflict('This store no longer has enough to share.');
+  }
+  return withEntry(stock, itemKey, { reserved: (entry.reserved ?? 0) + quantity });
 }

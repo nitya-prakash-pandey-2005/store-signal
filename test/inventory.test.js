@@ -10,3 +10,11 @@ test('spare quantity keeps the minimum and reservations', () => {
   assert.equal(inventory.spareQuantity(entry({ quantity: 2 })), 0);
   assert.equal(inventory.spareQuantity(undefined), 0);
 });
+
+const stock = (over) => ({ storeId: 'a', version: 1, items: { paneer: entry(over) } });
+
+test('reserving twice cannot promise the same stock', () => {
+  const held = inventory.reserve(stock(), 'paneer', 5);
+  assert.equal(held.items.paneer.reserved, 5);
+  assert.throws(() => inventory.reserve(held, 'paneer', 5), { code: 'CONFLICT' });
+});
