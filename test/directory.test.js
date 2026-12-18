@@ -21,3 +21,10 @@ test('only head office assigns managers', async () => {
   assert.equal((await directory.setManager('baner', 'new', headOffice)).managerAccountId, 'new');
   assert.equal((await directory.setOpen('baner', false, headOffice)).open, false);
 });
+
+test('the overview shows what the viewer may do', async () => {
+  const { directory } = await setup();
+  const view = await directory.overview(managerOf('baner'));
+  assert.equal(view.isHeadOffice, false);
+  assert.deepEqual(view.stores.filter((s) => s.canAct).map((s) => s.id), ['baner']);
+});
