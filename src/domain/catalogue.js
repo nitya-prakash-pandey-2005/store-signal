@@ -49,3 +49,17 @@ export function matchItem(text) {
   }
   return best?.entry;
 }
+
+const PLURALS = { unit: 'units', litre: 'litres', person: 'people' };
+
+export const withUnit = (quantity, unit) =>
+  `${quantity} ${quantity === 1 ? unit : (PLURALS[unit] ?? unit)}`;
+
+/** Reads naturally for every kind: "5 kg of paneer", "2 cooks", "1 mixer grinder". */
+export function describeAmount(itemKey, quantity) {
+  const { name, kind, unit } = findItem(itemKey);
+  const lower = name.toLowerCase();
+  if (kind === KINDS.ORDERS) return `capacity for ${withUnit(quantity, unit)}`;
+  if (kind === KINDS.STOCK) return `${withUnit(quantity, unit)} of ${lower}`;
+  return `${quantity} ${lower}${quantity === 1 ? '' : 's'}`;
+}
