@@ -21,3 +21,30 @@ test('explains why a store cannot help', () => {
   );
   assert.equal(reason(store('b', 18.5), shelf(20)), null);
 });
+
+const stores = [store('me', 18.5), store('near', 18.51), store('far', 18.6), store('small', 18.505)];
+
+test('prefers the nearest store that covers the whole request', () => {
+  const { candidates } = matching.rankDonors({
+    request,
+    stores,
+    stockByStore: { near: shelf(10), far: shelf(50), small: shelf(4) },
+  });
+  assert.deepEqual(candidates.map((c) => c.storeId), ['near', 'far', 'small']);
+  assert.equal(candidates[2].coversAll, false);
+});
+
+test('reports excluded stores with a reason', () => {
+  const { candidates, excluded } = matching.rankDonors({
+    request,
+    stores,
+    stockByStore: { near: shelf(10), far: shelf(1) },
+    holds: [{ itemKey: 'paneer', batch: 'P1', storeIds: [] }],
+  });
+  assert.equal(candidates.length, 0);
+  assert.equal(excluded.find((e) => e.storeId === 'near').reason, 'safety-hold');
+});
+
+test('an unknown requesting store has no matches', () => {
+  assert.equal(matching.rankDonors({ request, stores: [], stockByStore: {} }).candidates.length, 0);
+});

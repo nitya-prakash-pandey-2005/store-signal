@@ -12,3 +12,38 @@ export function exclusionReason({ donor, stock, request, holds }) {
   if (spareQuantity(entry) <= 0) return 'no-spare';
   return null;
 }
+
+/** Stores able to cover the whole request, nearest first. */
+export function rankDonors({ request, stores, stockByStore, holds = [] }) {
+  const origin = stores.find((s) => s.id === request.storeId);
+  if (!origin) return { candidates: [], excluded: [] };
+
+  const candidates = [];
+  const excluded = [];
+  for (const donor of stores) {
+    const stock = stockByStore[donor.id];
+    const reason = exclusionReason({ donor, stock, request, holds });
+    if (reason === 'same-store') continue;
+    if (reason) {
+      excluded.push({ storeId: donor.id, name: donor.name, reason });
+      continue;
+    }
+    const entry = stock.items[request.itemKey];
+    candidates.push({
+      storeId: donor.id,
+      name: donor.name,
+      spare: spareQuantity(entry),
+      distanceKm: Math.round(distanceKm(origin, donor) * 10) / 10,
+      batches: batchesOf(entry),
+      coversAll: spareQuantity(entry) >= request.quantity,
+    });
+  }
+  candidates.sort(
+    (a, b) =>
+      Number(b.coversAll) - Number(a.coversAll) ||
+      a.distanceKm - b.distanceKm ||
+      b.spare - a.spare ||
+      a.storeId.localeCompare(b.storeId),
+  );
+  return { candidates, excluded };
+}
