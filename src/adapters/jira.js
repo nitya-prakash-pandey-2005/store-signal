@@ -145,3 +145,16 @@ export async function loadPhoto(id) {
   const type = response.headers.get('content-type')?.split(';')[0] || 'image/png';
   return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;
 }
+
+/** People who can be chosen as managers. Apps and closed accounts are left out. */
+export async function searchUsers(query) {
+  const text = String(query ?? '').trim();
+  if (text.length < 2) return [];
+  const users = await request(route`/rest/api/3/user/search?query=${text}&maxResults=10`);
+  return users
+    .filter((u) => u.active && u.accountType === 'atlassian')
+    .map((u) => ({ accountId: u.accountId, name: u.displayName }));
+}
+
+export const userName = async (accountId) =>
+  (await request(route`/rest/api/3/user?accountId=${accountId}`)).displayName;

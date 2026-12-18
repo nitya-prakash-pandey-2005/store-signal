@@ -4,7 +4,8 @@
   "description": "Connects food store locations through Jira Service Management and Rovo",
   "main": "src/index.js",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "check": "esbuild src/index.js src/frontend/gadget.jsx src/frontend/panel.jsx --bundle --platform=node --outdir=.check --log-level=warning"
   },
   "author": "Quinckle",
   "license": "UNLICENSED",
