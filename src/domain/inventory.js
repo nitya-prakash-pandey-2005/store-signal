@@ -27,3 +27,12 @@ export function release(stock, itemKey, quantity) {
   if (!entry) return stock;
   return withEntry(stock, itemKey, { reserved: Math.max(0, (entry.reserved ?? 0) - quantity) });
 }
+
+/** Removes sent goods from the giving store and clears their hold. */
+export function dispatch(stock, itemKey, quantity) {
+  const entry = stock.items[itemKey];
+  if (!entry || entry.quantity < quantity) throw conflict('There is not enough stock to send.');
+  return withEntry(release(stock, itemKey, quantity), itemKey, {
+    quantity: entry.quantity - quantity,
+  });
+}

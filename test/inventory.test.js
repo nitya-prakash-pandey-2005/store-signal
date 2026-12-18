@@ -23,3 +23,8 @@ test('releasing a hold makes the stock spare again', () => {
   const held = inventory.reserve(stock(), 'paneer', 5);
   assert.equal(inventory.spareQuantity(inventory.release(held, 'paneer', 5).items.paneer), 7);
 });
+
+test('dispatch lowers the quantity and clears the hold', () => {
+  const sent = inventory.dispatch(inventory.reserve(stock(), 'paneer', 5), 'paneer', 5);
+  assert.deepEqual([sent.items.paneer.quantity, sent.items.paneer.reserved], [5, 0]);
+});
