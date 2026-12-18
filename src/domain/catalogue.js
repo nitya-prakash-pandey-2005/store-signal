@@ -25,6 +25,7 @@ export const CATALOGUE = Object.freeze([
   item('cook', 'Cook', KINDS.STAFF, 'person', 0, ['cooks', 'chef', 'chefs']),
   item('cashier', 'Cashier', KINDS.STAFF, 'person', 0, ['cashiers']),
   item('helper', 'Kitchen helper', KINDS.STAFF, 'person', 0, ['helper', 'helpers']),
+  item('order-capacity', 'Order capacity', KINDS.ORDERS, 'orders per hour', 0, ['orders']),
 ]);
 
 const byKey = new Map(CATALOGUE.map((entry) => [entry.key, entry]));
