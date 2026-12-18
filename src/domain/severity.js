@@ -15,3 +15,15 @@ export const LEVELS = Object.freeze(Object.keys(SEVERITY));
 export const raise = (level) => LEVELS[Math.max(0, SEVERITY[level].rank - 1)];
 
 export const dueAt = (level, createdAt) => createdAt + SEVERITY[level].target;
+
+/** Rates a shortage by what the store has left, not by how loudly it asks. */
+export function shortageSeverity(entry, blocking = false) {
+  if (blocking) return 'critical';
+  const left = entry?.quantity ?? 0;
+  if (left <= 0) return 'high';
+  return left < (entry.minimum ?? 0) ? 'medium' : 'low';
+}
+
+/** An escalated request is more serious, because no store could help. */
+export const currentSeverity = (doc) =>
+  doc.status === 'ESCALATED' ? raise(doc.severity ?? 'medium') : (doc.severity ?? 'medium');
