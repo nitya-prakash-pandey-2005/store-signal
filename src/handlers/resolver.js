@@ -27,4 +27,17 @@ define('getIssueTypes', ({ projectId }) => listIssueTypes(projectId));
 define('saveSetup', (choice, { accountId }) => setup.save(choice, accountId));
 define('loadSample', () => setup.loadSample());
 
+/** Defines an endpoint that needs to know who is calling. */
+const defineFor = (name, run) =>
+  define(name, async (payload, { accountId }) => run(payload, await actorFor(accountId)));
+
+defineFor('getOverview', (_, actor) => directory.overview(actor));
+defineFor('reportShortage', (input, actor) => transfers.report({ ...input, issueKey: undefined }, actor));
+defineFor('acceptRequest', ({ id }, actor) => transfers.accept(id, actor));
+defineFor('declineRequest', ({ id, reason }, actor) => transfers.decline(id, actor, reason));
+defineFor('sendTransfer', ({ id }, actor) => transfers.send(id, actor));
+defineFor('receiveTransfer', ({ id }, actor) => transfers.confirmReceipt(id, actor));
+defineFor('cancelRequest', ({ id, reason }, actor) => transfers.cancel(id, actor, reason));
+defineFor('assignRequest', ({ id, storeId }, actor) => transfers.assign(id, storeId, actor));
+
 export const handler = resolver.getDefinitions();
