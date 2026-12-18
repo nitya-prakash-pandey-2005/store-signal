@@ -1,8 +1,10 @@
 import { findItem } from '../domain/catalogue.js';
-import { invalid } from '../domain/errors.js';
+import { conflict, invalid } from '../domain/errors.js';
+import { release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
 import { requireStoreAccess } from '../domain/policy.js';
-import { STATUS, askNextStore } from '../domain/requests.js';
+import { STATUS, askNextStore, moveTo } from '../domain/requests.js';
+import { isHeld } from '../domain/safety.js';
 
 export function createTransfers(ctx) {
   const { repository, jira, now } = ctx;
@@ -55,5 +57,34 @@ export function createTransfers(ctx) {
     return route(request);
   }
 
-  return { report, route, candidatesFor };
+  /** Stops a transfer if the giving store's stock is now under a safety hold. */
+  async function assertSafe(request) {
+    const stock = await repository.get('stock', request.donorId);
+    if (isHeld(await ctx.holds(), request.donorId, request.itemKey, stock?.items[request.itemKey])) {
+      throw conflict('This stock is under a food safety hold and cannot be shared.');
+    }
+  }
+
+  async function accept(id, actor) {
+    const request = await ctx.load('request', id);
+    if (request.status !== STATUS.WAITING) throw conflict('This request is not waiting for a store.');
+    const donor = await ctx.store(request.donorId);
+    requireStoreAccess(actor, donor);
+    await assertSafe(request);
+    await repository.update('stock', donor.id, (s) => reserve(s, request.itemKey, request.quantity));
+    let next;
+    try {
+      next = await repository.update('request', id, (r) => {
+        if (r.donorId !== donor.id) throw conflict('Another store was asked in the meantime.');
+        return moveTo(r, STATUS.APPROVED, { at: now(), by: actor.accountId });
+      });
+    } catch (error) {
+      await repository.update('stock', donor.id, (s) => release(s, request.itemKey, request.quantity));
+      throw error;
+    }
+    await jira.comment(next.issueKey, `${donor.name} accepted. The stock is now reserved.`);
+    return next;
+  }
+
+  return { report, route, candidatesFor, accept };
 }

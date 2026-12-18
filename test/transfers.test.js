@@ -28,3 +28,22 @@ test('a request nobody can cover is escalated', async () => {
   const request = await transfers.report({ ...shortage, quantity: 500 }, headOffice);
   assert.equal(request.status, 'ESCALATED');
 });
+
+test('accepting reserves the stock at the giving store', async () => {
+  const { transfers, repository } = await setup();
+  const { id } = await transfers.report(shortage, headOffice);
+  await assert.rejects(transfers.accept(id, managerOf('aundh')), { code: 'FORBIDDEN' });
+  assert.equal((await transfers.accept(id, managerOf('baner'))).status, 'APPROVED');
+  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 5);
+  await assert.rejects(transfers.accept(id, managerOf('baner')), { code: 'CONFLICT' });
+  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 5);
+});
+
+test('stock under a safety hold cannot be accepted', async () => {
+  const { transfers, repository } = await setup();
+  const { id } = await transfers.report(shortage, headOffice);
+  await repository.create('report', 'x', {
+    category: 'food-safety', itemKey: 'paneer', batch: 'PN-1', storeId: 'kothrud', status: 'OPEN',
+  });
+  await assert.rejects(transfers.accept(id, managerOf('baner')), /safety hold/);
+});
