@@ -21,7 +21,7 @@ Built with Atlassian Forge for Codegeist 2026.
 
 **Unsafe stock is never shared.** One food safety report holds the reported batch at every store. Open transfers that use it are moved to a safe store.
 
-![Work queue sorted by severity, next to a map of all stores](docs/images/dashboard.png)
+![Home page with every operation, a store map and the latest activity](docs/images/dashboard.png)
 
 ## One photo is enough
 
