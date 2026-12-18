@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { SEVERITY } from '../../../src/domain/severity.js';
 import { SHAPES } from './Severity.jsx';
 
 const SIZE = { width: 720, height: 520, pad: 44 };
@@ -30,10 +31,50 @@ export function levelsByStore(queue) {
   return levels;
 }
 
+const SPOTS = [
+  { dx: 13, dy: 5, anchor: 'start' },
+  { dx: -13, dy: 5, anchor: 'end' },
+  { dx: 0, dy: -13, anchor: 'middle' },
+  { dx: 0, dy: 24, anchor: 'middle' },
+];
+const LETTER = 8;
+
+/**
+ * Finds room for each name, most serious stores first. A name that does not
+ * fit is left out. The store can still be opened, and hovering shows its name.
+ */
+function placeNames(stores, points) {
+  const taken = [];
+  const placed = new Map();
+  for (const store of stores) {
+    const { x, y } = points.get(store.id);
+    const width = store.area.length * LETTER;
+    for (const spot of SPOTS) {
+      const left = x + spot.dx - { start: 0, end: width, middle: width / 2 }[spot.anchor];
+      const box = { left, right: left + width, top: y + spot.dy - 14, bottom: y + spot.dy + 4 };
+      const fits = box.left > 0 && box.right < SIZE.width && box.top > 0 && box.bottom < SIZE.height;
+      const free = taken.every((t) => box.right < t.left || box.left > t.right || box.bottom < t.top || box.top > t.bottom);
+      if (fits && free) {
+        taken.push(box);
+        placed.set(store.id, spot);
+        break;
+      }
+    }
+  }
+  return placed;
+}
+
 export function NetworkMap({ network, storeLevels, selected, onSelect }) {
   const points = useMemo(() => project(network.stores), [network.stores]);
   const routes = network.requests.filter((r) => MOVING.includes(r.status) && r.donorId);
   const involved = new Set(routes.flatMap((r) => [r.storeId, r.donorId]));
+  const rank = (s) => (storeLevels.has(s.id) ? SEVERITY[storeLevels.get(s.id)].rank : 9);
+  const names = placeNames(
+    network.stores
+      .filter((s) => !s.open || storeLevels.has(s.id) || involved.has(s.id) || s.id === selected)
+      .sort((a, b) => rank(a) - rank(b)),
+    points,
+  );
 
   return (
     <svg className="map" viewBox={`0 0 ${SIZE.width} ${SIZE.height}`} role="group" aria-label="Map of all stores">
@@ -42,12 +83,12 @@ export function NetworkMap({ network, storeLevels, selected, onSelect }) {
         const to = points.get(r.storeId);
         return <line key={r.id} className={`route route-${r.status.toLowerCase()}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />;
       })}
-      {network.stores.map((store) => {
+      {[...network.stores].sort((a, b) => rank(b) - rank(a)).map((store) => {
         const { x, y } = points.get(store.id);
         const level = storeLevels.get(store.id);
         const state = !store.open ? 'closed' : (level ?? 'clear');
         const text = !store.open ? 'closed' : level ? `${level} severity` : 'no open issues';
-        const showName = state !== 'clear' || involved.has(store.id) || selected === store.id;
+        const name = names.get(store.id);
         return (
           <g
             key={store.id}
@@ -65,8 +106,9 @@ export function NetworkMap({ network, storeLevels, selected, onSelect }) {
             }}
           >
             <circle className="hit" r="14" />
-            {store.open && level ? <g className={`mark sev-${level}`} transform="translate(-9 -9) scale(1.125)">{SHAPES[level]}</g> : <circle className="dot" r="5" />}
-            {showName && <text x={x > SIZE.width - 130 ? -13 : 13} y="4" textAnchor={x > SIZE.width - 130 ? 'end' : 'start'}>{store.area}</text>}
+            {store.open && level ? <g className={`mark sev-${level}`} transform="translate(-9 -9) scale(1.125)">{SHAPES[level]}</g> : <circle className="dot" r={network.stores.length > 60 ? 4 : 5} />}
+            <title>{store.area}</title>
+            {name && <text x={name.dx} y={name.dy} textAnchor={name.anchor}>{store.area}</text>}
           </g>
         );
       })}

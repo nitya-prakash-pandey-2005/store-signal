@@ -45,11 +45,13 @@ async function seed() {
   await incidents.reportProblem({ storeId: 'naperville', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
   await incidents.reportProblem({ storeId: 'cicero', category: 'building', note: 'Food license renewal is due next month' }, actor);
   const hire = (storeId, roleKey, name) => hiring.start({ storeId, roleKey, name }, actor);
-  const talk = (id, hours, who) => hiring.interview(id, { startsAt: Date.now() + hours * 3600_000, interviewer: { accountId: 'demo-0', name: who } }, actor);
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const talk = (id, hour, who) => hiring.interview(id, { startsAt: tomorrow.setHours(hour, 0, 0, 0), interviewer: { accountId: 'demo-0', name: who } }, actor);
   await hire('evanston', 'cashier', 'Jordan Lee');
-  await talk((await hire('west-loop', 'cook', 'Sofia Martinez')).id, 26, 'Ashley Carter');
+  await talk((await hire('west-loop', 'cook', 'Sofia Martinez')).id, 10, 'Ashley Carter');
   const newCook = await hire('hyde-park', 'cook', 'Daniel Brooks');
-  await talk(newCook.id, 3, 'Ashley Carter');
+  await talk(newCook.id, 14, 'Ashley Carter');
   await hiring.decide(newCook.id, true, actor);
   for (const key of ['documents', 'food-card']) await hiring.completeTask(newCook.id, key, actor);
   // Older work, so the preview also shows an overdue item.
