@@ -1,6 +1,6 @@
 import { confirmAlert, resolveIncident, sendAlert } from '../domain/alerts.js';
 import { findItem } from '../domain/catalogue.js';
-import { invalid, notFound } from '../domain/errors.js';
+import { conflict, invalid, notFound } from '../domain/errors.js';
 import { addReport, belongsTo, createIncident, isChainWide, relatedReports } from '../domain/incidents.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
@@ -100,5 +100,15 @@ export function createIncidents(ctx, transfers) {
     return incident;
   }
 
-  return { reportProblem, group, approveAlert, confirm, resolve };
+  /** Closes a single report that never became chain-wide. */
+  async function resolveReport(id, actor) {
+    requireHeadOffice(actor);
+    const report = await ctx.load('report', id);
+    if (report.incidentId) throw conflict('Resolve the chain-wide incident instead.');
+    const next = await repository.update('report', id, (r) => ({ ...r, status: 'RESOLVED', updatedAt: now() }));
+    await jira.close(next.issueKey);
+    return next;
+  }
+
+  return { reportProblem, group, approveAlert, confirm, resolve, resolveReport };
 }

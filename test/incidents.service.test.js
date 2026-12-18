@@ -75,3 +75,10 @@ test('resolving lifts the safety hold', async () => {
   await incidents.resolve(incidentId, 'Batch returned', headOffice);
   assert.equal((await ctx.holds()).length, 0);
 });
+
+test('a single report can be closed on its own', async () => {
+  const { incidents, ctx } = await setup();
+  const { id } = await incidents.reportProblem(sour('baner'), headOffice);
+  await incidents.resolveReport(id, headOffice);
+  assert.equal((await ctx.holds()).length, 0);
+});
