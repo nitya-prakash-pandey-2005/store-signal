@@ -1,6 +1,11 @@
 import { notFound } from '../domain/errors.js';
 import { holdsFromReports } from '../domain/safety.js';
 
+/** Account IDs to mention. Stores without a manager are skipped. */
+export const managersOf = (stores) => [
+  ...new Set(stores.map((s) => s?.managerAccountId).filter(Boolean)),
+];
+
 /** Loads the shared state that every flow needs. */
 export function createContext({ repository, jira, now = Date.now, newId }) {
   const store = async (id) => {

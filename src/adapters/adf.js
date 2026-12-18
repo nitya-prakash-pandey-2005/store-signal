@@ -1,7 +1,17 @@
 const text = (value) => ({ type: 'text', text: String(value) });
 const paragraph = (...content) => ({ type: 'paragraph', content });
 
-export const commentBody = (message) => ({ version: 1, type: 'doc', content: [paragraph(text(message))] });
+/** A comment that can mention people, so Jira notifies them. */
+export const commentBody = (message, accountIds = []) => ({
+  version: 1,
+  type: 'doc',
+  content: [
+    paragraph(
+      ...accountIds.flatMap((id) => [{ type: 'mention', attrs: { id } }, text(' ')]),
+      text(message),
+    ),
+  ],
+});
 
 /** Shows ticket details as a bulleted list. Empty values are left out. */
 export function detailsBody(details) {

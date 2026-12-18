@@ -5,6 +5,7 @@ import { planSplit, rankDonors } from '../domain/matching.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { STATUS, askNextStore, decline, isOnLoan, isOverdue, moveTo } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
+import { managersOf } from './network.js';
 
 export function createTransfers(ctx) {
   const { repository, jira, now } = ctx;
@@ -21,11 +22,13 @@ export function createTransfers(ctx) {
   async function route(request) {
     const { candidates } = await candidatesFor(request);
     const next = await repository.update('request', request.id, (r) => askNextStore(r, candidates, now()));
+    const donor = next.donorId ? await ctx.store(next.donorId) : null;
     await jira.comment(
       next.issueKey,
-      next.status === STATUS.WAITING
-        ? `Asked ${(await ctx.store(next.donorId)).name} (${next.distanceKm} km away) for ${describeAmount(next.itemKey, next.quantity)}. They have 15 minutes to reply.`
+      donor
+        ? `Asked ${donor.name} (${next.distanceKm} km away) for ${describeAmount(next.itemKey, next.quantity)}. They have 15 minutes to reply.`
         : 'No single store can cover this request. Head office needs to decide.',
+      managersOf([donor]),
     );
     return next;
   }
@@ -246,7 +249,7 @@ export function createTransfers(ctx) {
       throw conflict(`${donor.name} cannot help: ${reason.replaceAll('-', ' ')}.`);
     }
     const next = await repository.update('request', id, (r) => askNextStore(r, [choice], now()));
-    await jira.comment(next.issueKey, `Head office asked ${donor.name} to help.`);
+    await jira.comment(next.issueKey, `Head office asked ${donor.name} to help.`, managersOf([donor]));
     return next;
   }
 

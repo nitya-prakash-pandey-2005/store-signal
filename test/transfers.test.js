@@ -164,3 +164,11 @@ test('a request bigger than the whole network is not split', async () => {
   await assert.rejects(transfers.split(id, headOffice), /do not have enough/);
   assert.equal((await repository.get('request', id)).status, 'ESCALATED');
 });
+
+test('the manager of the asked store is mentioned', async () => {
+  const { transfers, jira } = await setup();
+  const { id } = await transfers.report(shortage, headOffice);
+  assert.deepEqual(jira.calls.at(-1)[3], ['m-baner']);
+  await transfers.decline(id, managerOf('baner'));
+  assert.deepEqual(jira.calls.at(-1)[3], ['m-aundh']);
+});

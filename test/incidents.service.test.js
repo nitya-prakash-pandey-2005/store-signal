@@ -94,3 +94,9 @@ test('regrouping finds reports that missed each other', async () => {
   assert.equal((await repository.list('incident')).length, 1);
   assert.equal(await incidents.regroup(), 0);
 });
+
+test('an alert mentions every store manager', async () => {
+  const { incidents, incidentId, jira } = await withIncident();
+  await incidents.approveAlert(incidentId, 'Stop', headOffice);
+  assert.equal(jira.calls.at(-1)[3].length, 4);
+});

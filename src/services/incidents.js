@@ -4,6 +4,7 @@ import { conflict, invalid, notFound } from '../domain/errors.js';
 import { addReport, belongsTo, createIncident, isChainWide, relatedReports } from '../domain/incidents.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
+import { managersOf } from './network.js';
 
 export function createIncidents(ctx, transfers) {
   const { repository, jira, now } = ctx;
@@ -84,7 +85,7 @@ export function createIncidents(ctx, transfers) {
       if (!i) throw notFound('That incident was not found.');
       return sendAlert(i, { message, storeIds: stores.map((s) => s.id), by: actor.accountId, at: now() });
     });
-    await jira.comment(incident.issueKey, `Alert sent to ${stores.length} stores: ${incident.alert.message}`);
+    await jira.comment(incident.issueKey, `Alert sent to ${stores.length} stores: ${incident.alert.message}`, managersOf(stores));
     return incident;
   }
 

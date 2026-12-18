@@ -39,8 +39,8 @@ export function createJira(getSettings) {
     return issue.key;
   }
 
-  const comment = bestEffort('comment', (issueKey, message) =>
-    post(route`/rest/api/3/issue/${issueKey}/comment`, { body: commentBody(message) }),
+  const comment = bestEffort('comment', (issueKey, message, accountIds) =>
+    post(route`/rest/api/3/issue/${issueKey}/comment`, { body: commentBody(message, accountIds) }),
   );
 
   const link = bestEffort('link', (incidentKey, reportKey) =>
