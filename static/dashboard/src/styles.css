@@ -58,7 +58,7 @@ select, input:not([type='checkbox']), textarea { border: 1px solid var(--field);
 .dot { stroke: var(--sunken); stroke-width: 2; fill: var(--quiet-dot); }
 .store { cursor: pointer; }
 .store text { font-size: 13px; font-weight: 500; fill: var(--text); paint-order: stroke; stroke: var(--sunken); stroke-width: 4px; }
-.store:focus-visible { outline: none; }
+.store:focus { outline: none; }
 .store:focus-visible .hit, .store-selected .hit { stroke: var(--info-dot); stroke-width: 2; }
 .store-incident .dot { fill: var(--bad-dot); } .store-escalated .dot { fill: var(--warn-dot); } .store-asking .dot { fill: var(--info-dot); }
 .store-closed .dot { fill: var(--sunken); stroke: var(--quiet-dot); }
