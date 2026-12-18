@@ -61,3 +61,20 @@ export function createJira(getSettings) {
 
   return { createIssue, comment, link, close };
 }
+
+export async function listProjects() {
+  const page = await request(route`/rest/api/3/project/search?maxResults=100&orderBy=name`);
+  return page.values.map((p) => ({ id: p.id, key: p.key, name: p.name, type: p.projectTypeKey }));
+}
+
+/** Issue types that can hold a ticket. Sub-tasks need a parent, so they are left out. */
+export async function listIssueTypes(projectId) {
+  const project = await request(route`/rest/api/3/project/${projectId}`);
+  return project.issueTypes.filter((t) => !t.subtask).map((t) => ({ id: t.id, name: t.name }));
+}
+
+export async function isJiraAdmin() {
+  const response = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
+  if (!response.ok) return false;
+  return Boolean((await response.json()).permissions?.ADMINISTER?.havePermission);
+}
