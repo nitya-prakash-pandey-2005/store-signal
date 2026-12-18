@@ -70,6 +70,7 @@ modules:
         - reply-to-request
         - confirm-alert
         - update-stock
+        - start-hiring
   jira:globalPage:
     - key: head-office-page
       title: Store Signal
@@ -290,6 +291,28 @@ modules:
           type: string
           required: false
           description: Batch number printed on the pack
+    - key: start-hiring
+      name: Start hiring
+      function: start-hiring-fn
+      actionVerb: CREATE
+      description: >-
+        Creates a hiring ticket for a candidate at a store. Use it only when the user names the store, the role and the candidate.
+      inputs:
+        store:
+          title: Store
+          type: string
+          required: true
+          description: Area name of the store, for example Wicker Park
+        role:
+          title: Role
+          type: string
+          required: true
+          description: One of cook, cashier or kitchen helper
+        name:
+          title: Candidate
+          type: string
+          required: true
+          description: Name of the candidate
   function:
     - key: resolver
       handler: index.resolver
@@ -314,6 +337,8 @@ modules:
       handler: index.replyToRequest
     - key: confirm-alert-fn
       handler: index.confirmAlert
+    - key: start-hiring-fn
+      handler: index.startHiring
     - key: update-stock-fn
       handler: index.updateStock
 resources:

@@ -8,5 +8,6 @@ export {
   replyToRequest,
   reportProblem,
   reportShortage,
+  startHiring,
   updateStock,
 } from './handlers/actions.js';

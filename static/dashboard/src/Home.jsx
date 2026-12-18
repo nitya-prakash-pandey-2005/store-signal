@@ -1,5 +1,6 @@
 import React from 'react';
 import { recentActivity } from '../../../src/domain/activity.js';
+import { isOpen } from '../../../src/domain/hiring.js';
 import { isLow, needsCount } from '../../../src/domain/inventory.js';
 import { OPERATIONS, findOperation } from '../../../src/domain/operations.js';
 import { openTicket } from './api.js';
@@ -37,7 +38,7 @@ function Operation({ icon, name, about, count, unit, onOpen }) {
 }
 
 /** The everyday view. A banner appears only when something is critical. */
-export function Home({ network, queue, storeLevels, onQueue, onCritical, onStores, onStore }) {
+export function Home({ network, queue, storeLevels, onQueue, onCritical, onStores, onHiring, onStore }) {
   const critical = queue.filter((q) => q.severity === 'critical').length;
   const events = recentActivity(network);
   return (
@@ -55,6 +56,7 @@ export function Home({ network, queue, storeLevels, onQueue, onCritical, onStore
           {OPERATIONS.map((o) => (
             <Operation key={o.key} icon={o.key} name={o.name} about={o.about} count={queue.filter(o.matches).length} unit="open" onOpen={() => onQueue(o.key)} />
           ))}
+          <Operation icon="hiring" name="Hiring" about="Interviews and first days of new staff" count={network.hires.filter(isOpen).length} unit="open" onOpen={onHiring} />
           <Operation icon="directory" name="Store directory" about="Stock, manager and status of each store" count={network.stores.length} unit="stores" onOpen={onStores} />
         </ul>
       </section>

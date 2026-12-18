@@ -1,7 +1,7 @@
 import Resolver from '@forge/resolver';
 import { isJiraAdmin, listIssueTypes, listProjects, searchUsers, userName } from '../adapters/jira.js';
-import { actorFor, directory, findSettings, incidents, repository, transfers } from '../container.js';
-import { DomainError, forbidden } from '../domain/errors.js';
+import { actorFor, directory, findSettings, hiring, incidents, repository, transfers } from '../container.js';
+import { DomainError, forbidden, invalid } from '../domain/errors.js';
 import { requireHeadOffice } from '../domain/policy.js';
 import { createSetup } from '../services/setup.js';
 
@@ -52,9 +52,17 @@ defineFor('sendAlert', ({ id, message }, actor) => incidents.approveAlert(id, me
 defineFor('confirmAlert', ({ id, storeId }, actor) => incidents.confirm(id, storeId, actor));
 defineFor('resolveIncident', ({ id, note }, actor) => incidents.resolve(id, note, actor));
 defineFor('resolveReport', ({ id }, actor) => incidents.resolveReport(id, actor));
+defineFor('startHiring', (input, actor) => hiring.start(input, actor));
+defineFor('planInterview', async ({ id, startsAt, accountId }, actor) => {
+  if (!accountId) throw invalid('Choose who will do the interview.');
+  return hiring.interview(id, { startsAt, interviewer: { accountId, name: await userName(accountId) } }, actor);
+});
+defineFor('decideHire', ({ id, hired }, actor) => hiring.decide(id, hired === true, actor));
+defineFor('finishTask', ({ id, key }, actor) => hiring.completeTask(id, key, actor));
+defineFor('completeHire', ({ id }, actor) => hiring.complete(id, actor));
 defineFor('updateStock', ({ storeId, itemKey, ...count }, actor) => directory.updateStock(storeId, itemKey, count, actor));
-defineFor('searchUsers', ({ query }, actor) => {
-  requireHeadOffice(actor);
+defineFor('searchUsers', async ({ query }, actor) => {
+  if (!actor.isHeadOffice && !(await directory.managesAnyStore(actor))) throw forbidden('Only managers can search for people.');
   return searchUsers(query);
 });
 defineFor('getHeadOffice', async (_, actor) => {

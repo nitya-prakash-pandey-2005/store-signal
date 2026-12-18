@@ -3,6 +3,7 @@
  * storage with sample data. It is never part of the deployed app.
  */
 import { createDirectory } from '../../../src/services/directory.js';
+import { createHiring } from '../../../src/services/hiring.js';
 import { createIncidents } from '../../../src/services/incidents.js';
 import { createContext } from '../../../src/services/network.js';
 import { createTransfers } from '../../../src/services/transfers.js';
@@ -16,6 +17,7 @@ const ctx = createContext({ repository, jira: fakeJira(), newId: () => `local-${
 const transfers = createTransfers(ctx);
 const incidents = createIncidents(ctx, transfers);
 const directory = createDirectory(ctx);
+const hiring = createHiring(ctx);
 
 async function seed() {
   for (const store of sampleStores()) await repository.create('store', store.id, store);
@@ -42,6 +44,14 @@ async function seed() {
   await incidents.reportProblem({ storeId: 'evanston', category: 'payment', note: 'Card readers stopped working' }, actor);
   await incidents.reportProblem({ storeId: 'naperville', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
   await incidents.reportProblem({ storeId: 'cicero', category: 'building', note: 'Food license renewal is due next month' }, actor);
+  const hire = (storeId, roleKey, name) => hiring.start({ storeId, roleKey, name }, actor);
+  const talk = (id, hours, who) => hiring.interview(id, { startsAt: Date.now() + hours * 3600_000, interviewer: { accountId: 'demo-0', name: who } }, actor);
+  await hire('evanston', 'cashier', 'Jordan Lee');
+  await talk((await hire('west-loop', 'cook', 'Sofia Martinez')).id, 26, 'Ashley Carter');
+  const newCook = await hire('hyde-park', 'cook', 'Daniel Brooks');
+  await talk(newCook.id, 3, 'Ashley Carter');
+  await hiring.decide(newCook.id, true, actor);
+  for (const key of ['documents', 'food-card']) await hiring.completeTask(newCook.id, key, actor);
   // Older work, so the preview also shows an overdue item.
   const [milk] = (await repository.list('request')).filter((r) => r.itemKey === 'milk');
   await repository.update('request', milk.id, (r) => ({ ...r, severity: 'medium', createdAt: r.createdAt - 13 * 3600_000 }));
@@ -80,6 +90,11 @@ const endpoints = {
     headOffice = headOffice.filter((p) => p.accountId !== accountId);
     return headOffice;
   },
+  startHiring: (p) => hiring.start(p, actor),
+  planInterview: ({ id, startsAt, accountId }) => hiring.interview(id, { startsAt, interviewer: { accountId, name: nameOf(accountId) } }, actor),
+  decideHire: ({ id, hired }) => hiring.decide(id, hired, actor),
+  finishTask: ({ id, key }) => hiring.completeTask(id, key, actor),
+  completeHire: ({ id }) => hiring.complete(id, actor),
   setStoreOpen: ({ storeId, open }) => directory.setOpen(storeId, open, actor),
 };
 

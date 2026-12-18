@@ -49,11 +49,15 @@ export function createDirectory(ctx) {
     return repository.update('store', storeId, (s) => ({ ...s, managerAccountId: accountId || null, managerName: accountId ? (name ?? null) : null }));
   }
 
+  const managesAnyStore = async (actor) =>
+    (await repository.list('store')).some((s) => canActFor(actor, s));
+
   /** Everything the head office page shows, in one call. */
   async function overview(actor) {
-    const [stores, stock, requests, reports, incidents] = await Promise.all(
-      ['store', 'stock', 'request', 'report', 'incident'].map((kind) => repository.list(kind)),
+    const [stores, stock, requests, reports, incidents, hires] = await Promise.all(
+      ['store', 'stock', 'request', 'report', 'incident', 'hire'].map((kind) => repository.list(kind)),
     );
+    const mine = new Set(stores.filter((s) => canActFor(actor, s)).map((s) => s.id));
     const newestFirst = (a, b) => b.createdAt - a.createdAt;
     return {
       summary: summarise({ stores, requests, incidents }),
@@ -64,10 +68,11 @@ export function createDirectory(ctx) {
       requests: requests.sort(newestFirst),
       reports: reports.sort(newestFirst),
       incidents: incidents.sort(newestFirst).map((i) => ({ ...i, pending: storesPending(i) })),
+      hires: hires.filter((h) => mine.has(h.storeId)).sort(newestFirst),
       holds: holdsFromReports(reports),
       isHeadOffice: Boolean(actor?.isHeadOffice),
     };
   }
 
-  return { updateStock, addStore, setOpen, setManager, overview };
+  return { updateStock, addStore, setOpen, setManager, managesAnyStore, overview };
 }

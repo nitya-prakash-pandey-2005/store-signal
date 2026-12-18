@@ -4,6 +4,7 @@ import { buildQueue, countByLevel } from '../../../src/domain/queue.js';
 import { call } from './api.js';
 import { Balances } from './Balances.jsx';
 import { ProblemForm, ShortageForm } from './Forms.jsx';
+import { Hiring } from './Hiring.jsx';
 import { Home } from './Home.jsx';
 import { NetworkMap, levelsByStore } from './NetworkMap.jsx';
 import { Queue } from './Queue.jsx';
@@ -13,7 +14,7 @@ import { SeverityBar } from './Severity.jsx';
 import { Stores } from './Stores.jsx';
 import { useNetwork } from './useNetwork.js';
 
-const TABS = { home: 'Home', work: 'Work queue', stores: 'Stores', costs: 'Costs', settings: 'Settings' };
+const TABS = { home: 'Home', work: 'Work queue', stores: 'Stores', hiring: 'Hiring', costs: 'Costs', settings: 'Settings' };
 
 function Dashboard({ projectKey }) {
   const { network, notice, busy, run, dismiss } = useNetwork();
@@ -69,7 +70,7 @@ function Dashboard({ projectKey }) {
           {notice && <p className={`notice notice-${notice.kind}`}>{notice.text} <button className="link" onClick={dismiss}>Dismiss</button></p>}
         </div>
         {tab === 'home' && (
-          <Home network={network} queue={queue} storeLevels={storeLevels} onQueue={openQueue} onCritical={() => openQueue(null, 'critical')} onStores={() => setTab('stores')} onStore={openStore} />
+          <Home network={network} queue={queue} storeLevels={storeLevels} onQueue={openQueue} onCritical={() => openQueue(null, 'critical')} onStores={() => setTab('stores')} onHiring={() => setTab('hiring')} onStore={openStore} />
         )}
         {tab === 'work' && (
           <>
@@ -91,6 +92,7 @@ function Dashboard({ projectKey }) {
           </>
         )}
         {tab === 'stores' && <Stores storeLevels={storeLevels} storeId={storeId} onSelect={setStoreId} {...common} />}
+        {tab === 'hiring' && <Hiring {...common} />}
         {tab === 'costs' && <div className="panel narrow"><Balances network={network} /></div>}
         {tab === 'settings' && <div className="panel narrow"><Settings run={run} busy={busy} /></div>}
       </main>

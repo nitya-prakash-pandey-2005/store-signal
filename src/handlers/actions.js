@@ -19,4 +19,5 @@ export const reportShortage = action((input, actor) => assistant.reportShortage(
 export const reportProblem = action((input, actor) => assistant.reportProblem(input, actor));
 export const replyToRequest = action((input, actor) => assistant.replyToRequest(input, actor));
 export const confirmAlert = action((input, actor) => assistant.confirmAlert(input, actor));
+export const startHiring = action((input, actor) => assistant.startHiring(input, actor));
 export const updateStock = action((input, actor) => assistant.updateStock(input, actor));

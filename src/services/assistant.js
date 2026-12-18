@@ -7,7 +7,7 @@ import { describeStatus, label } from '../domain/requests.js';
 import { SEVERITY } from '../domain/severity.js';
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
-export function createAssistant(ctx, { transfers, incidents, directory }) {
+export function createAssistant(ctx, { transfers, incidents, directory, hiring }) {
   const { repository } = ctx;
 
   async function resolveStore(name) {
@@ -113,6 +113,14 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
     return { store: target.name, item: name, quantity: stock.items[key].quantity, unit };
   }
 
+  async function startHiring({ store, role, name }, actor) {
+    const hire = await hiring.start(
+      { storeId: (await resolveStore(store)).id, roleKey: resolveItem(role).key, name },
+      actor,
+    );
+    return { ticket: hire.issueKey, nextStep: 'Plan the interview on the Hiring page.' };
+  }
+
   async function networkStatus(actor) {
     const view = await directory.overview(actor);
     const names = new Map(view.stores.map((s) => [s.id, s.name]));
@@ -131,5 +139,5 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
     };
   }
 
-  return { findHelp, reportShortage, reportProblem, replyToRequest, confirmAlert, updateStock, networkStatus };
+  return { findHelp, reportShortage, reportProblem, replyToRequest, confirmAlert, updateStock, startHiring, networkStatus };
 }

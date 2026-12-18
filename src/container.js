@@ -6,6 +6,7 @@ import { createRepository } from './adapters/repository.js';
 import { invalid } from './domain/errors.js';
 import { createAssistant } from './services/assistant.js';
 import { createDirectory } from './services/directory.js';
+import { createHiring } from './services/hiring.js';
 import { createIncidents } from './services/incidents.js';
 import { createIntake } from './services/intake.js';
 import { createContext } from './services/network.js';
@@ -32,7 +33,8 @@ export const intake = createIntake(ctx, {
   reader: createReader({ fetch }),
 });
 export const directory = createDirectory(ctx);
-export const assistant = createAssistant(ctx, { transfers, incidents, directory });
+export const hiring = createHiring(ctx);
+export const assistant = createAssistant(ctx, { transfers, incidents, directory, hiring });
 
 /** Identity always comes from Forge, never from chat or page input. */
 export async function actorFor(accountId) {

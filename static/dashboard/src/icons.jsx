@@ -9,6 +9,7 @@ const PATHS = {
   transfers: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   problems: 'M12 4l9 16H3zM12 10v4M12 17v.5',
   alerts: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+  hiring: 'M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 3-6 7-6 1.5 0 3 .4 4 1M18 14v6M15 17h6',
   directory: 'M4 10l1-5h14l1 5M5 10v10h14V10M4 10h16M10 20v-5h4v5',
 };
 
