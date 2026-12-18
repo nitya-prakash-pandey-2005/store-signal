@@ -34,7 +34,12 @@ async function seed() {
   for (const step of ['accept', 'send', 'confirmReceipt']) await transfers[step](loan.id, actor);
   const sour = { category: 'food-safety', itemKey: 'paneer', batch: 'PA-201' };
   for (const storeId of ['viman-nagar', 'kharadi', 'wagholi']) await incidents.reportProblem({ storeId, ...sour }, actor);
-  await incidents.reportProblem({ storeId: 'camp', category: 'pos-it' }, actor);
+  await incidents.reportProblem({ storeId: 'camp', category: 'payment', note: 'UPI and card payments both fail' }, actor);
+  await incidents.reportProblem({ storeId: 'baner', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
+  await incidents.reportProblem({ storeId: 'warje', category: 'building', note: 'Licence renewal due next month' }, actor);
+  // Older work, so the preview also shows an overdue item.
+  const [milk] = (await repository.list('request')).filter((r) => r.itemKey === 'milk');
+  await repository.update('request', milk.id, (r) => ({ ...r, severity: 'medium', createdAt: r.createdAt - 13 * 3600_000 }));
 }
 const ready = seed();
 

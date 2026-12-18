@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CATEGORIES } from '../../../src/domain/problems.js';
-import { openTicket } from './api.js';
-import { ago, itemName } from './format.js';
+import { itemName } from './format.js';
+import { WorkItem } from './WorkItem.jsx';
 
 function draftAlert(incident) {
   if (incident.category !== 'food-safety') return '';
@@ -47,51 +47,31 @@ function Confirmations({ incident, stores, busy, onConfirm }) {
   );
 }
 
-export function Incidents({ network, run, busy }) {
-  const open = network.incidents.filter((i) => i.status !== 'RESOLVED');
-  const single = network.reports.filter((r) => r.status === 'OPEN' && !r.incidentId);
-  const area = (id) => network.stores.find((s) => s.id === id)?.area ?? id;
+const title = (doc) =>
+  `${CATEGORIES[doc.category].name}${doc.itemKey ? `: ${itemName(doc.itemKey).toLowerCase()}` : ''}${doc.batch ? `, batch ${doc.batch}` : ''}`;
+
+/** A problem at several stores, with its alert and confirmations. */
+export function IncidentCard({ item, network, run, busy, byId }) {
+  const i = item.doc;
+  const area = (id) => byId.get(id)?.area ?? id;
   const openStores = network.stores.filter((s) => s.open).length;
-
+  const canResolve = network.isHeadOffice && (i.category !== 'food-safety' || (i.alert && !i.pending.length));
   return (
-    <section>
-      <div className="section-head"><h2>Chain-wide incidents</h2></div>
-      {!open.length && <p className="empty">No chain-wide incidents. Similar reports from different stores are joined here.</p>}
-      {open.map((i) => (
-        <article key={i.id} className="incident">
-          <h3>{CATEGORIES[i.category].name}{i.itemKey ? `: ${itemName(i.itemKey)}` : ''}{i.batch ? `, batch ${i.batch}` : ''}</h3>
-          <p className="row-meta">
-            <button className="link" onClick={() => openTicket(i.issueKey)}>{i.issueKey}</button>
-            <span>Reported by {i.storeIds.map(area).join(', ')}</span>
-            <span>{ago(i.createdAt)}</span>
-          </p>
-          {i.alert
-            ? <Confirmations incident={i} stores={network.stores} busy={busy} onConfirm={(storeId) => run('confirmAlert', { id: i.id, storeId }, `${area(storeId)} confirmed.`)} />
-            : network.isHeadOffice
-              ? <AlertForm incident={i} count={openStores} busy={busy} onSend={(message) => run('sendAlert', { id: i.id, message }, 'Alert sent.')} />
-              : <p>Head office is reviewing this.</p>}
-          {network.isHeadOffice && (i.category !== 'food-safety' || (i.alert && !i.pending.length)) && (
-            <button disabled={busy} onClick={() => run('resolveIncident', { id: i.id }, 'Incident resolved.')}>Resolve incident</button>
-          )}
-        </article>
-      ))}
+    <WorkItem item={item} title={title(i)} status={i.alert ? 'Alert sent' : 'Alert not sent'} detail={`Chain-wide: ${i.storeIds.map(area).join(', ')}`}>
+      {i.alert && <Confirmations incident={i} stores={network.stores} busy={busy} onConfirm={(storeId) => run('confirmAlert', { id: i.id, storeId }, `${area(storeId)} confirmed.`)} />}
+      {!i.alert && network.isHeadOffice && <AlertForm incident={i} count={openStores} busy={busy} onSend={(message) => run('sendAlert', { id: i.id, message }, 'Alert sent.')} />}
+      {!i.alert && !network.isHeadOffice && <p className="row-meta">Head office is reviewing this.</p>}
+      {canResolve && <div className="item-actions"><button disabled={busy} onClick={() => run('resolveIncident', { id: i.id }, 'Incident resolved.')}>Resolve incident</button></div>}
+    </WorkItem>
+  );
+}
 
-      <div className="section-head"><h2>Single reports</h2></div>
-      {!single.length && <p className="empty">No single reports are open.</p>}
-      <ul className="rows">
-        {single.map((r) => (
-          <li key={r.id} className="row">
-            <div className="row-main">
-              <p className="row-title">{area(r.storeId)}: {CATEGORIES[r.category].name}{r.itemKey ? `, ${itemName(r.itemKey)}` : ''}</p>
-              <p className="row-meta">
-                <button className="link" onClick={() => openTicket(r.issueKey)}>{r.issueKey}</button>
-                <span>{ago(r.createdAt)}</span>
-              </p>
-            </div>
-            {network.isHeadOffice && <button disabled={busy} onClick={() => run('resolveReport', { id: r.id }, 'Report closed.')}>Close report</button>}
-          </li>
-        ))}
-      </ul>
-    </section>
+/** A problem that only one store has reported so far. */
+export function ReportCard({ item, network, run, busy, byId }) {
+  const r = item.doc;
+  return (
+    <WorkItem item={item} title={`${byId.get(r.storeId)?.area}: ${title(r).toLowerCase().replace(/^pos and it/, 'POS and IT')}`} status="Reported" detail={r.note}>
+      {network.isHeadOffice && <div className="item-actions"><button disabled={busy} onClick={() => run('resolveReport', { id: r.id }, 'Report closed.')}>Mark as solved</button></div>}
+    </WorkItem>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { SHAPES } from './Severity.jsx';
 
 const SIZE = { width: 720, height: 520, pad: 44 };
 const MOVING = ['WAITING_FOR_STORE', 'APPROVED', 'SENT'];
@@ -20,19 +21,16 @@ function project(stores) {
   );
 }
 
-export function storeState(store, network) {
-  if (!store.open) return 'closed';
-  const reported = network.incidents.some((i) => i.status !== 'RESOLVED' && i.storeIds.includes(store.id));
-  if (reported) return 'incident';
-  const asking = network.requests.filter((r) => r.storeId === store.id);
-  if (asking.some((r) => r.status === 'ESCALATED')) return 'escalated';
-  if (asking.some((r) => MOVING.includes(r.status))) return 'asking';
-  return 'ok';
+/** The worst open issue at each store. */
+export function levelsByStore(queue) {
+  const levels = new Map();
+  for (const { doc, severity } of queue) {
+    for (const id of doc.storeIds ?? [doc.storeId]) if (!levels.has(id)) levels.set(id, severity);
+  }
+  return levels;
 }
 
-const STATE_TEXT = { closed: 'closed', incident: 'in an incident', escalated: 'needs a decision', asking: 'asking for help', ok: 'no open issues' };
-
-export function NetworkMap({ network, selected, onSelect }) {
+export function NetworkMap({ network, storeLevels, selected, onSelect }) {
   const points = useMemo(() => project(network.stores), [network.stores]);
   const routes = network.requests.filter((r) => MOVING.includes(r.status) && r.donorId);
   const involved = new Set(routes.flatMap((r) => [r.storeId, r.donorId]));
@@ -46,8 +44,10 @@ export function NetworkMap({ network, selected, onSelect }) {
       })}
       {network.stores.map((store) => {
         const { x, y } = points.get(store.id);
-        const state = storeState(store, network);
-        const showName = state !== 'ok' || involved.has(store.id) || selected === store.id;
+        const level = storeLevels.get(store.id);
+        const state = !store.open ? 'closed' : (level ?? 'clear');
+        const text = !store.open ? 'closed' : level ? `${level} severity` : 'no open issues';
+        const showName = state !== 'clear' || involved.has(store.id) || selected === store.id;
         return (
           <g
             key={store.id}
@@ -55,7 +55,7 @@ export function NetworkMap({ network, selected, onSelect }) {
             transform={`translate(${x} ${y})`}
             role="button"
             tabIndex={0}
-            aria-label={`${store.name}, ${STATE_TEXT[state]}`}
+            aria-label={`${store.name}, ${text}`}
             onClick={() => onSelect(store.id)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -65,7 +65,7 @@ export function NetworkMap({ network, selected, onSelect }) {
             }}
           >
             <circle className="hit" r="14" />
-            <circle className="dot" r={state === 'ok' ? 5 : 8} />
+            {store.open && level ? <g className={`mark sev-${level}`} transform="translate(-9 -9) scale(1.125)">{SHAPES[level]}</g> : <circle className="dot" r="5" />}
             {showName && <text x={x > SIZE.width - 130 ? -13 : 13} y="4" textAnchor={x > SIZE.width - 130 ? 'end' : 'start'}>{store.area}</text>}
           </g>
         );

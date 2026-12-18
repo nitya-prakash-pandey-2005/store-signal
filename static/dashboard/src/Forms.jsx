@@ -34,7 +34,7 @@ export function ShortageForm({ stores, initialStore, busy, onClose, onSubmit }) 
   const [itemKey, setItemKey] = useState('paneer');
   return (
     <Dialog title="Request help" submitText="Create request" busy={busy} onClose={onClose}
-      onSubmit={(f) => onSubmit({ ...f, quantity: Number(f.quantity), neededBy: f.neededBy || undefined })}>
+      onSubmit={(f) => onSubmit({ ...f, blocking: f.blocking === 'on', quantity: Number(f.quantity), neededBy: f.neededBy || undefined })}>
       <StoreField stores={stores} initial={initialStore} />
       <label>What is needed
         <select name="itemKey" value={itemKey} onChange={(e) => setItemKey(e.target.value)}>
@@ -47,6 +47,7 @@ export function ShortageForm({ stores, initialStore, busy, onClose, onSubmit }) 
       </label>
       <label>Quantity ({findItem(itemKey).unit})<input name="quantity" type="number" min="0.1" step="any" required /></label>
       <label>Needed by (optional)<input name="neededBy" placeholder="Today, 6 PM" /></label>
+      <label className="check"><input type="checkbox" name="blocking" /> The store cannot serve customers because of this</label>
     </Dialog>
   );
 }
@@ -56,7 +57,7 @@ export function ProblemForm({ stores, initialStore, busy, onClose, onSubmit }) {
   const food = category === 'food-safety';
   return (
     <Dialog title="Report a problem" submitText="Report problem" busy={busy} onClose={onClose}
-      onSubmit={(f) => onSubmit({ ...f, itemKey: f.itemKey || undefined, batch: f.batch || undefined, note: f.note || undefined })}>
+      onSubmit={(f) => onSubmit({ ...f, blocking: f.blocking === 'on', itemKey: f.itemKey || undefined, batch: f.batch || undefined, note: f.note || undefined })}>
       <StoreField stores={stores} initial={initialStore} />
       <label>Type of problem
         <select name="category" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -72,6 +73,7 @@ export function ProblemForm({ stores, initialStore, busy, onClose, onSubmit }) {
       </label>
       {food && <label>Batch number (if you can see it)<input name="batch" /></label>}
       <label>What happened (optional)<textarea name="note" rows="2" /></label>
+      <label className="check"><input type="checkbox" name="blocking" /> The store cannot serve customers because of this</label>
     </Dialog>
   );
 }
