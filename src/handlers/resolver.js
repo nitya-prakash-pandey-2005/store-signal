@@ -51,6 +51,7 @@ defineFor('confirmAlert', ({ id, storeId }, actor) => incidents.confirm(id, stor
 defineFor('resolveIncident', ({ id, note }, actor) => incidents.resolve(id, note, actor));
 defineFor('resolveReport', ({ id }, actor) => incidents.resolveReport(id, actor));
 defineFor('updateStock', ({ storeId, itemKey, ...count }, actor) => directory.updateStock(storeId, itemKey, count, actor));
+defineFor('addStore', (input, actor) => directory.addStore(input, actor));
 defineFor('setStoreOpen', ({ storeId, open }, actor) => directory.setOpen(storeId, open, actor));
 defineFor('setManager', ({ storeId, accountId }, actor) => directory.setManager(storeId, accountId, actor));
 
