@@ -8,10 +8,10 @@ Built with Atlassian Forge for Codegeist 2026.
 
 | Operation | How it works |
 | --- | --- |
-| Store directory | Stores, areas, managers and opening status in one place |
-| Stock sharing | Asks the nearest store that can cover the whole request |
-| Equipment sharing | Uses the same flow for mixers, printers and cooktops |
-| Staff sharing | Uses the same flow for cooks, cashiers and helpers |
+| Store directory | Head office adds stores and assigns managers |
+| Stock sharing | Asks the nearest store that can cover the request, or splits it between stores |
+| Equipment sharing | Lends mixers, printers and cooktops, and tracks the return |
+| Staff sharing | Lends cooks, cashiers and helpers, and tracks the return |
 | Transfers | Tracks each request until the receiving store confirms |
 | Common problems | Joins similar tickets into one chain-wide incident |
 | Alerts | Head office approves a message and every store confirms it |
@@ -41,7 +41,7 @@ forge deploy
 forge install
 ```
 
-Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load a sample network of 40 stores in Pune.
+Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load a sample network of 40 stores in Pune, or add your own stores under **Settings**.
 
 ## Develop
 

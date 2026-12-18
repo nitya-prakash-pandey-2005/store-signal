@@ -122,3 +122,8 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .manager { display: flex; gap: 10px; margin-bottom: 10px; }
 .picker { display: grid; gap: 6px; margin-bottom: 16px; max-width: 360px; }
 .picker label { font-weight: 500; }
+.add-store { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-top: 10px; align-items: end; }
+.add-store label { display: grid; gap: 4px; font-weight: 500; }
+.add-store .primary { justify-self: start; }
+.section-gap { margin-top: 28px; }
+@media (max-width: 480px) { .add-store { grid-template-columns: 1fr; } }

@@ -56,7 +56,9 @@ stateDiagram-v2
   Approved --> Waiting: stock put on hold
   Approved --> Sent
   Sent --> Received
-  Received --> [*]
+  Received --> [*]: stock
+  Received --> Returned: equipment, staff, capacity
+  Returned --> [*]
 ```
 
 A request can be cancelled at any point before it is sent.

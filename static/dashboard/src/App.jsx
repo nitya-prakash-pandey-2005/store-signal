@@ -5,6 +5,7 @@ import { ProblemForm, ShortageForm } from './Forms.jsx';
 import { Incidents } from './Incidents.jsx';
 import { NetworkMap } from './NetworkMap.jsx';
 import { Requests } from './Requests.jsx';
+import { Settings } from './Settings.jsx';
 import { Setup } from './Setup.jsx';
 import { StorePanel } from './StorePanel.jsx';
 import { useNetwork } from './useNetwork.js';
@@ -34,7 +35,7 @@ function Legend() {
   );
 }
 
-const TABS = { requests: 'Requests', incidents: 'Incidents', store: 'Store', costs: 'Costs' };
+const TABS = { requests: 'Requests', incidents: 'Incidents', store: 'Store', costs: 'Costs', settings: 'Settings' };
 
 function Dashboard({ projectKey }) {
   const { network, notice, busy, run, dismiss } = useNetwork();
@@ -72,7 +73,7 @@ function Dashboard({ projectKey }) {
         </div>
         <div className="work-side">
           <nav className="tabs" aria-label="Views">
-            {Object.entries(TABS).map(([key, text]) => (
+            {Object.entries(TABS).filter(([key]) => key !== 'settings' || network.isHeadOffice).map(([key, text]) => (
               <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>{text}</button>
             ))}
           </nav>
@@ -90,6 +91,7 @@ function Dashboard({ projectKey }) {
             </>
           )}
           {tab === 'costs' && <Balances network={network} />}
+          {tab === 'settings' && <Settings run={run} busy={busy} />}
         </div>
       </div>
       {form === 'shortage' && <ShortageForm stores={network.stores} initialStore={storeId} busy={busy} onClose={() => setForm(null)} onSubmit={submit('reportShortage', (r) => `${r.issueKey} created.`)} />}
