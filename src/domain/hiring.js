@@ -58,3 +58,27 @@ export function planInterview(hire, { startsAt, interviewer, others, at, by }) {
   if (clash) throw conflict(`${interviewer.name} already has an interview at that time.`);
   return { ...log(hire, STAGE.INTERVIEW, { at, by }), interview: { startsAt, interviewer } };
 }
+
+/** A person decides after the interview. The app never scores candidates. */
+export function decide(hire, hired, { at, by, note }) {
+  requireStage(hire, STAGE.APPLIED, STAGE.INTERVIEW);
+  if (hired && hire.stage !== STAGE.INTERVIEW) throw conflict('Plan an interview before hiring.');
+  return log(hire, hired ? STAGE.ONBOARDING : STAGE.CLOSED, { at, by, note });
+}
+
+export function finishTask(hire, key, { at, by }) {
+  requireStage(hire, STAGE.ONBOARDING);
+  if (!ONBOARDING.some((t) => t.key === key)) throw invalid('That is not an onboarding task.');
+  return { ...hire, updatedAt: at, tasks: { ...hire.tasks, [key]: { at, by } } };
+}
+
+export const tasksLeft = (hire, onlyRequired = false) =>
+  ONBOARDING.filter((t) => !hire.tasks[t.key] && (!onlyRequired || t.required));
+
+/** Adds someone to the team. Safety tasks can never be skipped. */
+export function markReady(hire, { at, by }) {
+  requireStage(hire, STAGE.ONBOARDING);
+  const missing = tasksLeft(hire, true);
+  if (missing.length) throw conflict(`Finish first: ${missing.map((t) => t.name.toLowerCase()).join('; ')}.`);
+  return log(hire, STAGE.READY, { at, by });
+}

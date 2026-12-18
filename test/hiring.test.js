@@ -30,3 +30,20 @@ test('interviews cannot be in the past', () => {
   assert.throws(() => plan(hire(), 5), /future/);
   assert.throws(() => plan(hire(), NaN), /date and time/);
 });
+
+const who = { at: 1, by: 'u' };
+
+test('nobody is hired without an interview', () => {
+  assert.throws(() => hiring.decide(hire(), true, who), /interview/);
+  assert.equal(hiring.decide(hire(STAGE.INTERVIEW), true, who).stage, STAGE.ONBOARDING);
+  assert.equal(hiring.decide(hire(), false, who).stage, STAGE.CLOSED);
+});
+
+test('safety tasks cannot be skipped', () => {
+  let person = hire(STAGE.ONBOARDING);
+  assert.throws(() => hiring.markReady(person, who), /food handler training/);
+  for (const key of ['documents', 'food-card', 'safety']) person = hiring.finishTask(person, key, who);
+  assert.equal(hiring.tasksLeft(person).length, 3);
+  assert.equal(hiring.markReady(person, who).stage, STAGE.READY);
+  assert.throws(() => hiring.finishTask(person, 'magic', who), { code: 'INVALID' });
+});
