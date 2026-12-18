@@ -38,6 +38,8 @@ flowchart LR
 
 **Portal tickets need no AI.** A small parser reads the store, item, quantity and batch. If something is missing, the app asks for it in a comment.
 
+**Severity follows facts.** It comes from the type of problem and the stock that is left. People can only say that a store cannot serve customers, which makes the work critical.
+
 ## When tickets become an incident
 
 Reports match when the problem type, item and batch are the same and they arrive within two hours. Food safety needs two different stores. Other problems need three.

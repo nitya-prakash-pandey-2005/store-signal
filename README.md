@@ -16,10 +16,25 @@ Built with Atlassian Forge for Codegeist 2026.
 | Common problems | Joins similar tickets into one chain-wide incident |
 | Alerts | Head office approves a message and every store confirms it |
 | Moving orders | Finds a store with spare order capacity |
-| Approval and escalation | Asks the next store after a decline or 15 minutes of silence |
+| Approval and escalation | Asks the next store after a decline, or after 5 to 15 minutes of silence |
 | Head office view | Map, requests, incidents, stock and costs on one page |
 
 **Unsafe stock is never shared.** One food safety report holds the reported batch at every store. Open transfers that use it are moved to a safe store.
+
+![Work queue sorted by severity, next to a map of all stores](docs/images/dashboard.png)
+
+## Severity
+
+The app sets the level itself, so every store is treated the same way.
+
+| Level | Solve within | Examples |
+| --- | --- | --- |
+| Critical | 1 hour | Unsafe food, payment or billing down, a store that cannot serve |
+| High | 4 hours | An item has run out, broken equipment, online orders down |
+| Medium | 12 hours | Stock below the minimum, late supply, customer service |
+| Low | 3 days | Building work and licences, stock still above the minimum |
+
+A problem moves up one level when it spreads to several stores, or when no single store can cover a request. The Jira ticket gets the matching priority.
 
 ## Where to find it in Jira
 
