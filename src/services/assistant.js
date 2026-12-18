@@ -1,10 +1,11 @@
+import { storesPending } from '../domain/alerts.js';
 import { findItem, matchItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
 import { matchStore } from '../domain/parse.js';
 import { label } from '../domain/requests.js';
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
-export function createAssistant(ctx, { transfers, incidents }) {
+export function createAssistant(ctx, { transfers, incidents, directory }) {
   const { repository } = ctx;
 
   async function resolveStore(name) {
@@ -93,5 +94,34 @@ export function createAssistant(ctx, { transfers, incidents }) {
     return { ticket: next.issueKey, status: label(next.status) };
   }
 
-  return { findHelp, reportShortage, reportProblem, replyToRequest };
+  async function confirmAlert({ ticket, store }, actor) {
+    const incident = await byTicket('incident', ticket);
+    const next = await incidents.confirm(incident.id, (await resolveStore(store)).id, actor);
+    return { ticket: next.issueKey, storesStillPending: storesPending(next).length };
+  }
+
+  async function updateStock({ store, item, quantity, batch }, actor) {
+    const target = await resolveStore(store);
+    const { key, name, unit } = resolveItem(item);
+    const stock = await directory.updateStock(target.id, key, { quantity: Number(quantity), batch }, actor);
+    return { store: target.name, item: name, quantity: stock.items[key].quantity, unit };
+  }
+
+  async function networkStatus(actor) {
+    const view = await directory.overview(actor);
+    const names = new Map(view.stores.map((s) => [s.id, s.name]));
+    return {
+      summary: { ...view.summary, balances: undefined },
+      escalated: view.requests
+        .filter((r) => r.status === 'ESCALATED')
+        .slice(0, 10)
+        .map((r) => ({ ticket: r.issueKey, store: names.get(r.storeId), item: r.itemKey, quantity: r.quantity })),
+      incidents: view.incidents
+        .filter((i) => i.status !== 'RESOLVED')
+        .slice(0, 10)
+        .map((i) => ({ ticket: i.issueKey, type: i.category, stores: i.storeIds.length, waitingForConfirmation: i.pending.length })),
+    };
+  }
+
+  return { findHelp, reportShortage, reportProblem, replyToRequest, confirmAlert, updateStock, networkStatus };
 }

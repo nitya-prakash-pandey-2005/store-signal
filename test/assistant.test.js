@@ -43,3 +43,12 @@ test('a manager can accept from chat and others cannot', async () => {
   assert.equal((await assistant.replyToRequest(reply, managerOf('baner'))).status, 'approved');
   await assert.rejects(assistant.replyToRequest({ ticket: 'QFS-1', decision: 'constructor' }, headOffice), { code: 'INVALID' });
 });
+
+test('chat updates stock and reports the network status', async () => {
+  const { assistant } = await setup();
+  const stock = await assistant.updateStock({ store: 'Baner', item: 'paneer', quantity: 7 }, managerOf('baner'));
+  assert.deepEqual(stock, { store: 'baner', item: 'Paneer', quantity: 7, unit: 'kg' });
+  await assistant.reportShortage({ store: 'Kothrud', item: 'paneer', quantity: 900 }, headOffice);
+  const status = await assistant.networkStatus(headOffice);
+  assert.equal(status.escalated[0].ticket, 'QFS-1');
+});
