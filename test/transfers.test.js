@@ -117,3 +117,30 @@ test('a new safety hold moves an approved transfer to a safe store', async () =>
   assert.deepEqual([next.status, next.donorId], ['WAITING_FOR_STORE', 'aundh']);
   assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 0);
 });
+
+async function lend(itemKey, quantity) {
+  const net = await setup();
+  const { id } = await net.transfers.report({ storeId: 'kothrud', itemKey, quantity }, headOffice);
+  await net.transfers.accept(id, headOffice);
+  await net.transfers.send(id, headOffice);
+  await net.transfers.confirmReceipt(id, headOffice);
+  const count = async (store) => (await net.repository.get('stock', store)).items[itemKey].quantity;
+  return { ...net, id, count };
+}
+
+test('a borrowed mixer goes back to the giving store', async () => {
+  const { transfers, jira, id, count } = await lend('mixer', 1);
+  assert.deepEqual([await count('kothrud'), await count('baner')], [2, 1]);
+  assert.equal(jira.calls.some(([name]) => name === 'close'), false);
+  await assert.rejects(transfers.confirmReturn(id, managerOf('kothrud')), { code: 'FORBIDDEN' });
+  await transfers.confirmReturn(id, managerOf('baner'));
+  assert.deepEqual([await count('kothrud'), await count('baner')], [1, 2]);
+  assert.equal(jira.calls.at(-1)[0], 'close');
+});
+
+test('moved orders give their capacity back', async () => {
+  const { transfers, id, count } = await lend('order-capacity', 10);
+  assert.deepEqual([await count('kothrud'), await count('baner')], [1, 10]);
+  await transfers.confirmReturn(id, headOffice);
+  assert.deepEqual([await count('kothrud'), await count('baner')], [1, 20]);
+});

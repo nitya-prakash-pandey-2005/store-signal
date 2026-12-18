@@ -1,9 +1,9 @@
 import { KINDS, describeAmount, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
-import { batchesOf, dispatch, receive, release, reserve } from '../domain/inventory.js';
+import { batchesOf, dispatch, giveBack, receive, release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
-import { STATUS, askNextStore, decline, isOverdue, moveTo } from '../domain/requests.js';
+import { STATUS, askNextStore, decline, isOnLoan, isOverdue, moveTo } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
 
 export function createTransfers(ctx) {
@@ -131,7 +131,29 @@ export function createTransfers(ctx) {
         ),
       );
     }
+    if (isOnLoan(next)) {
+      await jira.comment(next.issueKey, `${store.name} confirmed receipt. This stays open until ${(await ctx.store(next.donorId)).name} confirms the return.`);
+      return next;
+    }
     await jira.comment(next.issueKey, `${store.name} confirmed receipt.`);
+    await jira.close(next.issueKey);
+    return next;
+  }
+
+  /** The giving store confirms that borrowed equipment, staff or capacity is back. */
+  async function confirmReturn(id, actor) {
+    const request = await ctx.load('request', id);
+    if (!isOnLoan(request)) throw conflict('This request is not on loan.');
+    const donor = await ctx.store(request.donorId);
+    requireStoreAccess(actor, donor);
+    const next = await repository.update('request', id, (r) =>
+      moveTo(r, STATUS.RETURNED, { at: now(), by: actor.accountId }),
+    );
+    if (next.kind !== KINDS.ORDERS) {
+      await repository.update('stock', next.storeId, (s) => giveBack(s, next.itemKey, next.quantity));
+    }
+    await repository.update('stock', donor.id, (s) => receive(s, next.itemKey, next.quantity));
+    await jira.comment(next.issueKey, `${donor.name} confirmed the return.`);
     await jira.close(next.issueKey);
     return next;
   }
@@ -199,5 +221,5 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel, escalateOverdue, rerouteHeld, assign };
+  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, confirmReturn, cancel, escalateOverdue, rerouteHeld, assign };
 }
