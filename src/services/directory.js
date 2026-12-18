@@ -40,10 +40,10 @@ export function createDirectory(ctx) {
     return repository.update('store', storeId, (store) => ({ ...store, open: Boolean(open) }));
   }
 
-  async function setManager(storeId, accountId, actor) {
+  async function setManager(storeId, accountId, name, actor) {
     requireHeadOffice(actor);
     await ctx.store(storeId);
-    return repository.update('store', storeId, (s) => ({ ...s, managerAccountId: accountId || null }));
+    return repository.update('store', storeId, (s) => ({ ...s, managerAccountId: accountId || null, managerName: accountId ? (name ?? null) : null }));
   }
 
   /** Everything the head office page shows, in one call. */

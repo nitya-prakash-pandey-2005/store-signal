@@ -1,7 +1,8 @@
 import Resolver from '@forge/resolver';
-import { isJiraAdmin, listIssueTypes, listProjects } from '../adapters/jira.js';
+import { isJiraAdmin, listIssueTypes, listProjects, searchUsers, userName } from '../adapters/jira.js';
 import { actorFor, directory, findSettings, incidents, repository, transfers } from '../container.js';
 import { DomainError, forbidden } from '../domain/errors.js';
+import { requireHeadOffice } from '../domain/policy.js';
 import { createSetup } from '../services/setup.js';
 
 const resolver = new Resolver();
@@ -51,9 +52,14 @@ defineFor('confirmAlert', ({ id, storeId }, actor) => incidents.confirm(id, stor
 defineFor('resolveIncident', ({ id, note }, actor) => incidents.resolve(id, note, actor));
 defineFor('resolveReport', ({ id }, actor) => incidents.resolveReport(id, actor));
 defineFor('updateStock', ({ storeId, itemKey, ...count }, actor) => directory.updateStock(storeId, itemKey, count, actor));
+defineFor('searchUsers', ({ query }, actor) => {
+  requireHeadOffice(actor);
+  return searchUsers(query);
+});
 defineFor('addStore', (input, actor) => directory.addStore(input, actor));
 defineFor('setStoreOpen', ({ storeId, open }, actor) => directory.setOpen(storeId, open, actor));
-defineFor('setManager', ({ storeId, accountId }, actor) => directory.setManager(storeId, accountId, actor));
+defineFor('setManager', async ({ storeId, accountId }, actor) =>
+  directory.setManager(storeId, accountId, accountId ? await userName(accountId) : null, actor));
 
 /** The transfer, report or incident behind the ticket being viewed. */
 define('getTicket', async (_, { accountId, extension }) => {
