@@ -43,5 +43,21 @@ export function createJira(getSettings) {
     post(route`/rest/api/3/issue/${issueKey}/comment`, { body: commentBody(message) }),
   );
 
-  return { createIssue, comment };
+  const link = bestEffort('link', (incidentKey, reportKey) =>
+    post(route`/rest/api/3/issueLink`, {
+      type: { name: 'Relates' },
+      inwardIssue: { key: incidentKey },
+      outwardIssue: { key: reportKey },
+    }),
+  );
+
+  /** Uses whichever transition leads to a done status, so any workflow works. */
+  const close = bestEffort('close', async (issueKey) => {
+    const { transitions } = await request(route`/rest/api/3/issue/${issueKey}/transitions`);
+    const done = transitions.find((t) => t.to?.statusCategory?.key === 'done');
+    if (!done) return comment(issueKey, 'This work is finished. Please close the ticket.');
+    return post(route`/rest/api/3/issue/${issueKey}/transitions`, { transition: { id: done.id } });
+  });
+
+  return { createIssue, comment, link, close };
 }
