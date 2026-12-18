@@ -1,6 +1,6 @@
-import { findItem } from '../domain/catalogue.js';
+import { KINDS, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
-import { batchesOf, dispatch, release, reserve } from '../domain/inventory.js';
+import { batchesOf, dispatch, receive, release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
 import { requireStoreAccess } from '../domain/policy.js';
 import { STATUS, askNextStore, decline, moveTo } from '../domain/requests.js';
@@ -115,5 +115,27 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send };
+  async function confirmReceipt(id, actor) {
+    const request = await ctx.load('request', id);
+    const store = await ctx.store(request.storeId);
+    requireStoreAccess(actor, store);
+    const next = await repository.update('request', id, (r) =>
+      moveTo(r, STATUS.RECEIVED, { at: now(), by: actor.accountId }),
+    );
+    // Moved orders use up capacity at the other store. They do not add any here.
+    if (next.kind !== KINDS.ORDERS) {
+      const [first = null, ...others] = next.batches ?? [];
+      await repository.update('stock', store.id, (s) =>
+        others.reduce(
+          (stock, batch) => receive(stock, next.itemKey, 0, batch),
+          receive(s, next.itemKey, next.quantity, first),
+        ),
+      );
+    }
+    await jira.comment(next.issueKey, `${store.name} confirmed receipt.`);
+    await jira.close(next.issueKey);
+    return next;
+  }
+
+  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt };
 }

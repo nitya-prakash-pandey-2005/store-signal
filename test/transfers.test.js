@@ -68,3 +68,12 @@ test('sending removes stock and records the batch', async () => {
   const { paneer } = (await repository.get('stock', 'baner')).items;
   assert.deepEqual([paneer.quantity, paneer.reserved], [15, 0]);
 });
+
+test('receipt adds the stock and closes the ticket', async () => {
+  const { transfers, repository, jira, id } = await approved();
+  await assert.rejects(transfers.confirmReceipt(id, managerOf('kothrud')), { code: 'CONFLICT' });
+  await transfers.send(id, managerOf('baner'));
+  await transfers.confirmReceipt(id, managerOf('kothrud'));
+  assert.equal((await repository.get('stock', 'kothrud')).items.paneer.quantity, 6);
+  assert.deepEqual(jira.calls.at(-1), ['close', 'QFS-1']);
+});
