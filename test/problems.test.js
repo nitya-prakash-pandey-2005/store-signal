@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CATEGORIES, isCategory } from '../src/domain/problems.js';
+
+test('food safety needs the fewest reports to become an incident', () => {
+  const others = Object.entries(CATEGORIES).filter(([key]) => key !== 'food-safety');
+  assert.ok(others.every(([, c]) => c.threshold > CATEGORIES['food-safety'].threshold));
+});
+
+test('inherited object keys are not categories', () => {
+  assert.equal(isCategory('constructor'), false);
+});
