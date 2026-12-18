@@ -144,3 +144,23 @@ test('moved orders give their capacity back', async () => {
   await transfers.confirmReturn(id, headOffice);
   assert.deepEqual([await count('kothrud'), await count('baner')], [1, 20]);
 });
+
+test('head office splits a request that is too big for one store', async () => {
+  const { transfers, repository, jira } = await setup();
+  const { id } = await transfers.report({ ...shortage, quantity: 30 }, headOffice);
+  await assert.rejects(transfers.split(id, managerOf('kothrud')), { code: 'FORBIDDEN' });
+  const { requests } = await transfers.split(id, headOffice);
+  assert.deepEqual(requests.map((r) => [r.donorId, r.quantity, r.status]), [
+    ['baner', 17, 'WAITING_FOR_STORE'],
+    ['aundh', 13, 'WAITING_FOR_STORE'],
+  ]);
+  assert.equal((await repository.get('request', id)).status, 'CANCELLED');
+  assert.equal(jira.calls.filter(([name]) => name === 'link').length, 2);
+});
+
+test('a request bigger than the whole network is not split', async () => {
+  const { transfers, repository } = await setup();
+  const { id } = await transfers.report({ ...shortage, quantity: 500 }, headOffice);
+  await assert.rejects(transfers.split(id, headOffice), /do not have enough/);
+  assert.equal((await repository.get('request', id)).status, 'ESCALATED');
+});

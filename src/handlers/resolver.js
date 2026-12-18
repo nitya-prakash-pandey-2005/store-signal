@@ -42,6 +42,7 @@ defineFor('sendTransfer', ({ id }, actor) => transfers.send(id, actor));
 defineFor('receiveTransfer', ({ id }, actor) => transfers.confirmReceipt(id, actor));
 defineFor('returnTransfer', ({ id }, actor) => transfers.confirmReturn(id, actor));
 defineFor('cancelRequest', ({ id, reason }, actor) => transfers.cancel(id, actor, reason));
+defineFor('splitRequest', ({ id }, actor) => transfers.split(id, actor));
 defineFor('assignRequest', ({ id, storeId }, actor) => transfers.assign(id, storeId, actor));
 
 defineFor('reportProblem', (input, actor) => incidents.reportProblem({ ...input, issueKey: undefined }, actor));

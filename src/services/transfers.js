@@ -1,7 +1,7 @@
 import { KINDS, describeAmount, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
 import { batchesOf, dispatch, giveBack, receive, release, reserve } from '../domain/inventory.js';
-import { rankDonors } from '../domain/matching.js';
+import { planSplit, rankDonors } from '../domain/matching.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { STATUS, askNextStore, decline, isOnLoan, isOverdue, moveTo } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
@@ -30,7 +30,36 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  async function report({ storeId, itemKey, quantity, neededBy, note, issueKey }, actor) {
+  /** Head office shares a request that no single store can cover. Each store still accepts its part. */
+  async function split(id, actor) {
+    requireHeadOffice(actor);
+    const request = await ctx.load('request', id);
+    if (request.status !== STATUS.ESCALATED) throw conflict('Only an escalated request can be split.');
+    const { candidates } = await candidatesFor({ ...request, declinedBy: [] });
+    const parts = planSplit(request.quantity, candidates);
+    if (!parts) throw conflict('All stores together do not have enough to share.');
+    if (parts.length < 2) throw conflict('One store can cover this. Ask that store instead.');
+
+    await repository.update('request', id, (r) =>
+      moveTo(r, STATUS.CANCELLED, { at: now(), by: actor.accountId, note: `Split between ${parts.length} stores.` }),
+    );
+    const requests = [];
+    for (const part of parts) {
+      const child = await create({ ...request, quantity: part.quantity, note: `Part of ${request.issueKey}`, issueKey: undefined }, actor);
+      await jira.link(request.issueKey, child.issueKey);
+      requests.push(
+        await repository.update('request', child.id, (r) => askNextStore(r, [{ ...part, coversAll: true }], now())),
+      );
+    }
+    await jira.comment(request.issueKey, `Split between ${parts.map((p) => `${p.name} (${p.quantity})`).join(', ')}.`);
+    await jira.close(request.issueKey);
+    return { issueKey: request.issueKey, requests };
+  }
+
+  const report = async (input, actor) => route(await create(input, actor));
+
+  /** Checks the input, then creates the ticket and the request behind it. */
+  async function create({ storeId, itemKey, quantity, neededBy, note, issueKey }, actor) {
     const store = await ctx.store(storeId);
     requireStoreAccess(actor, store);
     const item = findItem(itemKey);
@@ -53,7 +82,7 @@ export function createTransfers(ctx) {
       history: [{ status: STATUS.OPEN, at: now(), by: actor.accountId ?? 'system' }],
     };
     await repository.create('request', id, request);
-    return route(request);
+    return request;
   }
 
   /** Stops a transfer if the giving store's stock is now under a safety hold. */
@@ -221,5 +250,5 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, confirmReturn, cancel, escalateOverdue, rerouteHeld, assign };
+  return { report, split, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, confirmReturn, cancel, escalateOverdue, rerouteHeld, assign };
 }
