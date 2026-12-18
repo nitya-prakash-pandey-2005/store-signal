@@ -3,8 +3,9 @@ import { conflict, invalid } from '../domain/errors.js';
 import { batchesOf, dispatch, giveBack, receive, release, reserve } from '../domain/inventory.js';
 import { planSplit, rankDonors } from '../domain/matching.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
-import { STATUS, askNextStore, decline, isOnLoan, isOverdue, moveTo } from '../domain/requests.js';
+import { STATUS, askNextStore, decline, isOnLoan, isOverdue, moveTo, replyMinutes } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
+import { SEVERITY, shortageSeverity } from '../domain/severity.js';
 import { managersOf } from './network.js';
 
 export function createTransfers(ctx) {
@@ -26,7 +27,7 @@ export function createTransfers(ctx) {
     await jira.comment(
       next.issueKey,
       donor
-        ? `Asked ${donor.name} (${next.distanceKm} km away) for ${describeAmount(next.itemKey, next.quantity)}. They have 15 minutes to reply.`
+        ? `Asked ${donor.name} (${next.distanceKm} km away) for ${describeAmount(next.itemKey, next.quantity)}. They have ${replyMinutes(next)} minutes to reply.`
         : 'No single store can cover this request. Head office needs to decide.',
       managersOf([donor]),
     );
@@ -59,26 +60,28 @@ export function createTransfers(ctx) {
     return { issueKey: request.issueKey, requests };
   }
 
-  const report = async (input, actor) => route(await create(input, actor));
+  const report = async ({ severity: _ignored, ...input }, actor) => route(await create(input, actor));
 
   /** Checks the input, then creates the ticket and the request behind it. */
-  async function create({ storeId, itemKey, quantity, neededBy, note, issueKey }, actor) {
+  async function create({ storeId, itemKey, quantity, neededBy, note, blocking, issueKey, ...rest }, actor) {
     const store = await ctx.store(storeId);
     requireStoreAccess(actor, store);
     const item = findItem(itemKey);
     if (!item) throw invalid('That item is not in the catalogue.');
     if (!Number.isFinite(quantity) || quantity <= 0) throw invalid('Quantity must be more than zero.');
 
+    const stock = await repository.get('stock', storeId);
+    const severity = rest.severity ?? shortageSeverity(stock?.items[itemKey], blocking);
     const id = ctx.newId();
     const key =
       issueKey ??
       (await jira.createIssue({
         summary: `${store.name} needs ${describeAmount(itemKey, quantity)}`,
-        details: { Store: store.name, Item: item.name, Quantity: `${quantity} ${item.unit}`, 'Needed by': neededBy, Note: note },
-        labels: ['store-signal', `op-${item.kind}`, `store-${store.id}`],
+        details: { Store: store.name, Item: item.name, Quantity: `${quantity} ${item.unit}`, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, 'Needed by': neededBy, Note: note },
+        labels: ['store-signal', `op-${item.kind}`, `severity-${severity}`, `store-${store.id}`],
       }));
     const request = {
-      id, issueKey: key, kind: item.kind, storeId, itemKey, quantity,
+      id, issueKey: key, kind: item.kind, storeId, itemKey, quantity, severity,
       neededBy: neededBy ?? null, note: note ?? null,
       status: STATUS.OPEN, donorId: null, declinedBy: [],
       createdBy: actor.accountId ?? 'system', createdAt: now(), updatedAt: now(),
@@ -204,13 +207,13 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  /** Moves requests on when the asked store has not replied in 15 minutes. */
+  /** Moves requests on when the asked store has not replied in time. */
   async function escalateOverdue() {
     const overdue = (await repository.list('request')).filter((r) => isOverdue(r, now()));
     for (const request of overdue) {
       const next = await repository.update('request', request.id, (r) =>
         isOverdue(r, now())
-          ? decline(r, { at: now(), by: 'system', reason: 'No reply in 15 minutes' })
+          ? decline(r, { at: now(), by: 'system', reason: `No reply in ${replyMinutes(r)} minutes` })
           : r,
       );
       if (next.declinedBy.length > request.declinedBy.length) await route(next);

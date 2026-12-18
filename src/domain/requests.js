@@ -1,5 +1,6 @@
 import { isLoan } from './catalogue.js';
 import { conflict } from './errors.js';
+import { SEVERITY } from './severity.js';
 
 export const STATUS = Object.freeze({
   OPEN: 'OPEN',
@@ -75,8 +76,9 @@ export function decline(request, { at, by, reason = 'Declined' }) {
   };
 }
 
-export const REPLY_LIMIT_MS = 15 * 60 * 1000;
+/** Stores get less time to answer when the request is more serious. */
+export const replyMinutes = (request) => SEVERITY[request.severity ?? 'medium'].replyMinutes;
 
 /** True when the asked store has not answered in time. */
-export const isOverdue = (request, now, limit = REPLY_LIMIT_MS) =>
-  request.status === STATUS.WAITING && now - request.askedAt >= limit;
+export const isOverdue = (request, now) =>
+  request.status === STATUS.WAITING && now - request.askedAt >= replyMinutes(request) * 60 * 1000;

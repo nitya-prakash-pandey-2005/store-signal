@@ -172,3 +172,11 @@ test('the manager of the asked store is mentioned', async () => {
   await transfers.decline(id, managerOf('baner'));
   assert.deepEqual(jira.calls.at(-1)[3], ['m-aundh']);
 });
+
+test('severity comes from the stock, never from the caller', async () => {
+  const { transfers } = await setup();
+  const asked = await transfers.report({ ...shortage, severity: 'critical' }, headOffice);
+  assert.equal(asked.severity, 'medium');
+  const blocked = await transfers.report({ ...shortage, blocking: true }, headOffice);
+  assert.equal(blocked.severity, 'critical');
+});

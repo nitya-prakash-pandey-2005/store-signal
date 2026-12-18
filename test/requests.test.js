@@ -41,8 +41,10 @@ test('a store that declined is remembered', () => {
 
 test('a request is overdue after the reply limit', () => {
   const waiting = requests.askNextStore(base(), [donor], 0);
-  assert.equal(requests.isOverdue(waiting, requests.REPLY_LIMIT_MS - 1), false);
-  assert.equal(requests.isOverdue(waiting, requests.REPLY_LIMIT_MS), true);
+  const minutes = (n) => n * 60 * 1000;
+  assert.equal(requests.isOverdue(waiting, minutes(15) - 1), false);
+  assert.equal(requests.isOverdue(waiting, minutes(15)), true);
+  assert.equal(requests.isOverdue({ ...waiting, severity: 'critical' }, minutes(5)), true);
   assert.equal(requests.isOverdue(base(), 1e12), false);
 });
 
