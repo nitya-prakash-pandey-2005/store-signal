@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CATALOGUE } from '../../../src/domain/catalogue.js';
+import { CATALOGUE, withUnit } from '../../../src/domain/catalogue.js';
 import { batchesOf, spareQuantity } from '../../../src/domain/inventory.js';
 import { isHeld } from '../../../src/domain/safety.js';
 
@@ -42,7 +42,7 @@ export function StorePanel({ network, storeId, run, busy }) {
                 <tr key={item.key}>
                   <th scope="row">{item.name}</th>
                   <td><Count entry={entry} item={item} busy={busy} canAct={store.canAct} onSave={(quantity) => run('updateStock', { storeId, itemKey: item.key, quantity }, `${item.name} updated.`)} /></td>
-                  <td>{held ? <span className="status status-escalated">Safety hold</span> : `${spareQuantity(entry)} ${item.unit}`}</td>
+                  <td>{held ? <span className="status status-escalated">Safety hold</span> : withUnit(spareQuantity(entry), item.unit)}</td>
                   <td>{batchesOf(entry).join(', ') || 'None'}</td>
                 </tr>
               );

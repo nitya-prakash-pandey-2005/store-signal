@@ -1,14 +1,7 @@
-import { findItem } from '../../../src/domain/catalogue.js';
+import { describeAmount, findItem } from '../../../src/domain/catalogue.js';
 import { label } from '../../../src/domain/requests.js';
 
-export const amount = ({ itemKey, quantity }) => {
-  const item = findItem(itemKey);
-  if (!item) return `${quantity} ${itemKey}`;
-  const unit = quantity === 1 || ['kg'].includes(item.unit) ? item.unit : plural(item.unit);
-  return `${quantity} ${unit} of ${item.name.toLowerCase()}`;
-};
-const plural = (unit) => ({ person: 'people', 'orders per hour': 'orders per hour' })[unit] ?? `${unit}s`;
-
+export const amount = ({ itemKey, quantity }) => describeAmount(itemKey, quantity);
 export const itemName = (key) => findItem(key)?.name ?? key;
 export const statusName = (status) => label(status).replace(/^./, (c) => c.toUpperCase());
 export const rupees = (value) =>
