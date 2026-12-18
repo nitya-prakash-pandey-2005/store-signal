@@ -28,6 +28,9 @@ export const CATALOGUE = Object.freeze([
   item('order-capacity', 'Order capacity', KINDS.ORDERS, 'orders per hour', 0, ['orders']),
 ]);
 
+/** Stock is used up. Everything else is borrowed and goes back. */
+export const isLoan = (kind) => Boolean(kind) && kind !== KINDS.STOCK;
+
 const byKey = new Map(CATALOGUE.map((entry) => [entry.key, entry]));
 
 export const findItem = (key) => byKey.get(key);

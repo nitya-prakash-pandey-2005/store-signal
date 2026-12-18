@@ -15,9 +15,9 @@ test('blocks steps that skip approval', () => {
   assert.throws(() => requests.moveTo(base(STATUS.SENT), STATUS.CANCELLED, { at: 1 }));
 });
 
-test('only received and cancelled requests are finished', () => {
+test('stock requests finish when received, returned or cancelled', () => {
   const finished = Object.values(STATUS).filter((s) => requests.isFinished(base(s)));
-  assert.deepEqual(finished, ['RECEIVED', 'CANCELLED']);
+  assert.deepEqual(finished, ['RECEIVED', 'RETURNED', 'CANCELLED']);
 });
 
 const donor = { storeId: 'b', name: 'Baner', coversAll: true, distanceKm: 4 };
@@ -44,4 +44,12 @@ test('a request is overdue after the reply limit', () => {
   assert.equal(requests.isOverdue(waiting, requests.REPLY_LIMIT_MS - 1), false);
   assert.equal(requests.isOverdue(waiting, requests.REPLY_LIMIT_MS), true);
   assert.equal(requests.isOverdue(base(), 1e12), false);
+});
+
+test('borrowed equipment stays active until it is returned', () => {
+  const lent = { ...base(STATUS.RECEIVED), kind: 'equipment' };
+  assert.equal(requests.isFinished(lent), false);
+  assert.equal(requests.describeStatus(lent), 'on loan');
+  assert.equal(requests.isFinished(requests.moveTo(lent, STATUS.RETURNED, { at: 1 })), true);
+  assert.throws(() => requests.moveTo({ ...base(STATUS.RECEIVED), kind: 'stock' }, STATUS.RETURNED, { at: 1 }));
 });

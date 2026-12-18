@@ -1,3 +1,4 @@
+import { isLoan } from './catalogue.js';
 import { conflict } from './errors.js';
 
 export const STATUS = Object.freeze({
@@ -6,6 +7,7 @@ export const STATUS = Object.freeze({
   APPROVED: 'APPROVED',
   SENT: 'SENT',
   RECEIVED: 'RECEIVED',
+  RETURNED: 'RETURNED',
   ESCALATED: 'ESCALATED',
   CANCELLED: 'CANCELLED',
 });
@@ -16,15 +18,22 @@ const ALLOWED = {
   ESCALATED: ['WAITING_FOR_STORE', 'CANCELLED'],
   APPROVED: ['SENT', 'WAITING_FOR_STORE', 'ESCALATED', 'CANCELLED'],
   SENT: ['RECEIVED'],
-  RECEIVED: [],
+  RECEIVED: ['RETURNED'],
+  RETURNED: [],
   CANCELLED: [],
 };
 
-export const isFinished = (request) => ALLOWED[request.status].length === 0;
+/** A loan stays active after receipt, until the giving store has it back. */
+export const isOnLoan = (request) => request.status === STATUS.RECEIVED && isLoan(request.kind);
+
+export const isFinished = (request) =>
+  [STATUS.RETURNED, STATUS.CANCELLED].includes(request.status) ||
+  (request.status === STATUS.RECEIVED && !isLoan(request.kind));
 
 /** Moves a request to a new status and records who did it. */
 export function moveTo(request, status, { at, by = 'system', note } = {}) {
-  if (!ALLOWED[request.status]?.includes(status)) {
+  const allowed = !isFinished(request) && ALLOWED[request.status]?.includes(status);
+  if (!allowed) {
     throw conflict(`This request is ${label(request.status)} and cannot be ${label(status)}.`);
   }
   return {
@@ -34,6 +43,10 @@ export function moveTo(request, status, { at, by = 'system', note } = {}) {
     history: [...request.history, { status, at, by, ...(note ? { note } : {}) }],
   };
 }
+
+/** The status in words. Received equipment and staff are shown as on loan. */
+export const describeStatus = (request) =>
+  isOnLoan(request) ? 'on loan' : label(request.status);
 
 export const label = (status) => status.toLowerCase().replaceAll('_', ' ');
 
