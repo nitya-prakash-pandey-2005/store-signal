@@ -100,3 +100,21 @@ test('an alert mentions every store manager', async () => {
   await incidents.approveAlert(incidentId, 'Stop', headOffice);
   assert.equal(jira.calls.at(-1)[3].length, 4);
 });
+
+test('a problem becomes more serious when it spreads', async () => {
+  const { incidents, repository } = await setup();
+  const supply = (storeId) => ({ storeId, category: 'supply' });
+  const first = await incidents.reportProblem(supply('baner'), headOffice);
+  assert.equal(first.severity, 'medium');
+  await incidents.reportProblem(supply('aundh'), headOffice);
+  const { incidentId } = await incidents.reportProblem(supply('wakad'), headOffice);
+  assert.equal((await repository.get('incident', incidentId)).severity, 'high');
+});
+
+test('payment failures and blocked stores are critical', async () => {
+  const { incidents } = await setup();
+  const level = async (input) => (await incidents.reportProblem({ storeId: 'baner', ...input }, headOffice)).severity;
+  assert.equal(await level({ category: 'payment' }), 'critical');
+  assert.equal(await level({ category: 'building' }), 'low');
+  assert.equal(await level({ category: 'building', blocking: true }), 'critical');
+});

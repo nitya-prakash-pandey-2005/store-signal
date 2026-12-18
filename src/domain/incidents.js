@@ -1,4 +1,5 @@
 import { CATEGORIES } from './problems.js';
+import { SEVERITY, raise } from './severity.js';
 
 export const WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -28,6 +29,10 @@ export function isChainWide(reports) {
   return stores.size >= CATEGORIES[reports[0].category].threshold;
 }
 
+const mostSerious = (levels) =>
+  [...levels].sort((a, b) => SEVERITY[a].rank - SEVERITY[b].rank)[0];
+
+/** A problem at several stores is one level more serious than at one store. */
 export function createIncident({ id, reports, at }) {
   const [{ category, itemKey = null, batch = null }] = reports;
   return {
@@ -35,7 +40,7 @@ export function createIncident({ id, reports, at }) {
     category,
     itemKey,
     batch,
-    priority: CATEGORIES[category].priority,
+    severity: raise(mostSerious(reports.map((r) => r.severity ?? CATEGORIES[category].severity))),
     status: 'OPEN',
     reportIds: reports.map((r) => r.id),
     storeIds: [...new Set(reports.map((r) => r.storeId))],

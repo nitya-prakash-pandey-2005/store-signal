@@ -4,6 +4,7 @@ import { conflict, invalid, notFound } from '../domain/errors.js';
 import { addReport, belongsTo, createIncident, isChainWide, relatedReports } from '../domain/incidents.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
+import { SEVERITY } from '../domain/severity.js';
 import { managersOf } from './network.js';
 
 export function createIncidents(ctx, transfers) {
@@ -26,8 +27,8 @@ export function createIncidents(ctx, transfers) {
     const type = CATEGORIES[draft.category];
     const issueKey = await jira.createIssue({
       summary: `Chain-wide: ${type.name} at ${draft.storeIds.length} stores${item ? ` (${item.name})` : ''}`,
-      details: { Type: type.name, Priority: type.priority, Item: item?.name, Batch: draft.batch, Stores: draft.storeIds.join(', ') },
-      labels: ['store-signal', 'chain-wide', `problem-${draft.category}`],
+      details: { Type: type.name, Severity: SEVERITY[draft.severity].name, 'Solve within': SEVERITY[draft.severity].targetText, Item: item?.name, Batch: draft.batch, Stores: draft.storeIds.join(', ') },
+      labels: ['store-signal', 'chain-wide', `problem-${draft.category}`, `severity-${draft.severity}`],
     });
     const incident = { ...draft, issueKey };
     await repository.create('incident', incident.id, incident);
@@ -49,7 +50,7 @@ export function createIncidents(ctx, transfers) {
     return grouped;
   }
 
-  async function reportProblem({ storeId, category, itemKey, batch, note, issueKey }, actor) {
+  async function reportProblem({ storeId, category, itemKey, batch, note, blocking, issueKey }, actor) {
     const store = await ctx.store(storeId);
     requireStoreAccess(actor, store);
     if (!isCategory(category)) throw invalid('Choose a valid problem type.');
@@ -58,15 +59,16 @@ export function createIncidents(ctx, transfers) {
     if (category === 'food-safety' && !item) throw invalid('Say which item has the food safety problem.');
 
     const type = CATEGORIES[category];
+    const severity = blocking ? 'critical' : type.severity;
     const key =
       issueKey ??
       (await jira.createIssue({
         summary: `${store.name}: ${type.name}${item ? ` problem with ${item.name}` : ' problem'}`,
-        details: { Store: store.name, Type: type.name, Priority: type.priority, Item: item?.name, Batch: batch, Note: note },
-        labels: ['store-signal', `problem-${category}`, `store-${store.id}`],
+        details: { Store: store.name, Type: type.name, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, Item: item?.name, Batch: batch, Note: note },
+        labels: ['store-signal', `problem-${category}`, `severity-${severity}`, `store-${store.id}`],
       }));
     const report = {
-      id: ctx.newId(), issueKey: key, storeId, category,
+      id: ctx.newId(), issueKey: key, storeId, category, severity,
       itemKey: itemKey ?? null,
       batch: batch?.trim().toUpperCase() || null,
       note: note ?? null, status: 'OPEN', incidentId: null,
