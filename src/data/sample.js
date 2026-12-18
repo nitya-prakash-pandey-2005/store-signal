@@ -1,3 +1,5 @@
+import { CATALOGUE } from '../domain/catalogue.js';
+
 /**
  * Sample network for demos: 40 fictional Quinckle Food Store locations.
  * Coordinates are approximate area centres in Pune, not real store addresses.
@@ -57,3 +59,37 @@ export const sampleStores = () =>
     open: true,
     managerAccountId: null,
   }));
+
+/** Small repeatable generator, so every demo starts from the same data. */
+function seeded(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1103515245 + 12345) % 2147483648;
+    return state / 2147483648;
+  };
+}
+
+const LEVELS = {
+  stock: { minimum: 6, extra: 14 },
+  equipment: { minimum: 1, extra: 1.6 },
+  staff: { minimum: 2, extra: 1.8 },
+  orders: { minimum: 10, extra: 30 },
+};
+
+export function sampleStock(stores = sampleStores()) {
+  const random = seeded(40);
+  return stores.map((store) => ({
+    storeId: store.id,
+    items: Object.fromEntries(
+      CATALOGUE.map((item) => {
+        const { minimum, extra } = LEVELS[item.kind];
+        const batch =
+          item.kind === 'stock'
+            ? `${item.key.slice(0, 2).toUpperCase()}-${200 + Math.floor(random() * 4)}`
+            : null;
+        const quantity = minimum + Math.floor(random() * (extra + 1));
+        return [item.key, { quantity, minimum, reserved: 0, batch }];
+      }),
+    ),
+  }));
+}
