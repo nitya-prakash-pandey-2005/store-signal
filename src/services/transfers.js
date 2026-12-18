@@ -165,6 +165,25 @@ export function createTransfers(ctx) {
     return overdue.length;
   }
 
+  /** Finds another store for requests whose giving store is now under a safety hold. */
+  async function rerouteHeld() {
+    const holds = await ctx.holds();
+    const stocks = await ctx.stockByStore();
+    const affected = (await repository.list('request')).filter(
+      (r) =>
+        [STATUS.WAITING, STATUS.APPROVED].includes(r.status) &&
+        isHeld(holds, r.donorId, r.itemKey, stocks[r.donorId]?.items[r.itemKey]),
+    );
+    for (const request of affected) {
+      if (request.status === STATUS.APPROVED) {
+        await repository.update('stock', request.donorId, (s) => release(s, request.itemKey, request.quantity));
+      }
+      await jira.comment(request.issueKey, 'The chosen stock is under a food safety hold. Looking for another store.');
+      await route(request);
+    }
+    return affected.length;
+  }
+
   /** Head office picks a store for an escalated request. The store must still accept. */
   async function assign(id, donorId, actor) {
     requireHeadOffice(actor);
@@ -181,5 +200,5 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel, escalateOverdue, assign };
+  return { report, route, candidatesFor, accept, decline: declineRequest, send, confirmReceipt, cancel, escalateOverdue, rerouteHeld, assign };
 }

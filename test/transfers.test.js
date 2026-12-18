@@ -106,3 +106,14 @@ test('head office can ask a store again but cannot force it', async () => {
   const next = await transfers.assign(id, 'aundh', headOffice);
   assert.deepEqual([next.status, next.donorId], ['WAITING_FOR_STORE', 'aundh']);
 });
+
+test('a new safety hold moves an approved transfer to a safe store', async () => {
+  const { transfers, repository, id } = await approved();
+  await repository.create('report', 'x', {
+    category: 'food-safety', itemKey: 'paneer', batch: 'PN-1', storeId: 'kothrud', status: 'OPEN',
+  });
+  assert.equal(await transfers.rerouteHeld(), 1);
+  const next = await repository.get('request', id);
+  assert.deepEqual([next.status, next.donorId], ['WAITING_FOR_STORE', 'aundh']);
+  assert.equal((await repository.get('stock', 'baner')).items.paneer.reserved, 0);
+});
