@@ -14,3 +14,10 @@ test('managers update their own stock only', async () => {
   assert.equal(stock.items.paneer.quantity, 8);
   await assert.rejects(directory.updateStock('baner', 'paneer', { quantity: 8 }, managerOf('aundh')));
 });
+
+test('only head office assigns managers', async () => {
+  const { directory } = await setup();
+  await assert.rejects(directory.setManager('baner', 'me', managerOf('baner')), { code: 'FORBIDDEN' });
+  assert.equal((await directory.setManager('baner', 'new', headOffice)).managerAccountId, 'new');
+  assert.equal((await directory.setOpen('baner', false, headOffice)).open, false);
+});
