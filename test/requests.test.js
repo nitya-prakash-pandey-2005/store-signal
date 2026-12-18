@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as requests from '../src/domain/requests.js';
+
+const { STATUS } = requests;
+const base = (status = STATUS.OPEN) => ({ id: 'r1', status, history: [], declinedBy: [], quantity: 5 });
+
+test('records who moved a request and when', () => {
+  const next = requests.moveTo(base(), STATUS.ESCALATED, { at: 5, by: 'u1', note: 'No store' });
+  assert.deepEqual(next.history, [{ status: 'ESCALATED', at: 5, by: 'u1', note: 'No store' }]);
+});
+
+test('blocks steps that skip approval', () => {
+  assert.throws(() => requests.moveTo(base(), STATUS.SENT, { at: 1 }), { code: 'CONFLICT' });
+  assert.throws(() => requests.moveTo(base(STATUS.SENT), STATUS.CANCELLED, { at: 1 }));
+});
+
+test('only received and cancelled requests are finished', () => {
+  const finished = Object.values(STATUS).filter((s) => requests.isFinished(base(s)));
+  assert.deepEqual(finished, ['RECEIVED', 'CANCELLED']);
+});

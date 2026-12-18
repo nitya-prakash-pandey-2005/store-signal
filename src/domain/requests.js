@@ -1,0 +1,38 @@
+import { conflict } from './errors.js';
+
+export const STATUS = Object.freeze({
+  OPEN: 'OPEN',
+  WAITING: 'WAITING_FOR_STORE',
+  APPROVED: 'APPROVED',
+  SENT: 'SENT',
+  RECEIVED: 'RECEIVED',
+  ESCALATED: 'ESCALATED',
+  CANCELLED: 'CANCELLED',
+});
+
+const ALLOWED = {
+  OPEN: ['WAITING_FOR_STORE', 'ESCALATED', 'CANCELLED'],
+  WAITING_FOR_STORE: ['WAITING_FOR_STORE', 'APPROVED', 'ESCALATED', 'CANCELLED'],
+  ESCALATED: ['WAITING_FOR_STORE', 'CANCELLED'],
+  APPROVED: ['SENT', 'CANCELLED'],
+  SENT: ['RECEIVED'],
+  RECEIVED: [],
+  CANCELLED: [],
+};
+
+export const isFinished = (request) => ALLOWED[request.status].length === 0;
+
+/** Moves a request to a new status and records who did it. */
+export function moveTo(request, status, { at, by = 'system', note } = {}) {
+  if (!ALLOWED[request.status]?.includes(status)) {
+    throw conflict(`This request is ${label(request.status)} and cannot be ${label(status)}.`);
+  }
+  return {
+    ...request,
+    status,
+    updatedAt: at,
+    history: [...request.history, { status, at, by, ...(note ? { note } : {}) }],
+  };
+}
+
+export const label = (status) => status.toLowerCase().replaceAll('_', ' ');
