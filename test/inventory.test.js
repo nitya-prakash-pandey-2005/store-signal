@@ -18,3 +18,8 @@ test('reserving twice cannot promise the same stock', () => {
   assert.equal(held.items.paneer.reserved, 5);
   assert.throws(() => inventory.reserve(held, 'paneer', 5), { code: 'CONFLICT' });
 });
+
+test('releasing a hold makes the stock spare again', () => {
+  const held = inventory.reserve(stock(), 'paneer', 5);
+  assert.equal(inventory.spareQuantity(inventory.release(held, 'paneer', 5).items.paneer), 7);
+});

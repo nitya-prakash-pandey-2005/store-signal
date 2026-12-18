@@ -20,3 +20,10 @@ export function reserve(stock, itemKey, quantity) {
   }
   return withEntry(stock, itemKey, { reserved: (entry.reserved ?? 0) + quantity });
 }
+
+/** Gives a hold back when a transfer is cancelled before it is sent. */
+export function release(stock, itemKey, quantity) {
+  const entry = stock.items[itemKey];
+  if (!entry) return stock;
+  return withEntry(stock, itemKey, { reserved: Math.max(0, (entry.reserved ?? 0) - quantity) });
+}
