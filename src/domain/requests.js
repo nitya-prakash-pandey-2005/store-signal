@@ -36,3 +36,17 @@ export function moveTo(request, status, { at, by = 'system', note } = {}) {
 }
 
 export const label = (status) => status.toLowerCase().replaceAll('_', ' ');
+
+/** Asks the best candidate, or escalates when nobody can cover the request. */
+export function askNextStore(request, candidates, at) {
+  const donor = candidates.find((c) => c.coversAll);
+  if (!donor) {
+    return {
+      ...moveTo(request, STATUS.ESCALATED, { at, note: 'No single store can cover this request.' }),
+      donorId: null,
+      askedAt: null,
+    };
+  }
+  const next = moveTo(request, STATUS.WAITING, { at, note: `Asked ${donor.name}.` });
+  return { ...next, donorId: donor.storeId, distanceKm: donor.distanceKm, askedAt: at };
+}

@@ -19,3 +19,15 @@ test('only received and cancelled requests are finished', () => {
   const finished = Object.values(STATUS).filter((s) => requests.isFinished(base(s)));
   assert.deepEqual(finished, ['RECEIVED', 'CANCELLED']);
 });
+
+const donor = { storeId: 'b', name: 'Baner', coversAll: true, distanceKm: 4 };
+
+test('asks the best store first', () => {
+  const next = requests.askNextStore(base(), [donor], 10);
+  assert.deepEqual([next.status, next.donorId, next.askedAt], [STATUS.WAITING, 'b', 10]);
+});
+
+test('escalates when no store covers the request', () => {
+  const next = requests.askNextStore(base(), [{ ...donor, coversAll: false }], 10);
+  assert.deepEqual([next.status, next.donorId], [STATUS.ESCALATED, null]);
+});
