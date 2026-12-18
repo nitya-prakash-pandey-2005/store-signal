@@ -37,6 +37,17 @@ export function createIncidents(ctx, transfers) {
     return incident;
   }
 
+  /** Catches reports that arrived at the same moment and missed each other. */
+  async function regroup() {
+    const loose = (await repository.list('report')).filter((r) => r.status === 'OPEN' && !r.incidentId);
+    let grouped = 0;
+    for (const { id } of loose) {
+      const report = await repository.get('report', id);
+      if (!report.incidentId && (await group(report))) grouped += 1;
+    }
+    return grouped;
+  }
+
   async function reportProblem({ storeId, category, itemKey, batch, note, issueKey }, actor) {
     const store = await ctx.store(storeId);
     requireStoreAccess(actor, store);
@@ -110,5 +121,5 @@ export function createIncidents(ctx, transfers) {
     return next;
   }
 
-  return { reportProblem, group, approveAlert, confirm, resolve, resolveReport };
+  return { reportProblem, regroup, approveAlert, confirm, resolve, resolveReport };
 }

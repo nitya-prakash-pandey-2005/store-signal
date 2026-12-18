@@ -82,3 +82,15 @@ test('a single report can be closed on its own', async () => {
   await incidents.resolveReport(id, headOffice);
   assert.equal((await ctx.holds()).length, 0);
 });
+
+test('regrouping finds reports that missed each other', async () => {
+  const { incidents, repository, ctx } = await setup();
+  for (const storeId of ['baner', 'kothrud']) {
+    await repository.create('report', storeId, {
+      id: storeId, issueKey: `T-${storeId}`, ...sour(storeId), status: 'OPEN', incidentId: null, createdAt: ctx.now(),
+    });
+  }
+  assert.equal(await incidents.regroup(), 1);
+  assert.equal((await repository.list('incident')).length, 1);
+  assert.equal(await incidents.regroup(), 0);
+});
