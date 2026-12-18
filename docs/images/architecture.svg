@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1290" width="1560" height="1290" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif"><title>Store Signal architecture</title><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#18181b"/></marker></defs><rect width="1560" height="1290" fill="#fff"/><text x="60" y="52" font-size="28" font-weight="700" fill="#18181b" text-anchor="start">Store Signal architecture</text>
+<rect x="96" y="84" width="324" height="74" rx="8" fill="#fafafa" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="114" y="115" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Store team</text>
+<text x="114" y="141" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Photo, voice note or a message</text>
+<rect x="444" y="84" width="324" height="74" rx="8" fill="#fafafa" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="462" y="115" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Store manager</text>
+<text x="462" y="141" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Chat in any language</text>
+<rect x="792" y="84" width="324" height="74" rx="8" fill="#fafafa" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="810" y="115" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Head office</text>
+<text x="810" y="141" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Approves alerts and manages stores</text>
+<rect x="60" y="216" width="1440" height="880" rx="12" fill="#fafafa" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="80" y="246" font-size="17" font-weight="650" fill="#52525b" text-anchor="start">Atlassian Cloud</text>
+<rect x="96" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="114" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Service project ticket</text>
+<text x="114" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Portal, email or Jira</text>
+<text x="114" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Photos and voice notes attached</text>
+<rect x="444" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="462" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Rovo agent</text>
+<text x="462" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">8 actions</text>
+<text x="462" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">4 of them also as MCP tools</text>
+<rect x="792" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="810" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira pages</text>
+<text x="810" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Head office page, gadget</text>
+<text x="810" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">and ticket panel</text>
+<path d="M258.0 158V259" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M606.0 158V259" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M954.0 158V259" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="78" y="424" width="1404" height="500" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+<text x="1464" y="454" font-size="17" font-weight="650" fill="#9a3412" text-anchor="end">Store Signal, a Forge app (Node.js 22)</text>
+<rect x="96" y="470" width="324" height="74" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="114" y="501" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Event triggers</text>
+<text x="114" y="527" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">New tickets and replies</text>
+<rect x="444" y="470" width="324" height="74" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="462" y="501" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Action handlers</text>
+<text x="462" y="527" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Rovo and MCP calls</text>
+<rect x="792" y="470" width="324" height="74" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="810" y="501" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">UI resolver</text>
+<text x="810" y="527" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Calls from the pages</text>
+<rect x="1140" y="470" width="324" height="74" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="1158" y="501" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Scheduled check</text>
+<text x="1158" y="527" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Every 5 minutes</text>
+<path d="M258.0 360V467" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M606.0 360V467" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M954.0 360V467" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M258.0 544V586" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M606.0 544V586" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M954.0 544V586" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1302.0 544V586" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="96" y="588" width="1368" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="114" y="619" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Services</text>
+<text x="216" y="619" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">one complete flow each</text>
+<rect x="114.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="204.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Intake</text>
+<rect x="306.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="396.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Assistant</text>
+<rect x="498.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="588.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Transfers</text>
+<rect x="690.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="780.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Incidents</text>
+<rect x="882.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="972.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Directory</text>
+<rect x="1074.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="1164.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Hiring</text>
+<rect x="1266.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
+<text x="1356.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Setup</text>
+<rect x="96" y="724" width="324" height="178" rx="8" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
+<text x="114" y="755" font-size="19" font-weight="650" fill="#fff" text-anchor="start">Domain rules</text>
+<text x="114" y="781" font-size="16" font-weight="400" fill="#d4d4d8" text-anchor="start">Severity, matching, safety holds,</text>
+<text x="114" y="804" font-size="16" font-weight="400" fill="#d4d4d8" text-anchor="start">incidents, transfer states and</text>
+<text x="114" y="827" font-size="16" font-weight="400" fill="#d4d4d8" text-anchor="start">permissions.</text>
+<text x="114" y="850" font-size="16" font-weight="400" fill="#d4d4d8" text-anchor="start">Plain JavaScript, no Forge code.</text>
+<rect x="444" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="462" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Repository</text>
+<text x="462" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Every write checks the version,</text>
+<text x="462" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">so nothing is promised twice</text>
+<rect x="792" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="810" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira client</text>
+<text x="810" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Tickets, notes, links, priority</text>
+<text x="810" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">and due dates</text>
+<rect x="1140" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="1158" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">AI reader</text>
+<text x="1158" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Answers in a fixed format.</text>
+<text x="1158" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">The app checks them again</text>
+<path d="M258.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M606.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M954.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1302.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="444" y="966" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="462" y="997" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Forge storage</text>
+<text x="462" y="1023" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Stores, stock, requests, reports,</text>
+<text x="462" y="1046" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">incidents and hiring</text>
+<rect x="792" y="966" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
+<text x="810" y="997" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira REST API</text>
+<text x="810" y="1023" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">The ticket is the record that</text>
+<text x="810" y="1046" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">everyone can see</text>
+<path d="M606.0 833V963" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M954.0 833V963" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M1302.0 833V1139" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)" stroke-dasharray="6 5"/>
+<text x="1314.0" y="1000" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">Only for photos,</text>
+<text x="1314.0" y="1021" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">voice notes and</text>
+<text x="1314.0" y="1042" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">unclear messages</text>
+<rect x="1140" y="1142" width="324" height="106" rx="8" fill="#fff" stroke="#52525b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1158" y="1173" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">OpenAI API</text>
+<text x="1158" y="1199" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Optional. Reads text, photos</text>
+<text x="1158" y="1222" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">and voice notes</text>
+<text x="60" y="1173" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Dashed line and box: outside Atlassian, used only when an API key is set</text></svg>

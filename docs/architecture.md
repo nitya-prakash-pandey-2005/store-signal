@@ -1,21 +1,8 @@
 # Architecture
 
-```mermaid
-flowchart LR
-  Rovo[Rovo agent] --> Assistant
-  MCP[Atlassian MCP] --> Assistant
-  Portal[JSM portal ticket] --> Intake
-  Pages[Page, gadget, panel] --> Resolver
-  Timer[Every 5 minutes] --> Checks
-  Assistant --> Services
-  Intake --> Services
-  Resolver --> Services
-  Checks --> Services
-  Services --> Domain[Domain rules]
-  Services --> Storage[(Forge storage)]
-  Services --> Jira[Jira tickets]
-  Intake --> Vision[OpenAI: photos, voice, text]
-```
+![Store Signal architecture](images/architecture.png)
+
+The editable source of this image is [architecture.svg](images/architecture.svg).
 
 ## Layers
 
@@ -23,7 +10,7 @@ flowchart LR
 | --- | --- |
 | `src/domain` | Rules with no Forge code, such as matching and safety holds |
 | `src/services` | Complete flows that use the rules, storage and Jira |
-| `src/adapters` | Forge storage and the Jira REST API |
+| `src/adapters` | Forge storage, the Jira REST API and OpenAI |
 | `src/handlers` | Entry points for Rovo, triggers, the timer and the pages |
 | `static/dashboard` | The head office page |
 
