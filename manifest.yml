@@ -62,6 +62,136 @@ modules:
       description: >-
         Returns open requests, escalated requests, chain-wide incidents and unconfirmed alerts for all stores.
       inputs: {}
+    - key: report-shortage
+      name: Report a shortage
+      function: report-shortage
+      actionVerb: CREATE
+      description: >-
+        Creates a ticket for something a store needs and asks the nearest store that can help. Works for stock, equipment, staff and order capacity.
+      inputs:
+        store:
+          title: Store
+          type: string
+          required: true
+          description: Area name of the store, for example Baner
+        item:
+          title: Item
+          type: string
+          required: true
+          description: What is needed, for example paneer, mixer, cook or order capacity
+        quantity:
+          title: Quantity
+          type: number
+          required: true
+          description: How much is needed, as a number
+        neededBy:
+          title: Needed by
+          type: string
+          required: false
+          description: When it is needed, in the words of the user
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Any extra detail from the user
+    - key: report-problem
+      name: Report a problem
+      function: report-problem
+      actionVerb: CREATE
+      description: >-
+        Creates a ticket for a problem at a store. Similar reports from other stores are joined into one chain-wide incident.
+      inputs:
+        store:
+          title: Store
+          type: string
+          required: true
+          description: Area name of the store, for example Baner
+        category:
+          title: Problem type
+          type: string
+          required: true
+          description: One of food-safety, pos-it, equipment, supply, payment, online-orders, complaint or building
+        item:
+          title: Item
+          type: string
+          required: false
+          description: The affected item. Required for food-safety
+        batch:
+          title: Batch
+          type: string
+          required: false
+          description: Batch number printed on the pack, when the user knows it
+        note:
+          title: Note
+          type: string
+          required: false
+          description: A short description of the problem
+    - key: reply-to-request
+      name: Reply to a request
+      function: reply-to-request
+      actionVerb: UPDATE
+      description: >-
+        Moves a transfer forward. Only call it after the user has clearly stated the decision.
+      inputs:
+        ticket:
+          title: Ticket
+          type: string
+          required: true
+          description: Ticket key, for example QFS-12
+        decision:
+          title: Decision
+          type: string
+          required: true
+          description: One of accept, decline, sent, received or cancel
+        reason:
+          title: Reason
+          type: string
+          required: false
+          description: Why the user declined or cancelled
+    - key: confirm-alert
+      name: Confirm an alert
+      function: confirm-alert
+      actionVerb: UPDATE
+      description: >-
+        Records that a store has read a chain-wide alert and acted on it. Only call it after the user confirms both.
+      inputs:
+        ticket:
+          title: Ticket
+          type: string
+          required: true
+          description: Ticket key of the chain-wide incident
+        store:
+          title: Store
+          type: string
+          required: true
+          description: Area name of the store, for example Baner
+    - key: update-stock
+      name: Update stock
+      function: update-stock
+      actionVerb: UPDATE
+      description: >-
+        Records how much of an item a store has right now.
+      inputs:
+        store:
+          title: Store
+          type: string
+          required: true
+          description: Area name of the store, for example Baner
+        item:
+          title: Item
+          type: string
+          required: true
+          description: The item that was counted
+        quantity:
+          title: Quantity
+          type: number
+          required: true
+          description: The counted amount, as a number
+        batch:
+          title: Batch
+          type: string
+          required: false
+          description: Batch number printed on the pack
   function:
     - key: on-issue-created
       handler: index.onIssueCreated
@@ -72,6 +202,16 @@ modules:
       handler: index.findNearbyHelp
     - key: get-network-status
       handler: index.getNetworkStatus
+    - key: report-shortage
+      handler: index.reportShortage
+    - key: report-problem
+      handler: index.reportProblem
+    - key: reply-to-request
+      handler: index.replyToRequest
+    - key: confirm-alert
+      handler: index.confirmAlert
+    - key: update-stock
+      handler: index.updateStock
 permissions:
   scopes:
     - storage:app
