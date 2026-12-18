@@ -32,12 +32,46 @@ modules:
     - key: five-minute-checks
       function: run-checks
       interval: fiveMinute
+  action:
+    - key: find-nearby-help
+      name: Find nearby help
+      function: find-nearby-help
+      actionVerb: GET
+      description: >-
+        Finds the nearest stores that can share an item, equipment, staff or order capacity. Use it before reporting a shortage when the user only wants to know who can help.
+      inputs:
+        store:
+          title: Store
+          type: string
+          required: true
+          description: Area name of the store that needs help, for example Kothrud
+        item:
+          title: Item
+          type: string
+          required: true
+          description: What is needed, for example paneer, mixer, cook or order capacity
+        quantity:
+          title: Quantity
+          type: number
+          required: false
+          description: How much is needed, as a number
+    - key: get-network-status
+      name: Get network status
+      function: get-network-status
+      actionVerb: GET
+      description: >-
+        Returns open requests, escalated requests, chain-wide incidents and unconfirmed alerts for all stores.
+      inputs: {}
   function:
     - key: on-issue-created
       handler: index.onIssueCreated
     - key: run-checks
       handler: index.runChecks
       timeoutSeconds: 55
+    - key: find-nearby-help
+      handler: index.findNearbyHelp
+    - key: get-network-status
+      handler: index.getNetworkStatus
 permissions:
   scopes:
     - storage:app
