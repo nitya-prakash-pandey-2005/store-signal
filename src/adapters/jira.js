@@ -1,5 +1,5 @@
 import api, { route } from '@forge/api';
-import { commentBody, detailsBody } from './adf.js';
+import { commentBody, detailsBody, toPlainText } from './adf.js';
 
 const HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
@@ -77,4 +77,16 @@ export async function isJiraAdmin() {
   const response = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
   if (!response.ok) return false;
   return Boolean((await response.json()).permissions?.ADMINISTER?.havePermission);
+}
+
+export async function readIssue(issueKey) {
+  const { fields } = await request(
+    route`/rest/api/3/issue/${issueKey}?fields=summary,description,labels,project`,
+  );
+  return {
+    summary: fields.summary,
+    description: toPlainText(fields.description),
+    labels: fields.labels ?? [],
+    projectId: fields.project.id,
+  };
 }
