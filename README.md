@@ -23,6 +23,17 @@ Built with Atlassian Forge for Codegeist 2026.
 
 ![Work queue sorted by severity, next to a map of all stores](docs/images/dashboard.png)
 
+## One photo is enough
+
+A store sends a photo or one line to the service project, by email or through the portal. The app then:
+
+1. Reads the photo and the text
+2. Fills in the store, problem, item, batch and severity on the ticket
+3. Adds the next steps, and the nearest stores with safe stock, as an internal note
+4. Checks whether other stores reported the same problem
+
+If something is missing, the app asks in a comment. The store just replies.
+
 ## Severity
 
 The app sets the level itself, so every store is treated the same way.
@@ -56,6 +67,15 @@ forge deploy
 forge install
 ```
 
+To read photos, add an OpenAI API key. It is stored encrypted by Forge. Without a key, the app still works from the ticket text.
+
+```sh
+forge variables set --encrypt OPENAI_API_KEY
+forge deploy
+```
+
+You can choose another vision model with `forge variables set OPENAI_MODEL <model>`.
+
 Open **Apps > Store Signal** as a Jira admin, then choose a project and a work type. You can load a sample network of 40 stores in Pune, or add your own stores under **Settings**.
 
 ## Develop
@@ -66,6 +86,10 @@ npm --prefix static/dashboard run dev  # preview the dashboard without Jira
 ```
 
 The local preview runs the real services on in-memory sample data.
+
+## Privacy
+
+For tickets with photos, the app sends up to three photos and the ticket text to OpenAI, and asks OpenAI not to store the response. Tickets without photos are not sent outside Atlassian.
 
 ## Limits
 

@@ -14,6 +14,7 @@ flowchart LR
   Services --> Domain[Domain rules]
   Services --> Storage[(Forge storage)]
   Services --> Jira[Jira tickets]
+  Intake --> Vision[OpenAI photo reading]
 ```
 
 ## Layers
@@ -36,7 +37,9 @@ flowchart LR
 
 **Two people can act at once.** Documents have a version number. A write fails and retries if someone else changed the document, so the same stock cannot be promised twice.
 
-**Portal tickets need no AI.** A small parser reads the store, item, quantity and batch. If something is missing, the app asks for it in a comment.
+**AI reads, code checks.** OpenAI reads photos and must answer in a fixed format. The app checks every value again and drops anything unknown. Text in a photo cannot trigger an action. Tickets without photos use a small parser and no AI.
+
+**Written details win.** If the text and the photo disagree, the app uses what the person wrote.
 
 **Severity follows facts.** It comes from the type of problem and the stock that is left. People can only say that a store cannot serve customers, which makes the work critical.
 
