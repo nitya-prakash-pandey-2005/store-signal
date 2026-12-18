@@ -27,3 +27,10 @@ test('chat creates a structured ticket', async () => {
   assert.deepEqual([result.ticket, result.status, result.askedStore], ['QFS-1', 'waiting for store', 'baner']);
   assert.equal(jira.calls[0][1].summary, 'kothrud needs 5 kg of Paneer');
 });
+
+test('chat can report a problem', async () => {
+  const { assistant } = await setup();
+  const problem = { category: 'food-safety', item: 'paneer', batch: 'PN-1' };
+  assert.equal((await assistant.reportProblem({ store: 'Baner', ...problem }, headOffice)).partOfChainWideIncident, false);
+  assert.equal((await assistant.reportProblem({ store: 'Kothrud', ...problem }, headOffice)).partOfChainWideIncident, true);
+});

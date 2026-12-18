@@ -4,7 +4,7 @@ import { matchStore } from '../domain/parse.js';
 import { label } from '../domain/requests.js';
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
-export function createAssistant(ctx, { transfers }) {
+export function createAssistant(ctx, { transfers, incidents }) {
   const { repository } = ctx;
 
   async function resolveStore(name) {
@@ -54,5 +54,19 @@ export function createAssistant(ctx, { transfers }) {
     };
   }
 
-  return { findHelp, reportShortage };
+  async function reportProblem({ store, category, item, batch, note }, actor) {
+    const report = await incidents.reportProblem(
+      {
+        storeId: (await resolveStore(store)).id,
+        category,
+        itemKey: item ? resolveItem(item).key : undefined,
+        batch,
+        note,
+      },
+      actor,
+    );
+    return { ticket: report.issueKey, partOfChainWideIncident: Boolean(report.incidentId) };
+  }
+
+  return { findHelp, reportShortage, reportProblem };
 }
