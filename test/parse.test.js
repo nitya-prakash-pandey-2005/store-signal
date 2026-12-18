@@ -55,3 +55,7 @@ test('an unclear photo changes nothing', () => {
   const written = parse.parseTicket('Aundh needs 5 lb beef', stores);
   assert.equal(parse.mergeFacts(written, seen({ kind: 'unclear' }), stores), written);
 });
+
+test('the first store mentioned is the one that needs help', () => {
+  assert.equal(parse.matchStore('Aundh is out of beef, Pimple has extra', stores).id, 'c');
+});

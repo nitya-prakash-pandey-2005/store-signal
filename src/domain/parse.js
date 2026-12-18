@@ -2,12 +2,16 @@ import { findItem, matchItem } from './catalogue.js';
 
 const clean = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-/** Finds the store named in free text. "Pimple Saudagar" must beat "Pimple". */
+/**
+ * Finds the store named in free text. The first one mentioned is the one that
+ * needs help. At the same place, the longer name wins.
+ */
 export function matchStore(text, stores) {
   const haystack = ` ${clean(text)} `;
   return stores
-    .filter((s) => haystack.includes(` ${clean(s.area)} `))
-    .sort((a, b) => b.area.length - a.area.length)[0];
+    .map((store) => ({ store, at: haystack.indexOf(` ${clean(store.area)} `) }))
+    .filter(({ at }) => at >= 0)
+    .sort((a, b) => a.at - b.at || b.store.area.length - a.store.area.length)[0]?.store;
 }
 
 /** Reads a quantity such as "5 lb" or "need 2 cooks". Ignores clock times. */
@@ -50,8 +54,8 @@ export function parseTicket(text, stores) {
 }
 
 /**
- * Joins what the person wrote with what the photo shows. Written details win,
- * because the person at the store knows more than a picture does.
+ * Joins what the person wrote with what AI understood. Clear written details
+ * win, because the person at the store knows best.
  */
 export function mergeFacts(written, photo, stores) {
   if (!photo || photo.kind === 'unclear') return written;
@@ -62,6 +66,7 @@ export function mergeFacts(written, photo, stores) {
     itemKey,
     batch: written.batch ?? photo.batch,
     seen: photo.description,
+    blocking: photo.blocking,
   };
   if (isProblem) {
     const category = written.category ?? photo.kind;

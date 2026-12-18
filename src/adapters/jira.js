@@ -1,5 +1,6 @@
 import api, { route } from '@forge/api';
 import { analysisBody, commentBody, detailsBody, noteBody, toPlainText } from './adf.js';
+import { isVoiceNote } from './reader.js';
 
 const HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
 
@@ -113,6 +114,8 @@ export async function isJiraAdmin() {
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PHOTOS = 3;
+const MAX_VOICE_NOTES = 3;
+const MAX_VOICE_BYTES = 5 * 1024 * 1024;
 
 /** Everything people wrote or attached. The app's own comments are left out. */
 export async function readTicket(issueKey) {
@@ -129,10 +132,25 @@ export async function readTicket(issueKey) {
     labels: fields.labels ?? [],
     projectId: fields.project.id,
     reporterId: fields.reporter?.accountId ?? null,
+    voiceIds: (fields.attachment ?? [])
+      .filter((a) => isVoiceNote(a.mimeType) && a.size <= MAX_VOICE_BYTES)
+      .slice(-MAX_VOICE_NOTES)
+      .map((a) => a.id),
     photoIds: (fields.attachment ?? [])
       .filter((a) => PHOTO_TYPES.includes(a.mimeType))
       .slice(-MAX_PHOTOS)
       .map((a) => a.id),
+  };
+}
+
+export async function loadVoice(id) {
+  const response = await api
+    .asApp()
+    .requestJira(route`/rest/api/3/attachment/content/${id}?redirect=false`);
+  if (!response.ok) throw new Error(`Voice note ${id} returned ${response.status}`);
+  return {
+    type: response.headers.get('content-type') ?? 'audio/mp4',
+    bytes: Buffer.from(await response.arrayBuffer()),
   };
 }
 

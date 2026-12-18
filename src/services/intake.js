@@ -12,8 +12,8 @@ const ASK = {
 const MAX_ROUNDS = 6;
 const STALE_MS = 2 * 60 * 1000;
 
-/** Turns a photo or a short message into a complete ticket. */
-export function createIntake(ctx, { transfers, incidents, tickets, vision }) {
+/** Turns a photo, a voice note or a short message into a complete ticket. */
+export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
   const { repository, jira, now } = ctx;
 
   /**
@@ -39,27 +39,53 @@ export function createIntake(ctx, { transfers, incidents, tickets, vision }) {
     return doc.token === token;
   }
 
-  async function understand(ticket) {
-    const stores = await repository.list('store');
-    const text = [ticket.summary, ticket.descriptionText, ...ticket.replies].filter(Boolean).join('\n');
+  /** Each voice note is paid for once. Its words are kept for later rounds. */
+  async function listen(issueKey, voiceIds) {
+    const known = (await repository.get('intake', issueKey))?.heard ?? {};
+    const heard = { ...known };
+    for (const id of voiceIds.filter((v) => !(v in known))) {
+      try {
+        heard[id] = await reader.transcribe(await tickets.loadVoice(id));
+      } catch (error) {
+        console.error('Voice note could not be loaded', error.message);
+      }
+    }
+    if (Object.keys(heard).length > Object.keys(known).length) {
+      await repository.update('intake', issueKey, (d) => ({ ...d, heard }));
+    }
+    return voiceIds.map((id) => heard[id]).filter(Boolean);
+  }
+
+  async function look(photoIds) {
     const photos = [];
-    for (const id of ticket.photoIds) {
+    for (const id of photoIds) {
       try {
         photos.push(await tickets.loadPhoto(id));
       } catch (error) {
         console.error('Photo could not be loaded', error.message);
       }
     }
-    const reading = await vision.read({ text, photos });
-    const facts = mergeFacts(parseTicket(text, stores), reading, stores);
+    return photos;
+  }
+
+  /** The simple parser goes first. AI helps when there is a photo or something is unclear. */
+  async function understand(issueKey, ticket) {
+    const stores = await repository.list('store');
+    const spoken = await listen(issueKey, ticket.voiceIds);
+    const text = [ticket.summary, ticket.descriptionText, ...spoken, ...ticket.replies].filter(Boolean).join('\n');
+    const written = parseTicket(text, stores);
+    const photos = await look(ticket.photoIds);
+    const reading = photos.length || written.missing.length ? await reader.read({ text, photos }) : null;
+    const facts = mergeFacts(written, reading, stores);
     const own = stores.filter((s) => s.managerAccountId && s.managerAccountId === ticket.reporterId);
-    return withMissing({ ...facts, storeId: facts.storeId ?? (own.length === 1 ? own[0].id : undefined) });
+    const storeId = facts.storeId ?? (own.length === 1 ? own[0].id : undefined);
+    return { ...withMissing({ ...facts, storeId }), spoken: spoken.join(' ') };
   }
 
   async function act(issueKey, ticket, facts) {
     const actor = { accountId: ticket.reporterId ?? 'portal', isHeadOffice: true };
     const { storeId, itemKey, batch, quantity, category } = facts;
-    const input = { storeId, itemKey, batch, quantity, category, issueKey, note: facts.seen ?? ticket.summary };
+    const input = { storeId, itemKey, batch, quantity, category, blocking: facts.blocking, issueKey, note: facts.seen ?? ticket.summary };
     const store = await ctx.store(storeId);
     const item = findItem(itemKey);
     const isProblem = facts.type === 'problem';
@@ -73,7 +99,8 @@ export function createIntake(ctx, { transfers, incidents, tickets, vision }) {
         Quantity: isProblem ? undefined : `${quantity} ${item.unit}`,
         Batch: batch,
         Severity: `${SEVERITY[result.severity].name}. Solve within ${SEVERITY[result.severity].targetText}.`,
-        'In the photo': facts.seen,
+        Summary: facts.seen,
+        'They said': facts.spoken?.slice(0, 400),
       },
       original: ticket.description,
       labels: ['store-signal', `severity-${result.severity}`, `store-${storeId}`],
@@ -93,7 +120,7 @@ export function createIntake(ctx, { transfers, incidents, tickets, vision }) {
     if (!(await claim(issueKey))) return { handled: false };
     for (;;) {
       const ticket = await tickets.read(issueKey);
-      const facts = await understand(ticket);
+      const facts = await understand(issueKey, ticket);
       if (!facts.missing.length) {
         const result = await act(issueKey, ticket, facts);
         await repository.update('intake', issueKey, (d) => ({ ...d, status: 'done' }));
@@ -106,7 +133,7 @@ export function createIntake(ctx, { transfers, incidents, tickets, vision }) {
       );
       if (doc.status === 'waiting') {
         const questions = facts.missing.map((field) => ASK[field]).join(' ');
-        await jira.comment(issueKey, `Thanks, we got your request. ${questions} Just reply here${ticket.photoIds.length ? '' : ', or add a photo'}.`);
+        await jira.comment(issueKey, `Thanks, we got your request. ${questions} Just reply here${ticket.photoIds.length ? '' : ', or add a photo or voice note'}.`);
         return { handled: false, missing: facts.missing };
       }
     }

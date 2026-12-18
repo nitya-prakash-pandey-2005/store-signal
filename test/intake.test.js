@@ -5,18 +5,21 @@ import { createIntake } from '../src/services/intake.js';
 import { createTransfers } from '../src/services/transfers.js';
 import { testNetwork } from './support/network.js';
 
-const blank = { summary: '', description: null, descriptionText: '', replies: [], labels: [], reporterId: 'customer', photoIds: [] };
+const blank = { summary: '', description: null, descriptionText: '', replies: [], labels: [], reporterId: 'customer', photoIds: [], voiceIds: [] };
 const mould = { kind: 'food-safety', itemKey: 'beef', batch: 'PN-1', storeText: '', description: 'Green mould on beef' };
+
+const SPOKEN = { note1: 'Beef smells sour at Baner, batch PN-1', note2: 'Kothrud mein beef khatam ho gaya, paanch pound chahiye' };
 
 async function setup(ticket, reading = null) {
   const net = await testNetwork();
   const transfers = createTransfers(net.ctx);
   const incidents = createIncidents(net.ctx, transfers);
-  const current = { ...blank, ...ticket };
-  const tickets = { read: async () => current, loadPhoto: async (id) => `photo-${id}` };
-  const vision = { read: async ({ photos }) => (photos.length ? reading : null) };
-  const intake = createIntake(net.ctx, { transfers, incidents, tickets, vision });
-  return { ...net, intake, incidents, current, sent: (name) => net.jira.calls.filter(([n]) => n === name) };
+  const current = { ...structuredClone(blank), ...ticket };
+  let spokenCalls = 0;
+  const tickets = { read: async () => current, loadPhoto: async (id) => `photo-${id}`, loadVoice: async (id) => id };
+  const reader = { read: async () => reading, transcribe: async (id) => { spokenCalls += 1; return SPOKEN[id]; } };
+  const intake = createIntake(net.ctx, { transfers, incidents, tickets, reader });
+  return { ...net, intake, incidents, current, spokenCalls: () => spokenCalls, sent: (name) => net.jira.calls.filter(([n]) => n === name) };
 }
 
 test('one photo from a store manager becomes a complete ticket', async () => {
@@ -25,7 +28,7 @@ test('one photo from a store manager becomes a complete ticket', async () => {
   const report = await net.repository.get('report', result.id);
   assert.deepEqual([report.storeId, report.category, report.itemKey, report.batch, report.severity], ['baner', 'food-safety', 'beef', 'PN-1', 'critical']);
   const [, , analysis] = net.sent('describe')[0];
-  assert.equal(analysis.rows['In the photo'], 'Green mould on beef');
+  assert.equal(analysis.rows.Summary, 'Green mould on beef');
   const [, , parts] = net.sent('note')[0];
   assert.match(parts[0].lines[0], /Stop using/);
   assert.match(parts[1].lines[0], /^aundh/, 'kothrud has the same batch, so aundh is offered');
@@ -66,4 +69,26 @@ test('an unsafe item can be replaced once', async () => {
   const request = await net.incidents.requestReplacement(id, actor);
   assert.deepEqual([request.donorId, request.quantity], ['aundh', 3]);
   await assert.rejects(net.incidents.requestReplacement(id, actor), { code: 'CONFLICT' });
+});
+
+test('a voice note alone becomes a ticket', async () => {
+  const net = await setup({ summary: 'Voice message', voiceIds: ['note1'] });
+  const { id } = await net.intake.handleTicket('QFS-9');
+  const report = await net.repository.get('report', id);
+  assert.deepEqual([report.storeId, report.itemKey, report.batch], ['baner', 'beef', 'PN-1']);
+  assert.match(net.sent('describe')[0][2].rows['They said'], /smells sour/);
+});
+
+test('AI structures a message in another language', async () => {
+  const understood = { kind: 'shortage', itemKey: 'beef', quantity: 5, storeText: 'Kothrud', description: 'Kothrud is out of beef', blocking: false };
+  const net = await setup({ summary: 'Voice message', voiceIds: ['note2'] }, understood);
+  const { id } = await net.intake.handleTicket('QFS-9');
+  assert.equal((await net.repository.get('request', id)).quantity, 5);
+});
+
+test('each voice note is transcribed only once', async () => {
+  const net = await setup({ summary: 'Voice message', voiceIds: ['note2'] });
+  await net.intake.handleTicket('QFS-9');
+  await net.intake.handleTicket('QFS-9');
+  assert.equal(net.spokenCalls(), 1);
 });
