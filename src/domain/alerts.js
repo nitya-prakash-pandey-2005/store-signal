@@ -31,3 +31,14 @@ export function confirmAlert(incident, { storeId, by, at }) {
 
 export const storesPending = (incident) =>
   incident.alert?.storeIds.filter((id) => !incident.alert.confirmations[id]) ?? [];
+
+/** A food safety incident cannot be closed while stores are still silent. */
+export function resolveIncident(incident, { by, at, note }) {
+  if (incident.status === 'RESOLVED') throw conflict('This incident is already resolved.');
+  if (incident.category === 'food-safety') {
+    if (!incident.alert) throw conflict('Send the alert before closing a food safety incident.');
+    const pending = storesPending(incident).length;
+    if (pending) throw conflict(`${pending} store(s) have not confirmed the alert yet.`);
+  }
+  return { ...incident, status: 'RESOLVED', resolvedBy: by, resolvedAt: at, note, updatedAt: at };
+}
