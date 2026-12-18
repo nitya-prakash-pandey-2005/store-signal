@@ -71,3 +71,10 @@ export function recordCount(stock, itemKey, { quantity, minimum, batch }) {
   if (batch) Object.assign(next, { batch, batches: [batch] });
   return { ...stock, items: { ...stock.items, [itemKey]: next } };
 }
+
+/** Takes a loan out of the borrowing store, even if its own count has changed. */
+export function giveBack(stock, itemKey, quantity) {
+  const entry = stock.items[itemKey];
+  if (!entry) return stock;
+  return withEntry(stock, itemKey, { quantity: Math.max(0, entry.quantity - quantity) });
+}

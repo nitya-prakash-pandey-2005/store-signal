@@ -45,3 +45,8 @@ test('a manual count rejects negative numbers', () => {
   assert.throws(() => inventory.recordCount(stock(), 'paneer', { quantity: -1 }), /zero or more/);
   assert.equal(inventory.recordCount(stock(), 'paneer', { quantity: 4 }).items.paneer.minimum, 3);
 });
+
+test('giving back a loan never makes the count negative', () => {
+  assert.equal(inventory.giveBack(stock(), 'paneer', 4).items.paneer.quantity, 6);
+  assert.equal(inventory.giveBack(stock(), 'paneer', 40).items.paneer.quantity, 0);
+});
