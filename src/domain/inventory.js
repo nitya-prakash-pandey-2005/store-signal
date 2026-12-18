@@ -1,4 +1,4 @@
-import { conflict } from './errors.js';
+import { conflict, invalid } from './errors.js';
 
 /** Quantity a store can give away without going below its own minimum. */
 export function spareQuantity(entry) {
@@ -59,3 +59,15 @@ export function receive(stock, itemKey, quantity, batch = null) {
 }
 
 export const batchesOf = (entry) => entry?.batches ?? (entry?.batch ? [entry.batch] : []);
+
+/** Records a manual count from the store. */
+export function recordCount(stock, itemKey, { quantity, minimum, batch }) {
+  const entry = stock.items[itemKey] ?? { quantity: 0, minimum: 0, reserved: 0, batch: null };
+  if (!Number.isFinite(quantity) || quantity < 0) throw invalid('Quantity must be zero or more.');
+  if (minimum !== undefined && (!Number.isFinite(minimum) || minimum < 0)) {
+    throw invalid('Minimum must be zero or more.');
+  }
+  const next = { ...entry, quantity, minimum: minimum ?? entry.minimum };
+  if (batch) Object.assign(next, { batch, batches: [batch] });
+  return { ...stock, items: { ...stock.items, [itemKey]: next } };
+}

@@ -40,3 +40,8 @@ test('receiving into an empty shelf keeps only the new batch', () => {
   const fresh = inventory.receive(stock({ quantity: 0, batch: 'P1' }), 'paneer', 2, 'P2');
   assert.deepEqual(inventory.batchesOf(fresh.items.paneer), ['P2']);
 });
+
+test('a manual count rejects negative numbers', () => {
+  assert.throws(() => inventory.recordCount(stock(), 'paneer', { quantity: -1 }), /zero or more/);
+  assert.equal(inventory.recordCount(stock(), 'paneer', { quantity: 4 }).items.paneer.minimum, 3);
+});
