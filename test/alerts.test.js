@@ -10,3 +10,10 @@ test('an alert needs a message and is sent only once', () => {
   assert.throws(() => send({ message: '  ' }), { code: 'INVALID' });
   assert.throws(() => alerts.sendAlert(send(), { message: 'x', storeIds: [] }), { code: 'CONFLICT' });
 });
+
+test('tracks which stores still have to confirm', () => {
+  const confirmed = alerts.confirmAlert(send(), { storeId: 'a', by: 'u1', at: 2 });
+  assert.deepEqual(alerts.storesPending(confirmed), ['b']);
+  assert.equal(alerts.confirmAlert(confirmed, { storeId: 'a', by: 'u9', at: 3 }), confirmed);
+  assert.throws(() => alerts.confirmAlert(confirmed, { storeId: 'z' }), { code: 'INVALID' });
+});
