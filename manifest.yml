@@ -1,0 +1,45 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+  storage:
+    entities:
+      - name: doc
+        attributes:
+          kind:
+            type: string
+          version:
+            type: integer
+          changedAt:
+            type: integer
+          body:
+            type: any
+        indexes:
+          - name: by-kind
+            partition:
+              - kind
+            range:
+              - changedAt
+modules:
+  trigger:
+    - key: issue-created
+      function: on-issue-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: five-minute-checks
+      function: run-checks
+      interval: fiveMinute
+  function:
+    - key: on-issue-created
+      handler: index.onIssueCreated
+    - key: run-checks
+      handler: index.runChecks
+      timeoutSeconds: 55
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
