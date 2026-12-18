@@ -13,3 +13,13 @@ export function ago(time, now = Date.now()) {
   const hours = Math.round(minutes / 60);
   return hours < 24 ? `${hours} h ago` : `${Math.round(hours / 24)} d ago`;
 }
+
+function duration(ms) {
+  const minutes = Math.max(1, Math.round(ms / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `${hours} h` : `${Math.round(hours / 24)} days`;
+}
+
+export const deadline = (due, now = Date.now()) =>
+  due <= now ? `Overdue by ${duration(now - due)}` : `Due in ${duration(due - now)}`;
