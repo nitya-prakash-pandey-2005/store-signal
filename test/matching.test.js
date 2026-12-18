@@ -48,3 +48,13 @@ test('reports excluded stores with a reason', () => {
 test('an unknown requesting store has no matches', () => {
   assert.equal(matching.rankDonors({ request, stores: [], stockByStore: {} }).candidates.length, 0);
 });
+
+test('splits a large request between the nearest stores', () => {
+  const options = [
+    { storeId: 'far', name: 'Far', spare: 10, distanceKm: 9 },
+    { storeId: 'near', name: 'Near', spare: 4, distanceKm: 1 },
+  ];
+  const parts = matching.planSplit(9, options);
+  assert.deepEqual(parts.map((p) => [p.storeId, p.quantity]), [['near', 4], ['far', 5]]);
+  assert.equal(matching.planSplit(15, options), null);
+});

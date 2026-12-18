@@ -47,3 +47,19 @@ export function rankDonors({ request, stores, stockByStore, holds = [] }) {
   );
   return { candidates, excluded };
 }
+
+/**
+ * Shares a large request between several stores, nearest first.
+ * Returns null when all stores together still cannot cover it.
+ */
+export function planSplit(quantity, candidates) {
+  const parts = [];
+  let left = quantity;
+  for (const { storeId, name, spare, distanceKm: km } of [...candidates].sort((a, b) => a.distanceKm - b.distanceKm)) {
+    if (left <= 0) break;
+    const share = Math.min(spare, left);
+    parts.push({ storeId, name, distanceKm: km, quantity: share });
+    left = Math.round((left - share) * 1000) / 1000;
+  }
+  return left > 0 ? null : parts;
+}
