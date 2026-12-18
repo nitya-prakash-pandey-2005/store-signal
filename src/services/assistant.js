@@ -2,7 +2,9 @@ import { storesPending } from '../domain/alerts.js';
 import { findItem, matchItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
 import { matchStore } from '../domain/parse.js';
+import { buildQueue, countByLevel } from '../domain/queue.js';
 import { describeStatus, label } from '../domain/requests.js';
+import { SEVERITY } from '../domain/severity.js';
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
 export function createAssistant(ctx, { transfers, incidents, directory }) {
@@ -42,7 +44,7 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
     };
   }
 
-  async function reportShortage({ store, item, quantity, neededBy, note }, actor) {
+  async function reportShortage({ store, item, quantity, neededBy, note, blocking }, actor) {
     const request = await transfers.report(
       {
         storeId: (await resolveStore(store)).id,
@@ -50,19 +52,21 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
         quantity: Number(quantity),
         neededBy,
         note,
+        blocking: blocking === true,
       },
       actor,
     );
     const donor = request.donorId ? await ctx.store(request.donorId) : null;
     return {
       ticket: request.issueKey,
+      severity: SEVERITY[request.severity].name,
       status: label(request.status),
       askedStore: donor?.name ?? null,
       distanceKm: donor ? request.distanceKm : null,
     };
   }
 
-  async function reportProblem({ store, category, item, batch, note }, actor) {
+  async function reportProblem({ store, category, item, batch, note, blocking }, actor) {
     const report = await incidents.reportProblem(
       {
         storeId: (await resolveStore(store)).id,
@@ -70,10 +74,11 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
         itemKey: item ? resolveItem(item).key : undefined,
         batch,
         note,
+        blocking: blocking === true,
       },
       actor,
     );
-    return { ticket: report.issueKey, partOfChainWideIncident: Boolean(report.incidentId) };
+    return { ticket: report.issueKey, severity: SEVERITY[report.severity].name, partOfChainWideIncident: Boolean(report.incidentId) };
   }
 
   /** Moves a transfer forward. Each step checks that this person is allowed to do it. */
@@ -111,7 +116,9 @@ export function createAssistant(ctx, { transfers, incidents, directory }) {
   async function networkStatus(actor) {
     const view = await directory.overview(actor);
     const names = new Map(view.stores.map((s) => [s.id, s.name]));
+    const levels = countByLevel(buildQueue(view, ctx.now()));
     return {
+      openWorkBySeverity: levels,
       summary: { ...view.summary, balances: undefined },
       escalated: view.requests
         .filter((r) => r.status === 'ESCALATED')

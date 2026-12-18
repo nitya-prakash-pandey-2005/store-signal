@@ -35,6 +35,11 @@ modules:
         Never guess a quantity.
 
 
+        The app sets the severity itself: Critical, High, Medium or Low. Tell
+        the manager the level. Set blocking to true only if they say the store
+        cannot serve customers. Never raise the level to please someone.
+
+
         When something is wrong, use report-problem. For spoiled, sour or
         unsafe food use the category food-safety, ask for the item, and ask for
         the batch number if it was not given. Do not delay the report if the
@@ -171,6 +176,11 @@ modules:
           type: string
           required: false
           description: Any extra detail from the user
+        blocking:
+          title: Store cannot serve
+          type: boolean
+          required: false
+          description: True only when the user says the store cannot serve customers because of this
     - key: report-problem
       name: Report a problem
       function: report-problem-fn
@@ -203,6 +213,11 @@ modules:
           type: string
           required: false
           description: A short description of the problem
+        blocking:
+          title: Store cannot serve
+          type: boolean
+          required: false
+          description: True only when the user says the store cannot serve customers because of this
     - key: reply-to-request
       name: Reply to a request
       function: reply-to-request-fn
