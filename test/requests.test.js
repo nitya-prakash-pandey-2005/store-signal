@@ -38,3 +38,10 @@ test('a store that declined is remembered', () => {
   assert.deepEqual(next.declinedBy, ['b']);
   assert.throws(() => requests.decline(base(), { at: 1 }), { code: 'CONFLICT' });
 });
+
+test('a request is overdue after the reply limit', () => {
+  const waiting = requests.askNextStore(base(), [donor], 0);
+  assert.equal(requests.isOverdue(waiting, requests.REPLY_LIMIT_MS - 1), false);
+  assert.equal(requests.isOverdue(waiting, requests.REPLY_LIMIT_MS), true);
+  assert.equal(requests.isOverdue(base(), 1e12), false);
+});

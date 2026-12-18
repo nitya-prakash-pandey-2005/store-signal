@@ -61,3 +61,9 @@ export function decline(request, { at, by, reason = 'Declined' }) {
     history: [...request.history, { status: 'DECLINED', at, by, note: reason }],
   };
 }
+
+export const REPLY_LIMIT_MS = 15 * 60 * 1000;
+
+/** True when the asked store has not answered in time. */
+export const isOverdue = (request, now, limit = REPLY_LIMIT_MS) =>
+  request.status === STATUS.WAITING && now - request.askedAt >= limit;
