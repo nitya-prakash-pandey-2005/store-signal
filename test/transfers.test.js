@@ -47,3 +47,10 @@ test('stock under a safety hold cannot be accepted', async () => {
   });
   await assert.rejects(transfers.accept(id, managerOf('baner')), /safety hold/);
 });
+
+test('declining moves the request to the next store', async () => {
+  const { transfers } = await setup();
+  const { id } = await transfers.report(shortage, headOffice);
+  const next = await transfers.decline(id, managerOf('baner'), 'Busy day');
+  assert.deepEqual([next.donorId, next.declinedBy], ['aundh', ['baner']]);
+});

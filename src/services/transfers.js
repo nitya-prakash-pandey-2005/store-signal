@@ -3,7 +3,7 @@ import { conflict, invalid } from '../domain/errors.js';
 import { release, reserve } from '../domain/inventory.js';
 import { rankDonors } from '../domain/matching.js';
 import { requireStoreAccess } from '../domain/policy.js';
-import { STATUS, askNextStore, moveTo } from '../domain/requests.js';
+import { STATUS, askNextStore, decline, moveTo } from '../domain/requests.js';
 import { isHeld } from '../domain/safety.js';
 
 export function createTransfers(ctx) {
@@ -86,5 +86,17 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  return { report, route, candidatesFor, accept };
+  async function declineRequest(id, actor, reason) {
+    const request = await ctx.load('request', id);
+    if (!request.donorId) throw conflict('No store has been asked yet.');
+    const donor = await ctx.store(request.donorId);
+    requireStoreAccess(actor, donor);
+    const next = await repository.update('request', id, (r) => {
+      if (r.donorId !== donor.id) throw conflict('Another store was asked in the meantime.');
+      return decline(r, { at: now(), by: actor.accountId, reason });
+    });
+    return route(next);
+  }
+
+  return { report, route, candidatesFor, accept, decline: declineRequest };
 }
