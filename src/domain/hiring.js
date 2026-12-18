@@ -40,3 +40,21 @@ const requireStage = (hire, ...stages) => {
     throw conflict(`This candidate is already at: ${STAGE_NAMES[hire.stage].toLowerCase()}.`);
   }
 };
+
+const INTERVIEW_MS = 30 * 60 * 1000;
+
+/** Plans or moves an interview. One interviewer cannot be in two places at once. */
+export function planInterview(hire, { startsAt, interviewer, others, at, by }) {
+  requireStage(hire, STAGE.APPLIED, STAGE.INTERVIEW);
+  if (!Number.isFinite(startsAt)) throw invalid('Choose a date and time for the interview.');
+  if (startsAt <= at) throw invalid('Choose a time in the future.');
+  const clash = others.find(
+    (o) =>
+      o.id !== hire.id &&
+      o.stage === STAGE.INTERVIEW &&
+      o.interview.interviewer.accountId === interviewer.accountId &&
+      Math.abs(o.interview.startsAt - startsAt) < INTERVIEW_MS,
+  );
+  if (clash) throw conflict(`${interviewer.name} already has an interview at that time.`);
+  return { ...log(hire, STAGE.INTERVIEW, { at, by }), interview: { startsAt, interviewer } };
+}
