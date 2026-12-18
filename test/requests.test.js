@@ -31,3 +31,10 @@ test('escalates when no store covers the request', () => {
   const next = requests.askNextStore(base(), [{ ...donor, coversAll: false }], 10);
   assert.deepEqual([next.status, next.donorId], [STATUS.ESCALATED, null]);
 });
+
+test('a store that declined is remembered', () => {
+  const waiting = requests.askNextStore(base(), [donor], 10);
+  const next = requests.decline(waiting, { at: 11, by: 'u2' });
+  assert.deepEqual(next.declinedBy, ['b']);
+  assert.throws(() => requests.decline(base(), { at: 1 }), { code: 'CONFLICT' });
+});

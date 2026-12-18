@@ -50,3 +50,14 @@ export function askNextStore(request, candidates, at) {
   const next = moveTo(request, STATUS.WAITING, { at, note: `Asked ${donor.name}.` });
   return { ...next, donorId: donor.storeId, distanceKm: donor.distanceKm, askedAt: at };
 }
+
+/** Marks the asked store as declined so it is not asked again. */
+export function decline(request, { at, by, reason = 'Declined' }) {
+  if (request.status !== STATUS.WAITING) throw conflict('This request is not waiting for a store.');
+  return {
+    ...request,
+    declinedBy: [...request.declinedBy, request.donorId],
+    updatedAt: at,
+    history: [...request.history, { status: 'DECLINED', at, by, note: reason }],
+  };
+}
