@@ -1,7 +1,7 @@
 import ForgeReconciler, { Button, ButtonGroup, Inline, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { describeAmount } from '../domain/catalogue.js';
-import { label } from '../domain/requests.js';
+import { describeStatus, isOnLoan } from '../domain/requests.js';
 import { call } from './api.js';
 
 /** Next steps by status: endpoint, button text and the store that must act. */
@@ -13,12 +13,13 @@ const STEPS = {
 
 function Transfer({ request, stores, busy, act }) {
   const store = (id) => stores.find((s) => s.id === id);
-  const steps = (STEPS[request.status] ?? []).filter(([, , who]) => store(request[who])?.canAct);
+  const next = isOnLoan(request) ? [['returnTransfer', 'Confirm return', 'donorId']] : STEPS[request.status];
+  const steps = (next ?? []).filter(([, , who]) => store(request[who])?.canAct);
   return (
     <Stack space="space.150">
       <Inline space="space.100" alignBlock="center">
         <Text>{store(request.storeId)?.name} needs {describeAmount(request.itemKey, request.quantity)}</Text>
-        <Lozenge appearance={request.status === 'ESCALATED' ? 'moved' : 'inprogress'}>{label(request.status)}</Lozenge>
+        <Lozenge appearance={request.status === 'ESCALATED' ? 'moved' : 'inprogress'}>{describeStatus(request)}</Lozenge>
       </Inline>
       {request.donorId && <Text>Giving store: {store(request.donorId)?.name}, {request.distanceKm} km away</Text>}
       {steps.length > 0 && (

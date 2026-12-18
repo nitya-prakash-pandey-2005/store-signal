@@ -30,6 +30,8 @@ async function seed() {
   await ask('hadapsar', 'milk', 6);
   await ask('katraj', 'mixer', 1);
   await ask('nigdi', 'chicken', 60);
+  const loan = await ask('deccan', 'induction', 1);
+  for (const step of ['accept', 'send', 'confirmReceipt']) await transfers[step](loan.id, actor);
   const sour = { category: 'food-safety', itemKey: 'paneer', batch: 'PA-201' };
   for (const storeId of ['viman-nagar', 'kharadi', 'wagholi']) await incidents.reportProblem({ storeId, ...sour }, actor);
   await incidents.reportProblem({ storeId: 'camp', category: 'pos-it' }, actor);
@@ -44,6 +46,8 @@ const endpoints = {
   declineRequest: ({ id, reason }) => transfers.decline(id, actor, reason),
   sendTransfer: ({ id }) => transfers.send(id, actor),
   receiveTransfer: ({ id }) => transfers.confirmReceipt(id, actor),
+  returnTransfer: ({ id }) => transfers.confirmReturn(id, actor),
+  splitRequest: ({ id }) => transfers.split(id, actor),
   cancelRequest: ({ id }) => transfers.cancel(id, actor),
   assignRequest: ({ id, storeId }) => transfers.assign(id, storeId, actor),
   reportProblem: (p) => incidents.reportProblem(p, actor),

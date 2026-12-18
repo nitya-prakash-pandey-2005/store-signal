@@ -83,8 +83,8 @@ section > .rows + .section-head, section > article + .section-head, section > .e
 .inline-form { display: flex; gap: 8px; } .inline-form select { width: auto; }
 
 .status { font-size: 12px; font-weight: 600; padding: 2px 6px; border-radius: 4px; white-space: nowrap; color: var(--info); background: var(--info-bg); }
-.status-escalated { color: var(--warn); background: var(--warn-bg); }
-.status-received, .status-approved { color: var(--good); background: var(--good-bg); }
+.status-escalated, .status-loan { color: var(--warn); background: var(--warn-bg); }
+.status-received, .status-returned, .status-approved { color: var(--good); background: var(--good-bg); }
 .status-cancelled { color: var(--text-2); background: var(--sunken); }
 
 .incident { background: var(--bad-bg); border-radius: 8px; padding: 16px; display: grid; gap: 10px; justify-items: start; margin-bottom: 12px; }

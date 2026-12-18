@@ -1,9 +1,8 @@
 import { describeAmount, findItem } from '../../../src/domain/catalogue.js';
-import { label } from '../../../src/domain/requests.js';
 
 export const amount = ({ itemKey, quantity }) => describeAmount(itemKey, quantity);
 export const itemName = (key) => findItem(key)?.name ?? key;
-export const statusName = (status) => label(status).replace(/^./, (c) => c.toUpperCase());
+export const sentence = (text) => text.replace(/^./, (c) => c.toUpperCase());
 export const rupees = (value) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
 

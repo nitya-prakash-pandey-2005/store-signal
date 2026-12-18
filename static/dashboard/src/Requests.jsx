@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { openTicket } from './api.js';
-import { ago, amount, statusName } from './format.js';
+import { describeStatus, isFinished, isOnLoan } from '../../../src/domain/requests.js';
+import { ago, amount, sentence } from './format.js';
 
-const FINISHED = ['RECEIVED', 'CANCELLED'];
 
 /** The buttons a person may use right now. The server checks every one again. */
 function stepsFor(request, can) {
   const giver = can(request.donorId);
   const asker = can(request.storeId);
+  if (isOnLoan(request)) return giver ? [['returnTransfer', 'Confirm return', 'primary']] : [];
   return {
     WAITING_FOR_STORE: giver ? [['acceptRequest', 'Accept', 'primary'], ['declineRequest', 'Decline']] : [],
     APPROVED: giver ? [['sendTransfer', 'Mark as sent', 'primary']] : [],
@@ -19,7 +20,9 @@ const DONE_TEXT = {
   acceptRequest: 'Accepted. The stock is reserved.',
   declineRequest: 'Declined. The next store is being asked.',
   sendTransfer: 'Marked as sent.',
-  receiveTransfer: 'Receipt confirmed and ticket closed.',
+  receiveTransfer: (r) => (isOnLoan(r) ? 'Receipt confirmed. It stays on loan until it is returned.' : 'Receipt confirmed and ticket closed.'),
+  returnTransfer: 'Return confirmed and ticket closed.',
+  splitRequest: (r) => `Split between ${r.requests.length} stores.`,
   cancelRequest: 'Request cancelled.',
   assignRequest: 'The store has been asked.',
 };
@@ -42,7 +45,7 @@ export function Requests({ network, run, busy }) {
   const [showDone, setShowDone] = useState(false);
   const byId = new Map(network.stores.map((s) => [s.id, s]));
   const can = (id) => Boolean(byId.get(id)?.canAct);
-  const rows = network.requests.filter((r) => showDone || !FINISHED.includes(r.status));
+  const rows = network.requests.filter((r) => showDone || !isFinished(r));
   const act = (name, payload) => run(name, payload, DONE_TEXT[name]);
 
   return (
@@ -63,7 +66,7 @@ export function Requests({ network, run, busy }) {
                 <span>{ago(r.createdAt)}</span>
               </p>
             </div>
-            <span className={`status status-${r.status.toLowerCase()}`}>{statusName(r.status)}</span>
+            <span className={`status status-${isOnLoan(r) ? 'loan' : r.status.toLowerCase()}`}>{sentence(describeStatus(r))}</span>
             <div className="row-actions">
               {stepsFor(r, can).map(([name, text, look]) => (
                 <button key={name} className={look} disabled={busy} onClick={() => act(name, { id: r.id })}>{text}</button>
@@ -71,7 +74,10 @@ export function Requests({ network, run, busy }) {
               {r.status === 'ESCALATED' && network.isHeadOffice && (
                 <Assign request={r} stores={network.stores} busy={busy} onAssign={(storeId) => act('assignRequest', { id: r.id, storeId })} />
               )}
-              {!['SENT', ...FINISHED].includes(r.status) && can(r.storeId) && (
+              {r.status === 'ESCALATED' && network.isHeadOffice && (
+                <button disabled={busy} onClick={() => act('splitRequest', { id: r.id })}>Split between stores</button>
+              )}
+              {!isFinished(r) && !['SENT', 'RECEIVED'].includes(r.status) && can(r.storeId) && (
                 <button className="subtle" disabled={busy} onClick={() => act('cancelRequest', { id: r.id })}>Cancel</button>
               )}
             </div>
