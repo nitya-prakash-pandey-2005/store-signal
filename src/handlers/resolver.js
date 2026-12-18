@@ -56,6 +56,13 @@ defineFor('searchUsers', ({ query }, actor) => {
   requireHeadOffice(actor);
   return searchUsers(query);
 });
+defineFor('getHeadOffice', async (_, actor) => {
+  requireHeadOffice(actor);
+  const { headOffice, names = {} } = await findSettings();
+  return Promise.all(headOffice.map(async (id) => ({ accountId: id, name: names[id] ?? (await userName(id)) })));
+});
+defineFor('addHeadOffice', async ({ accountId }, actor) => setup.addHeadOffice(accountId, await userName(accountId), actor));
+defineFor('removeHeadOffice', ({ accountId }, actor) => setup.removeHeadOffice(accountId, actor));
 defineFor('addStore', (input, actor) => directory.addStore(input, actor));
 defineFor('setStoreOpen', ({ storeId, open }, actor) => directory.setOpen(storeId, open, actor));
 defineFor('setManager', async ({ storeId, accountId }, actor) =>

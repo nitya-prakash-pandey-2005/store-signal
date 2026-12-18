@@ -25,3 +25,13 @@ test('loading sample data twice adds nothing new', async () => {
   assert.equal((await setup.loadSample()).added, 0);
   assert.equal((await repository.get('store', 'baner')).open, false);
 });
+
+test('head office can be shared but never left empty', async () => {
+  const setup = createSetup({ repository: memoryRepository(), isJiraAdmin: async () => true });
+  await setup.save(choice, 'u1');
+  const boss = { accountId: 'u1', isHeadOffice: true };
+  await assert.rejects(setup.addHeadOffice('u2', 'Asha', { accountId: 'u2' }), { code: 'FORBIDDEN' });
+  assert.deepEqual((await setup.addHeadOffice('u2', 'Asha', boss)).headOffice, ['u1', 'u2']);
+  await setup.removeHeadOffice('u2', boss);
+  await assert.rejects(setup.removeHeadOffice('u1', boss), { code: 'CONFLICT' });
+});

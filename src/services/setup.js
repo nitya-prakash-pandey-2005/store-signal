@@ -1,5 +1,6 @@
 import { sampleStock, sampleStores } from '../data/sample.js';
-import { forbidden, invalid } from '../domain/errors.js';
+import { conflict, forbidden, invalid } from '../domain/errors.js';
+import { requireHeadOffice } from '../domain/policy.js';
 
 export function createSetup({ repository, isJiraAdmin }) {
   /** Saves the project to use. The admin who runs setup becomes head office. */
@@ -7,6 +8,7 @@ export function createSetup({ repository, isJiraAdmin }) {
     if (!(await isJiraAdmin())) throw forbidden('Only a Jira admin can set up Store Signal.');
     if (!projectId || !issueTypeId) throw invalid('Choose a project and a request type.');
     return repository.update('settings', 'main', (current) => ({
+      ...current,
       projectId,
       projectKey,
       issueTypeId,
@@ -29,5 +31,25 @@ export function createSetup({ repository, isJiraAdmin }) {
     return { added: missing.length };
   }
 
-  return { save, loadSample };
+  /** Gives someone head office access. */
+  async function addHeadOffice(accountId, name, actor) {
+    requireHeadOffice(actor);
+    if (!accountId) throw invalid('Choose a person first.');
+    return repository.update('settings', 'main', (s) => ({
+      ...s,
+      headOffice: [...new Set([...s.headOffice, accountId])],
+      names: { ...s.names, [accountId]: name },
+    }));
+  }
+
+  async function removeHeadOffice(accountId, actor) {
+    requireHeadOffice(actor);
+    return repository.update('settings', 'main', (s) => {
+      const headOffice = s.headOffice.filter((id) => id !== accountId);
+      if (!headOffice.length) throw conflict('At least one person must stay in head office.');
+      return { ...s, headOffice };
+    });
+  }
+
+  return { save, loadSample, addHeadOffice, removeHeadOffice };
 }
