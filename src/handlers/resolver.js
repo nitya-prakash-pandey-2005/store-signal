@@ -1,7 +1,7 @@
 import Resolver from '@forge/resolver';
 import { isJiraAdmin, listIssueTypes, listProjects } from '../adapters/jira.js';
 import { actorFor, directory, findSettings, incidents, repository, transfers } from '../container.js';
-import { DomainError } from '../domain/errors.js';
+import { DomainError, forbidden } from '../domain/errors.js';
 import { createSetup } from '../services/setup.js';
 
 const resolver = new Resolver();
@@ -23,7 +23,10 @@ define('getSetup', async () => {
   const isAdmin = await isJiraAdmin();
   return { ready: Boolean(settings), projectKey: settings?.projectKey ?? null, isAdmin, projects: isAdmin && !settings ? await listProjects() : [] };
 });
-define('getIssueTypes', ({ projectId }) => listIssueTypes(projectId));
+define('getIssueTypes', async ({ projectId }) => {
+  if (!(await isJiraAdmin())) throw forbidden('Only a Jira admin can set up Store Signal.');
+  return listIssueTypes(projectId);
+});
 define('saveSetup', (choice, { accountId }) => setup.save(choice, accountId));
 define('loadSample', () => setup.loadSample());
 
