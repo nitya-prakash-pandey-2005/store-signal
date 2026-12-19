@@ -186,3 +186,33 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .interview { display: grid; gap: 10px; width: 100%; } .interview .picker { margin: 0; }
 .board .tasks { gap: 6px; margin: 0; } .tasks .check { align-items: flex-start; } .tasks input { margin-top: 3px; } .tasks em { font-style: normal; color: var(--bad); font-size: 12px; }
 @media (max-width: 960px) { .new-candidate, .board { grid-template-columns: minmax(0, 1fr); } }
+
+.quick { display: grid; gap: 12px; margin-bottom: 16px; padding: 20px; }
+.quick h2 { font-size: 20px; line-height: 24px; } .quick h2:focus { outline: none; }
+.quick .notice { margin: 0; }
+.quick-about { color: var(--text-2); }
+.quick-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quick-button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border-radius: 8px; border: 1px solid var(--field); background: var(--surface); font-size: 17px; font-weight: 600; cursor: pointer; }
+.quick-button .icon { width: 26px; height: 26px; }
+.quick-photo { background: var(--brand); border-color: var(--brand); color: var(--ink); }
+.quick-photo:hover { filter: brightness(0.95); }
+.quick-photo:focus-within, .link-label:focus-within { outline: 2px solid var(--info-dot); outline-offset: 2px; }
+.is-off { opacity: 0.55; cursor: default; }
+.quick-button.is-recording, .quick-button.is-recording:hover { background: #b42318; border-color: #b42318; color: #fff; }
+.quick-files { display: flex; flex-wrap: wrap; gap: 12px; }
+.quick-files li { display: grid; gap: 4px; justify-items: center; }
+.quick-files img, .quick-voice { width: 88px; height: 88px; border-radius: 8px; border: 1px solid var(--line); object-fit: cover; }
+.quick-voice { display: grid; place-content: center; justify-items: center; background: var(--sunken); font-variant-numeric: tabular-nums; }
+.quick-more { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; } .quick-more label:only-child { grid-column: 1 / -1; }
+.quick-more label, .quick-questions label { display: grid; gap: 4px; font-weight: 500; }
+.quick-send { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; } .quick-send .primary { min-height: 44px; padding: 0 24px; font-size: 15px; }
+.link-label { color: var(--link); font-weight: 500; cursor: pointer; padding: 8px 0; } .link-label:hover { text-decoration: underline; }
+.quick-wait { display: flex; align-items: center; gap: 14px; padding: 12px 0; }
+.spinner { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--brand); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 4s; } }
+.quick-result, .quick-questions { display: grid; gap: 10px; justify-items: start; } .quick-questions label { width: min(420px, 100%); }
+.quick-done { font-size: 16px; } .quick-level { display: flex; align-items: center; gap: 6px; }
+.quick-steps { display: grid; gap: 4px; list-style: disc; padding-left: 20px; }
+@media (max-width: 480px) { .quick { padding: 16px; } .quick-more { grid-template-columns: 1fr; } .quick-send .primary { width: 100%; } .quick input, .quick select { min-height: 44px; font-size: 16px; } .quick-button { min-height: 76px; flex-direction: column; gap: 4px; } }
+.quick > div:empty { margin-bottom: -12px; }

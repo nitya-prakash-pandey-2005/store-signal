@@ -8,6 +8,7 @@ import { Hiring } from './Hiring.jsx';
 import { Home } from './Home.jsx';
 import { NetworkMap, levelsByStore } from './NetworkMap.jsx';
 import { Queue } from './Queue.jsx';
+import { QuickReport } from './QuickReport.jsx';
 import { Settings } from './Settings.jsx';
 import { Setup } from './Setup.jsx';
 import { SeverityBar } from './Severity.jsx';
@@ -17,7 +18,7 @@ import { useNetwork } from './useNetwork.js';
 const TABS = { home: 'Home', work: 'Work queue', stores: 'Stores', hiring: 'Hiring', costs: 'Costs', settings: 'Settings' };
 
 function Dashboard({ projectKey }) {
-  const { network, notice, busy, run, dismiss } = useNetwork();
+  const { network, notice, busy, run, refresh, dismiss } = useNetwork();
   const [tab, setTab] = useState('home');
   const [level, setLevel] = useState(null);
   const [operation, setOperation] = useState('');
@@ -32,6 +33,7 @@ function Dashboard({ projectKey }) {
     const created = await run(name, payload, (r) => `${r.issueKey} created with ${r.severity} severity.`);
     if (created) setForm(null);
   };
+  const mine = network.stores.filter((s) => s.canAct);
   const common = { network, run, busy };
   const openQueue = (nextOperation, nextLevel = null) => {
     setOperation(nextOperation ?? '');
@@ -52,10 +54,10 @@ function Dashboard({ projectKey }) {
             <h1><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 17 12 7l6 10" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="6" r="3.2" /><circle cx="5.5" cy="18" r="2.7" /><circle cx="18.5" cy="18" r="2.7" /></svg>Store Signal</h1>
             <p className="row-meta">{network.summary.openStores} of {network.summary.stores} stores open, tickets in {projectKey}</p>
           </div>
-          {network.stores.some((s) => s.canAct) && (
+          {mine.length > 0 && (
             <div className="top-actions">
-              <button onClick={() => setForm('problem')}>Report a problem</button>
-              <button className="primary" onClick={() => setForm('shortage')}>Request help</button>
+              <button onClick={() => setForm('problem')}>Problem form</button>
+              <button onClick={() => setForm('shortage')}>Request form</button>
             </div>
           )}
         </div>
@@ -69,6 +71,7 @@ function Dashboard({ projectKey }) {
         <div aria-live="polite">
           {notice && <p className={`notice notice-${notice.kind}`}>{notice.text} <button className="link" onClick={dismiss}>Dismiss</button></p>}
         </div>
+        {mine.length > 0 && <div hidden={tab !== 'home'}><QuickReport stores={mine} run={run} busy={busy} onChange={refresh} /></div>}
         {tab === 'home' && (
           <Home network={network} queue={queue} storeLevels={storeLevels} onQueue={openQueue} onCritical={() => openQueue(null, 'critical')} onStores={() => setTab('stores')} onHiring={() => setTab('hiring')} onStore={openStore} />
         )}

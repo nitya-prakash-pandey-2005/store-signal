@@ -4,11 +4,16 @@
  */
 import { createDirectory } from '../../../src/services/directory.js';
 import { createHiring } from '../../../src/services/hiring.js';
+import { createIntake } from '../../../src/services/intake.js';
+import { createQuickReports } from '../../../src/services/quick.js';
 import { createIncidents } from '../../../src/services/incidents.js';
 import { createContext } from '../../../src/services/network.js';
 import { createTransfers } from '../../../src/services/transfers.js';
 import { sampleStock, sampleStores } from '../../../src/data/sample.js';
 import { fakeJira, memoryRepository } from '../../../test/support/memory.js';
+
+// The services run on Node.js, which has Buffer. A browser does not.
+globalThis.Buffer ??= { from: (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)) };
 
 const actor = { accountId: 'local-user', isHeadOffice: true };
 const repository = memoryRepository();
@@ -18,6 +23,32 @@ const transfers = createTransfers(ctx);
 const incidents = createIncidents(ctx, transfers);
 const directory = createDirectory(ctx);
 const hiring = createHiring(ctx);
+
+/** The preview has no AI. Every photo and voice note gets the same sample answer. */
+const SAMPLE_PHOTO = { kind: 'food-safety', itemKey: 'lettuce', batch: 'LE-207', storeText: '', description: 'Sample answer, because this preview does not use AI: the lettuce looks brown and wet.' };
+const SAMPLE_VOICE = 'We are out of chicken (sample answer, this preview does not use AI)';
+const quickFiles = {};
+const quickJira = { ...ctx.jira, attach: async (key, file) => void (quickFiles[key] ??= []).push(file.name) };
+const quick = createQuickReports({ ...ctx, jira: quickJira }, {
+  readLater: async (issueKey) => void setTimeout(() => intake.handleTicket(issueKey), 1200),
+});
+const intake = createIntake(ctx, {
+  transfers,
+  incidents,
+  reader: { read: async ({ photos }) => (photos.length ? SAMPLE_PHOTO : null), transcribe: async () => SAMPLE_VOICE },
+  tickets: {
+    read: async (issueKey) => {
+      const names = quickFiles[issueKey] ?? [];
+      const { text } = await repository.get('intake', issueKey);
+      return {
+        summary: '', description: null, descriptionText: text, replies: [], labels: [], reporterId: 'local-user',
+        photoIds: names.filter((n) => n.startsWith('photo')), voiceIds: names.filter((n) => n.startsWith('voice')),
+      };
+    },
+    loadPhoto: async (id) => id,
+    loadVoice: async (id) => id,
+  },
+});
 
 async function seed() {
   for (const store of sampleStores()) await repository.create('store', store.id, store);
@@ -95,6 +126,12 @@ const endpoints = {
     headOffice = headOffice.filter((p) => p.accountId !== accountId);
     return headOffice;
   },
+  startQuickReport: (p) => quick.start(p, actor),
+  addQuickFile: (p) => quick.addFile(p, actor),
+  sendQuickReport: ({ issueKey }) => quick.send(issueKey, actor),
+  answerQuickReport: (p) => quick.answer(p, actor),
+  getQuickReport: ({ issueKey }) => quick.status(issueKey, actor),
+  requestReplacement: ({ id }) => incidents.requestReplacement(id, actor),
   startHiring: (p) => hiring.start(p, actor),
   planInterview: ({ id, startsAt, accountId }) => hiring.interview(id, { startsAt, interviewer: { accountId, name: nameOf(accountId) } }, actor),
   decideHire: ({ id, hired }) => hiring.decide(id, hired, actor),

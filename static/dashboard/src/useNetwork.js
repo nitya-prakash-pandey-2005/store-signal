@@ -42,5 +42,5 @@ export function useNetwork() {
     [refresh],
   );
 
-  return { network, notice, busy, run, dismiss: () => setNotice(null) };
+  return { network, notice, busy, run, refresh, dismiss: () => setNotice(null) };
 }

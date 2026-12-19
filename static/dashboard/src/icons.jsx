@@ -10,6 +10,9 @@ const PATHS = {
   problems: 'M12 4l9 16H3zM12 10v4M12 17v.5',
   alerts: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
   hiring: 'M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.5 3-6 7-6 1.5 0 3 .4 4 1M18 14v6M15 17h6',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  mic: 'M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',
+  stop: 'M7 7h10v10H7z',
   directory: 'M4 10l1-5h14l1 5M5 10v10h14V10M4 10h16M10 20v-5h4v5',
 };
 
