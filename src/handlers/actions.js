@@ -38,3 +38,4 @@ export const planInterview = action((input, actor) => assistant.planInterview(in
 export const finishOnboardingTask = action((input, actor) => assistant.finishOnboardingTask(input, actor));
 export const getInsights = action((input, actor) => assistant.getInsights(input, actor));
 export const publishReport = action((input, actor) => assistant.publishReport(input, actor));
+export const addToCalendar = action((input, actor) => assistant.addToCalendar(input, actor));

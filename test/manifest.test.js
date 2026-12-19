@@ -8,7 +8,7 @@ const manifest = read('manifest.yml');
 test('every function in the manifest is exported', () => {
   const index = read('src/index.js');
   const handlers = [...manifest.matchAll(/handler: index\.(\w+)/g)].map((m) => m[1]);
-  assert.equal(handlers.length, 28);
+  assert.equal(handlers.length, 29);
   for (const name of handlers) assert.match(index, new RegExp(`\\b${name}\\b`));
 });
 

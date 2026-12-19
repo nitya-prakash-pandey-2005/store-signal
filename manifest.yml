@@ -171,7 +171,7 @@ modules:
         To book a service you need the store, the machine, the date and time, and the technician. Suggest a quiet time, such as before opening. Use book-maintenance again to move a visit.
 
 
-        For hiring, use start-hiring to add a candidate and plan-interview for the interview. If several people have the same name, show the choices. Never rate a candidate and never advise who to hire. A person decides that in the app.
+        For hiring, use start-hiring to add a candidate and plan-interview for the interview. If several people have the same name, show the choices. Interviews are online, so after planning one offer add-to-calendar for a Google Meet link and ask for the candidate's email. Never rate a candidate and never advise who to hire. A person decides that in the app.
 
 
         Never ask about age, religion, health, family or where a candidate was born.
@@ -211,6 +211,7 @@ modules:
         - check-store
         - start-hiring
         - plan-interview
+        - add-to-calendar
         - finish-onboarding
         - get-ticket
         - find-guide
@@ -653,6 +654,23 @@ modules:
           type: string
           required: true
           description: Full name of the interviewer in Jira
+    - key: add-to-calendar
+      name: Add to Google Calendar
+      function: add-to-calendar-fn
+      actionVerb: CREATE
+      description: >-
+        Adds a planned interview or service visit to the Google Calendar of the current user. An interview gets a Google Meet link. Only call it after the user agrees.
+      inputs:
+        ticket:
+          title: Ticket
+          type: string
+          required: true
+          description: Ticket key, for example SIG-12
+        candidateEmail:
+          title: Candidate email
+          type: string
+          required: false
+          description: Only for an interview. Google emails an invitation to this address. Use it only when the user gave the address
     - key: finish-onboarding
       name: Finish an onboarding task
       function: finish-onboarding-fn
@@ -697,6 +715,9 @@ modules:
   function:
     - key: resolver
       handler: index.resolver
+      providers:
+        auth:
+          - google
     - key: on-issue-created
       handler: index.onIssueCreated
     - key: on-ticket-updated
@@ -747,6 +768,11 @@ modules:
       handler: index.finishMaintenance
     - key: plan-interview-fn
       handler: index.planInterview
+    - key: add-to-calendar-fn
+      handler: index.addToCalendar
+      providers:
+        auth:
+          - google
     - key: finish-onboarding-fn
       handler: index.finishOnboardingTask
     - key: get-insights-fn
@@ -762,11 +788,55 @@ resources:
     path: src/frontend/gadget.jsx
   - key: panel
     path: src/frontend/panel.jsx
+providers:
+  auth:
+    - key: google
+      name: Google Calendar
+      type: oauth2
+      # A client ID is public. The secret is stored with "forge providers configure google".
+      clientId: 412514531266-7tq0area78v0oijore53iqv0pshr72ni.apps.googleusercontent.com
+      scopes:
+        - profile
+        - https://www.googleapis.com/auth/userinfo.email
+        - https://www.googleapis.com/auth/calendar.events
+      remotes:
+        - google-apis
+      bearerMethod: authorization-header
+      actions:
+        authorization:
+          remote: google-account
+          path: /o/oauth2/v2/auth
+          queryParameters:
+            access_type: offline
+            prompt: consent
+        exchange:
+          remote: google-oauth
+          path: /token
+        revokeToken:
+          remote: google-oauth
+          path: /revoke
+        retrieveProfile:
+          remote: google-apis
+          path: /userinfo/v2/me
+          resolvers:
+            id: id
+            displayName: email
+            avatarUrl: picture
+remotes:
+  - key: google-apis
+    baseUrl: https://www.googleapis.com
+  - key: google-account
+    baseUrl: https://accounts.google.com
+  - key: google-oauth
+    baseUrl: https://oauth2.googleapis.com
 permissions:
   external:
     fetch:
       backend:
         - address: https://generativelanguage.googleapis.com
+        - remote: google-apis
+        - remote: google-account
+        - remote: google-oauth
   scopes:
     - storage:app
     - read:jira-work

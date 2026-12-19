@@ -1,7 +1,7 @@
 import { inMiles } from '../domain/geo.js';
 import { storesPending, suggestedAlert } from '../domain/alerts.js';
 import { describeAmount, findItem, matchItem } from '../domain/catalogue.js';
-import { invalid, notFound } from '../domain/errors.js';
+import { conflict, invalid, notFound } from '../domain/errors.js';
 import { agenda } from '../domain/calendar.js';
 import { ONBOARDING, STAGE, STAGE_NAMES, tasksLeft } from '../domain/hiring.js';
 import { insights } from '../domain/insights.js';
@@ -21,7 +21,7 @@ function exactTime(value) {
 }
 
 /** Translates the names people use in chat into ids, then runs the real flow. */
-export function createAssistant(ctx, { transfers, incidents, directory, hiring, guides, maintenance, findPeople }) {
+export function createAssistant(ctx, { transfers, incidents, directory, hiring, guides, maintenance, meetings, findPeople }) {
   const { repository } = ctx;
 
   async function resolveStore(name) {
@@ -309,6 +309,16 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring, 
     return { planned: true, ticket: next.issueKey, candidate: next.name, startsAt: new Date(time).toISOString(), interviewer: person.name };
   }
 
+  /** Chat cannot show the Google sign-in, so the person connects once on the Calendar page. */
+  async function addToCalendar({ ticket, candidateEmail }, actor) {
+    if (!(await meetings.isConnected())) throw conflict('Connect Google first: open Store Signal, go to Calendar and choose "Add to my calendar" on any event. After that, I can do it from here.');
+    const key = String(ticket ?? '').trim().toUpperCase();
+    const event = agenda(await directory.overview(actor)).find((e) => e.issueKey === key);
+    if (!event) throw notFound(`${key || 'That ticket'} has no planned interview or service.`);
+    const saved = await meetings.add({ kind: event.kind, id: event.id, guestEmail: candidateEmail }, actor);
+    return { ticket: key, calendarEvent: saved.url, meetLink: saved.meetUrl, candidateInvited: saved.invited };
+  }
+
   async function finishOnboardingTask({ ticket, task }, actor) {
     const hire = await hireByTicket(ticket);
     const words = String(task ?? '').toLowerCase();
@@ -330,7 +340,7 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring, 
   }
 
   return {
-    finishMaintenance, getTicket, requestReplacement, settleRequest, sendAlert, closeProblem, getCalendar, planInterview, finishOnboardingTask, getInsights, publishReport,
+    finishMaintenance, getTicket, requestReplacement, settleRequest, sendAlert, closeProblem, getCalendar, planInterview, addToCalendar, finishOnboardingTask, getInsights, publishReport,
     findGuide, getMyWork, checkStore, bookMaintenance, findHelp, reportShortage, reportProblem, replyToRequest, confirmAlert, updateStock, startHiring, networkStatus,
   };
 }

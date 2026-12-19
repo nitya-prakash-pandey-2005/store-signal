@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fetch } from '@forge/api';
 import { createConfluence } from './adapters/confluence.js';
+import { createGoogle } from './adapters/google.js';
 import { createJira, loadPhoto, loadVoice, readTicket, searchUsers } from './adapters/jira.js';
 import { readLater } from './adapters/queue.js';
 import { createReader } from './adapters/reader.js';
@@ -13,6 +14,7 @@ import { createHiring } from './services/hiring.js';
 import { createIncidents } from './services/incidents.js';
 import { createIntake } from './services/intake.js';
 import { createMaintenance } from './services/maintenance.js';
+import { createMeetings } from './services/meetings.js';
 import { createContext } from './services/network.js';
 import { createQuickReports } from './services/quick.js';
 import { createTransfers } from './services/transfers.js';
@@ -43,7 +45,8 @@ export const quick = createQuickReports(ctx, { readLater });
 export const directory = createDirectory(ctx);
 export const hiring = createHiring(ctx);
 export const maintenance = createMaintenance(ctx);
-export const assistant = createAssistant(ctx, { transfers, incidents, directory, hiring, guides, maintenance, findPeople: searchUsers });
+export const meetings = createMeetings(ctx, createGoogle());
+export const assistant = createAssistant(ctx, { transfers, incidents, directory, hiring, guides, maintenance, meetings, findPeople: searchUsers });
 
 /** Identity always comes from Forge, never from chat or page input. */
 export async function actorFor(accountId) {

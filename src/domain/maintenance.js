@@ -38,5 +38,5 @@ export function bookService(service, { startsAt, technician, others, at, by }) {
 export function finishService(service, { at, by }) {
   if (!service.booking) throw conflict('Book the service first.');
   const history = [{ at, by, technician: service.booking.technician }, ...(service.history ?? [])].slice(0, 10);
-  return { ...service, booking: null, lastAt: at, history, updatedAt: at };
+  return { ...service, booking: null, google: null, lastAt: at, history, updatedAt: at };
 }

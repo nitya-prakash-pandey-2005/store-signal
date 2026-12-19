@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
 import { isJiraAdmin, listIssueTypes, listProjects, searchUsers, userName } from '../adapters/jira.js';
-import { actorFor, directory, findSettings, guides, hiring, incidents, maintenance, quick, repository, transfers } from '../container.js';
+import { actorFor, directory, findSettings, guides, hiring, incidents, maintenance, meetings, quick, repository, transfers } from '../container.js';
 import { DomainError, forbidden, invalid } from '../domain/errors.js';
 import { requireHeadOffice } from '../domain/policy.js';
 import { createSetup } from '../services/setup.js';
@@ -13,6 +13,8 @@ const define = (name, run) =>
     try {
       return { ok: true, data: await run(payload, context) };
     } catch (error) {
+      // Forge needs this error to show its own sign-in screen.
+      if (error?.name === 'NEEDS_AUTHENTICATION_ERR') throw error;
       if (error instanceof DomainError) return { ok: false, message: error.message };
       console.error(`${name} failed`, error);
       return { ok: false, message: 'Something went wrong. Please try again.' };
@@ -69,7 +71,12 @@ defineFor('planInterview', async ({ id, startsAt, accountId }, actor) => {
   if (!accountId) throw invalid('Choose who will do the interview.');
   return hiring.interview(id, { startsAt, interviewer: { accountId, name: await userName(accountId) } }, actor);
 });
-defineFor('decideHire', ({ id, hired }, actor) => hiring.decide(id, hired === true, actor));
+defineFor('decideHire', async ({ id, hired }, actor) => {
+  const hire = await hiring.decide(id, hired === true, actor);
+  if (hired !== true) await meetings.cancel('interview', id, actor);
+  return hire;
+});
+defineFor('addToGoogle', (input, actor) => meetings.add(input, actor));
 defineFor('finishTask', ({ id, key }, actor) => hiring.completeTask(id, key, actor));
 defineFor('completeHire', ({ id }, actor) => hiring.complete(id, actor));
 defineFor('updateStock', ({ storeId, itemKey, ...count }, actor) => directory.updateStock(storeId, itemKey, count, actor));
