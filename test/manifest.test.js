@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const manifest = read('manifest.yml');
+const part = (name) => manifest.split(new RegExp(`\\n {2}${name}:\\n`))[1].split(/\n {2}\S/)[0];
 
 test('every function in the manifest is exported', () => {
   const index = read('src/index.js');
@@ -30,8 +31,16 @@ test('only queue and timer functions ask for more time', () => {
   assert.deepEqual(slow.sort(), allowed.sort());
 });
 
+test('one agent can use every action', () => {
+  const agent = part('rovo:agent');
+  assert.equal([...agent.matchAll(/^ {4}- key: /gm)].length, 1);
+  const actions = [...part('action').matchAll(/^ {4}- key: ([a-z-]+)$/gm)].map((m) => m[1]).sort();
+  const used = [...agent.matchAll(/^ {8}- ([a-z-]+)$/gm)].map((m) => m[1]).sort();
+  assert.deepEqual(used, actions);
+  for (const key of actions) assert.ok(agent.split('followUpPrompt')[0].includes(key), `${key} is missing in the instructions`);
+});
+
 test('every agent uses actions that exist, and every action is used', () => {
-  const part = (name) => manifest.split(new RegExp(`\\n {2}${name}:\\n`))[1].split(/\n {2}\S/)[0];
   const defined = [...part('action').matchAll(/^ {4}- key: ([\w-]+)/gm)].map((m) => m[1]);
   const used = [part('rovo:agent'), part('rovo:mcp')].flatMap((p) => [...p.matchAll(/^ {8}- ([a-z-]+)$/gm)].map((m) => m[1]));
   assert.deepEqual([...new Set(used)].sort(), [...defined].sort());
