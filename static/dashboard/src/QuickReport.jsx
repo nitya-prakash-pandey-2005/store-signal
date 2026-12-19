@@ -3,7 +3,7 @@ import { CATALOGUE, KINDS } from '../../../src/domain/catalogue.js';
 import { inMiles } from '../../../src/domain/geo.js';
 import { CATEGORIES } from '../../../src/domain/problems.js';
 import { SEVERITY } from '../../../src/domain/severity.js';
-import { call, openTicket } from './api.js';
+import { call, openPage, openTicket } from './api.js';
 import { recordVoice, shrinkPhoto } from './capture.js';
 import { Icon } from './icons.jsx';
 import { SeverityIcon } from './Severity.jsx';
@@ -86,6 +86,7 @@ function Result({ issueKey, result, onAgain, onReplace, busy }) {
       )}
       {result.chainWide && <p>Other stores reported the same problem. Head office can see it.</p>}
       {result.steps.length > 0 && <><h3>Do this now</h3><ul className="quick-steps">{result.steps.map((s) => <li key={s}>{s}</li>)}</ul></>}
+      {result.guide && <p><button className="link" onClick={() => openPage(result.guide.url)}>Read the guide: {result.guide.title}</button></p>}
       <div className="item-actions">
         {nearest && <button className="primary" disabled={busy} onClick={onReplace}>Ask for a replacement</button>}
         <button onClick={onAgain}>Send another report</button>

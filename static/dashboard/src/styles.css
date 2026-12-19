@@ -218,3 +218,14 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .quick > div:empty { margin-bottom: -12px; }
 .quick label { position: relative; }
 .quick input.visually-hidden { width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
+
+.calendar { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.calendar .panel { padding: 20px; } .calendar > div { display: grid; gap: 16px; }
+.day { margin-top: 12px; } .day h3 { color: var(--text-2); }
+.event { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 12px; } .event-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.book-service { display: grid; gap: 12px; } .book-service label, .add-guides label { display: grid; gap: 4px; font-weight: 500; } .book-service select, .add-guides select { width: 100%; }
+.state { font-weight: 600; } .state-overdue { color: #b42318; } .state-soon, .state-to-confirm { color: #9a3412; }
+.add-guides { display: flex; gap: 12px; align-items: end; margin-top: 8px; } .add-guides label { flex: 1; }
+.guides-progress { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+@media (max-width: 900px) { .calendar { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .event { grid-template-columns: minmax(0, 1fr); gap: 4px; } .add-guides { flex-direction: column; align-items: stretch; } }

@@ -3,6 +3,7 @@ import { OPERATIONS, findOperation } from '../../../src/domain/operations.js';
 import { buildQueue, countByLevel } from '../../../src/domain/queue.js';
 import { call } from './api.js';
 import { Balances } from './Balances.jsx';
+import { Calendar } from './Calendar.jsx';
 import { ProblemForm, ShortageForm } from './Forms.jsx';
 import { Hiring } from './Hiring.jsx';
 import { Home } from './Home.jsx';
@@ -15,7 +16,7 @@ import { SeverityBar } from './Severity.jsx';
 import { Stores } from './Stores.jsx';
 import { useNetwork } from './useNetwork.js';
 
-const TABS = { home: 'Home', work: 'Work queue', stores: 'Stores', hiring: 'Hiring', costs: 'Costs', settings: 'Settings' };
+const TABS = { home: 'Home', work: 'Work queue', stores: 'Stores', hiring: 'Hiring', calendar: 'Calendar', costs: 'Costs', settings: 'Settings' };
 
 function Dashboard({ projectKey }) {
   const { network, notice, busy, run, refresh, dismiss } = useNetwork();
@@ -96,6 +97,7 @@ function Dashboard({ projectKey }) {
         )}
         {tab === 'stores' && <Stores storeLevels={storeLevels} storeId={storeId} onSelect={setStoreId} {...common} />}
         {tab === 'hiring' && <Hiring {...common} />}
+        {tab === 'calendar' && <Calendar initialStore={storeId} {...common} />}
         {tab === 'costs' && <div className="panel narrow"><Balances network={network} /></div>}
         {tab === 'settings' && <div className="panel narrow"><Settings run={run} busy={busy} /></div>}
       </main>

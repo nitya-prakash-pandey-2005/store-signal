@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { call } from './api.js';
+import { Guides } from './Guides.jsx';
 import { PersonPicker } from './PersonPicker.jsx';
 
 function AddStore({ run, busy }) {
@@ -35,6 +36,7 @@ export function Settings({ run, busy }) {
       <div className="section-head"><h2>Add a store</h2></div>
       <p className="row-meta">Stores need a position so the app can find the nearest one. Copy it from any map.</p>
       <AddStore run={run} busy={busy} />
+      <Guides />
       <div className="section-head section-gap"><h2>Head office</h2></div>
       <p className="row-meta">These people can act for every store and approve alerts.</p>
       {error && <p className="notice notice-error">{error}</p>}

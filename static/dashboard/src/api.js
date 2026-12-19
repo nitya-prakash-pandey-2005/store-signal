@@ -7,4 +7,5 @@ export async function call(name, payload) {
   return response.data;
 }
 
+export const openPage = (url) => router.open(url);
 export const openTicket = (issueKey) => router.open(`/browse/${issueKey}`);

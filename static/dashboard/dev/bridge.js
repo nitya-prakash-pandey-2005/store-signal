@@ -3,11 +3,13 @@
  * storage with sample data. It is never part of the deployed app.
  */
 import { createDirectory } from '../../../src/services/directory.js';
+import { createGuides } from '../../../src/services/guides.js';
 import { createHiring } from '../../../src/services/hiring.js';
 import { createIntake } from '../../../src/services/intake.js';
 import { createQuickReports } from '../../../src/services/quick.js';
 import { createIncidents } from '../../../src/services/incidents.js';
 import { createContext } from '../../../src/services/network.js';
+import { createMaintenance } from '../../../src/services/maintenance.js';
 import { createTransfers } from '../../../src/services/transfers.js';
 import { sampleStock, sampleStores } from '../../../src/data/sample.js';
 import { fakeJira, memoryRepository } from '../../../test/support/memory.js';
@@ -20,7 +22,16 @@ const repository = memoryRepository();
 let counter = 0;
 const ctx = createContext({ repository, jira: fakeJira(), newId: () => `local-${++counter}` });
 const transfers = createTransfers(ctx);
-const incidents = createIncidents(ctx, transfers);
+/** The preview has no Confluence. It keeps the pages in memory. */
+let pageCount = 0;
+const guides = createGuides(ctx, {
+  listSpaces: async () => [{ id: '1', key: 'OPS', name: 'Store operations (sample)' }],
+  savePage: async ({ title }) => ({ id: String(++pageCount), title, url: `https://example.com/${pageCount}` }),
+  search: async () => [],
+  readPage: async () => null,
+});
+const maintenance = createMaintenance(ctx);
+const incidents = createIncidents(ctx, transfers, guides);
 const directory = createDirectory(ctx);
 const hiring = createHiring(ctx);
 
@@ -35,6 +46,7 @@ const quick = createQuickReports({ ...ctx, jira: quickJira }, {
 const intake = createIntake(ctx, {
   transfers,
   incidents,
+  guides,
   reader: { read: async ({ photos }) => (photos.length ? SAMPLE_PHOTO : null), transcribe: async () => SAMPLE_VOICE },
   tickets: {
     read: async (issueKey) => {
@@ -88,6 +100,8 @@ async function seed() {
   await talk(newCook.id, 14, 'Ashley Carter');
   await hiring.decide(newCook.id, true, actor);
   for (const key of ['documents', 'food-card']) await hiring.completeTask(newCook.id, key, actor);
+  await maintenance.loadSample(actor);
+  await maintenance.book({ storeId: 'lincoln-park', machine: 'fryer', startsAt: tomorrow.setHours(8, 0, 0, 0), technician: 'Lakeside Repair' }, actor);
   // Older work, so the preview also shows an overdue item.
   const [milk] = (await repository.list('request')).filter((r) => r.itemKey === 'milk');
   await repository.update('request', milk.id, (r) => ({ ...r, severity: 'medium', createdAt: r.createdAt - 13 * 3600_000 }));
@@ -126,6 +140,13 @@ const endpoints = {
     headOffice = headOffice.filter((p) => p.accountId !== accountId);
     return headOffice;
   },
+  getGuides: () => guides.status(),
+  getSpaces: () => guides.spaces(actor),
+  startGuides: (p) => guides.start(p, actor),
+  addGuide: (p) => guides.add(p, actor),
+  bookService: (p) => maintenance.book(p, actor),
+  finishService: (p) => maintenance.finish(p, actor),
+  loadSampleServices: () => maintenance.loadSample(actor),
   startQuickReport: (p) => quick.start(p, actor),
   addQuickFile: (p) => quick.addFile(p, actor),
   sendQuickReport: ({ issueKey }) => quick.send(issueKey, actor),
