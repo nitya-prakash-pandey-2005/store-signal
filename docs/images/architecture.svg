@@ -78,7 +78,7 @@
 <text x="810" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Tickets, notes, due dates,</text>
 <text x="810" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">guides and reports</text>
 <rect x="1140" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
-<text x="1158" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">AI reader</text>
+<text x="1158" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Google client</text>
 <text x="1158" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">AI answers are checked again.</text>
 <text x="1158" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Events go to your calendar</text>
 <path d="M258.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>

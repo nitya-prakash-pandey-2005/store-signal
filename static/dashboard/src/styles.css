@@ -232,3 +232,4 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .event-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
 .hint { color: var(--text-2); font-weight: 400; font-size: 12px; }
 @media (max-width: 480px) { .event-actions { justify-content: flex-start; } }
+.interview label.check { display: flex; align-items: center; gap: 8px; } .interview label.check input { width: auto; min-height: 0; }
