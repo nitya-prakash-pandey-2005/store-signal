@@ -73,10 +73,22 @@ export function createQuickReports(ctx, { readLater }) {
     return { issueKey };
   }
 
-  async function status(issueKey, actor) {
-    const { status: state, missing = [], result = null, acting = false } = await load(issueKey, actor);
-    return { issueKey, status: state, missing, result, canRetry: state === 'failed' && !acting };
+  /** For a message that was sent by mistake. Nothing was asked from any store yet. */
+  async function cancel(issueKey, actor) {
+    await load(issueKey, actor);
+    const doc = await repository.update('intake', issueKey, (d) => {
+      if (!['waiting', 'failed'].includes(d.status) || d.acting) throw conflict('This report cannot be cancelled now. Please open the ticket.');
+      return { ...d, status: 'cancelled' };
+    });
+    await jira.comment(issueKey, 'This report was cancelled by the person who sent it.');
+    await jira.close(issueKey);
+    return { issueKey, status: doc.status };
   }
 
-  return { start, addFile, send, answer, status };
+  async function status(issueKey, actor) {
+    const { status: state, missing = [], result = null, acting = false, unclear = false, spoken = null, text } = await load(issueKey, actor);
+    return { issueKey, status: state, missing, result, unclear, said: spoken || text || null, canRetry: state === 'failed' && !acting };
+  }
+
+  return { start, addFile, send, answer, cancel, status };
 }

@@ -2,6 +2,7 @@ import { inMiles } from '../domain/geo.js';
 import { describeAmount, findItem, withUnit } from '../domain/catalogue.js';
 import { mergeFacts, parseTicket, withMissing } from '../domain/parse.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
+import { NOTE_LENGTH } from '../domain/limits.js';
 import { SEVERITY } from '../domain/severity.js';
 import { stepsFor } from '../domain/steps.js';
 
@@ -35,7 +36,7 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
       }
     }
     const doc = await repository.update('intake', issueKey, (d) => {
-      if (d.status === 'done' || d.rounds >= MAX_ROUNDS) return d;
+      if (['done', 'cancelled'].includes(d.status) || d.rounds >= MAX_ROUNDS) return d;
       if (d.status === 'working' && now() - d.at < STALE_MS) return { ...d, again: true };
       return open(d);
     });
@@ -97,6 +98,7 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
       storeId: answers.storeId ?? storeId ?? facts.storeId,
       itemKey: answers.itemKey ?? facts.itemKey,
       quantity: answers.quantity ?? facts.quantity,
+      unclear: Boolean(facts.unclear && !answers.category && !answers.itemKey),
     };
     if (all.type === 'shortage' && !all.itemKey) return { ...all, missing: [!all.storeId && 'store', 'kind'].filter(Boolean) };
     if (all.type === 'shortage' && !(all.quantity > 0) && all.storeId) {
@@ -111,7 +113,7 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
     const doc = await repository.update('intake', issueKey, (d) => ({ ...d, acting: true }));
     const actor = { accountId: doc.by ?? ticket.reporterId ?? 'portal', isHeadOffice: true };
     const { storeId, itemKey, batch, quantity, category } = facts;
-    const input = { storeId, itemKey, batch, quantity, category, blocking: facts.blocking, ranOut: facts.ranOut, issueKey, note: facts.seen ?? (doc.quick ? facts.spoken || doc.text : ticket.summary) };
+    const input = { storeId, itemKey, batch, quantity, category, blocking: facts.blocking, ranOut: facts.ranOut, issueKey, note: (facts.seen ?? (doc.quick ? facts.spoken || doc.text : ticket.summary))?.slice(0, NOTE_LENGTH) };
     const store = await ctx.store(storeId);
     const item = findItem(itemKey);
     const isProblem = facts.type === 'problem';
@@ -171,7 +173,7 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
       const doc = await repository.update('intake', issueKey, (d) =>
         d.again && d.rounds < MAX_ROUNDS
           ? { ...d, again: false, rounds: d.rounds + 1, at: now() }
-          : { ...d, status: 'waiting', missing: facts.missing },
+          : { ...d, status: 'waiting', missing: facts.missing, unclear: Boolean(facts.unclear), spoken: facts.spoken || null },
       );
       if (doc.status === 'waiting') {
         const questions = facts.missing.map((field) => ASK[field]).join(' ');
@@ -183,7 +185,7 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
 
   /** Lets the page say that reading failed, so nobody waits for nothing. */
   const markFailed = (issueKey) =>
-    repository.update('intake', issueKey, (d) => (!d || d.status === 'done' ? d : { ...d, status: 'failed' }));
+    repository.update('intake', issueKey, (d) => (!d || ['done', 'cancelled'].includes(d.status) ? d : { ...d, status: 'failed' }));
 
   return { handleTicket, markFailed };
 }

@@ -101,3 +101,31 @@ test('only small photos and voice notes are accepted', () => {
   assert.equal(soundType('video/webm', 'voice-note.webm'), 'audio/webm');
   assert.equal(soundType('video/webm', 'clip.webm'), 'video/webm');
 });
+
+test('a message that is not about a store asks no other store, and can be cancelled', async () => {
+  const net = await setup({ reading: { kind: 'unclear', storeText: '', description: '' }, spoken: 'kal ek meeting meri fix kar do' });
+  const me = managerOf('austin');
+  const { issueKey } = await net.quick.start({}, me);
+  await net.quick.addFile({ issueKey, file: `data:audio/webm;base64,${Buffer.from('a').toString('base64')}` }, me);
+  await net.quick.send(issueKey, me);
+  await net.work();
+  const state = await net.quick.status(issueKey, me);
+  assert.deepEqual([state.status, state.unclear, state.said, state.missing], ['waiting', true, 'kal ek meeting meri fix kar do', ['kind']]);
+  assert.equal((await net.repository.list('request')).length, 0);
+  await assert.rejects(net.quick.cancel(issueKey, managerOf('bridgeport')), { code: 'FORBIDDEN' });
+  await net.quick.cancel(issueKey, me);
+  assert.ok(net.jira.calls.some(([name, key]) => name === 'close' && key === issueKey));
+  await net.intake.handleTicket(issueKey);
+  assert.equal((await net.quick.status(issueKey, me)).status, 'cancelled');
+  await assert.rejects(net.quick.cancel(issueKey, me), { code: 'CONFLICT' });
+});
+
+test('a finished report cannot be cancelled from the page', async () => {
+  const net = await setup({ reading: { kind: 'equipment', storeText: '', description: 'Broken grill' } });
+  const me = managerOf('austin');
+  const { issueKey } = await net.quick.start({}, me);
+  await net.quick.addFile({ issueKey, file: PHOTO }, me);
+  await net.quick.send(issueKey, me);
+  await net.work();
+  await assert.rejects(net.quick.cancel(issueKey, me), { code: 'CONFLICT' });
+});

@@ -58,6 +58,7 @@ defineFor('startQuickReport', (input, actor) => quick.start(input, actor));
 defineFor('addQuickFile', (input, actor) => quick.addFile(input, actor));
 defineFor('sendQuickReport', ({ issueKey }, actor) => quick.send(issueKey, actor));
 defineFor('answerQuickReport', (input, actor) => quick.answer(input, actor));
+defineFor('cancelQuickReport', ({ issueKey }, actor) => quick.cancel(issueKey, actor));
 defineFor('getQuickReport', ({ issueKey }, actor) => quick.status(issueKey, actor));
 defineFor('getGuides', () => guides.status());
 defineFor('getSpaces', (_, actor) => guides.spaces(actor));

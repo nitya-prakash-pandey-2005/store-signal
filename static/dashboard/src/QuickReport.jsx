@@ -26,7 +26,7 @@ const StoreSelect = ({ stores, value, onChange, none }) => (
 );
 
 /** Asks only for what could not be read. */
-function Questions({ missing, stores, busy, onAnswer }) {
+function Questions({ missing, unclear, said, stores, busy, onAnswer, onCancel }) {
   const [answer, setAnswer] = useState({});
   const set = (field) => (value) => setAnswer((a) => ({ ...a, [field]: value }));
   const asksItem = missing.includes('item') || (missing.includes('kind') && answer.kind === 'need');
@@ -42,7 +42,9 @@ function Questions({ missing, stores, busy, onAnswer }) {
   };
   return (
     <form className="quick-questions" onSubmit={submit}>
-      <p><strong>One more thing</strong></p>
+      <p><strong>{unclear ? 'We could not find a store problem in this' : 'One more thing'}</strong></p>
+      {said && <p>You said: {said}</p>}
+      {unclear && <p>Cancel it if it was a mistake. No store was asked for anything.</p>}
       {missing.includes('store') && <label>Which store is this?<StoreSelect stores={stores} value={answer.storeId ?? ''} onChange={set('storeId')} none="Choose a store" /></label>}
       {missing.includes('kind') && (
         <label>What do you need help with?
@@ -62,7 +64,10 @@ function Questions({ missing, stores, busy, onAnswer }) {
         </label>
       )}
       {missing.includes('quantity') && <label>How much do you need?<input type="number" min="0.1" step="any" inputMode="decimal" value={answer.quantity ?? ''} onChange={(e) => set('quantity')(e.target.value)} /></label>}
-      <button className="primary" disabled={busy || !ready}>Continue</button>
+      <div className="item-actions">
+        <button className="primary" disabled={busy || !ready}>Continue</button>
+        <button type="button" disabled={busy} onClick={onCancel}>Cancel this report</button>
+      </div>
     </form>
   );
 }
@@ -192,6 +197,19 @@ export function QuickReport({ stores, run, busy, onChange }) {
       setStep(null);
     }
   };
+  const cancel = async () => {
+    setError(null);
+    setStep('Cancelling...');
+    try {
+      await call('cancelQuickReport', { issueKey });
+      setReport(null);
+      headingRef.current?.focus();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setStep(null);
+    }
+  };
   const again = () => { setReport(null); setError(null); headingRef.current?.focus(); };
   const full = files.length >= MAX_FILES;
   const something = files.length > 0 || text.trim();
@@ -210,7 +228,7 @@ export function QuickReport({ stores, run, busy, onChange }) {
         {report?.status === 'done' && (
           <Result issueKey={issueKey} result={report.result} busy={busy} onAgain={again} onReplace={async () => { if (await run('requestReplacement', { id: report.result.id }, (r) => `${r.issueKey} created.`)) again(); }} />
         )}
-        {report?.status === 'waiting' && <Questions missing={report.missing} stores={stores} busy={Boolean(step)} onAnswer={answer} />}
+        {report?.status === 'waiting' && <Questions missing={report.missing} unclear={report.unclear} said={report.said} stores={stores} busy={Boolean(step)} onAnswer={answer} onCancel={cancel} />}
         {report?.status === 'failed' && (
           <div className="quick-result">
             <p>We could not finish reading this. Your ticket {issueKey} is saved.</p>

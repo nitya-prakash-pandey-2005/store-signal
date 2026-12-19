@@ -55,7 +55,7 @@ const intake = createIntake(ctx, {
   transfers,
   incidents,
   guides,
-  reader: { read: async ({ photos }) => (photos.length ? SAMPLE_PHOTO : null), transcribe: async () => SAMPLE_VOICE },
+  reader: { read: async ({ photos }) => (photos.length ? SAMPLE_PHOTO : { kind: 'unclear' }), transcribe: async () => SAMPLE_VOICE },
   tickets: {
     read: async (issueKey) => {
       const names = quickFiles[issueKey] ?? [];
@@ -160,6 +160,7 @@ const endpoints = {
   addQuickFile: (p) => quick.addFile(p, actor),
   sendQuickReport: ({ issueKey }) => quick.send(issueKey, actor),
   answerQuickReport: (p) => quick.answer(p, actor),
+  cancelQuickReport: ({ issueKey }) => quick.cancel(issueKey, actor),
   getQuickReport: ({ issueKey }) => quick.status(issueKey, actor),
   requestReplacement: ({ id }) => incidents.requestReplacement(id, actor),
   startHiring: (p) => hiring.start(p, actor),

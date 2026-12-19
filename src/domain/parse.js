@@ -1,4 +1,5 @@
 import { findItem, matchItem } from './catalogue.js';
+import { isBatch, isTooMany } from './limits.js';
 
 const clean = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -61,7 +62,9 @@ export function parseTicket(text, stores) {
  * win, because the person at the store knows best.
  */
 export function mergeFacts(written, photo, stores) {
-  if (!photo || photo.kind === 'unclear') return written;
+  if (!photo) return written;
+  // Nothing in the words and nothing for AI either: this is probably not a store problem.
+  if (photo.kind === 'unclear') return written.type === 'shortage' && !written.itemKey ? { ...written, unclear: true } : written;
   const isProblem = written.type === 'problem' || photo.kind !== 'shortage';
   const itemKey = written.itemKey ?? photo.itemKey;
   const facts = {
@@ -78,8 +81,13 @@ export function mergeFacts(written, photo, stores) {
   return withMissing({ type: 'shortage', ...facts, ranOut: Boolean(written.ranOut || photo.ranOut), quantity: written.quantity ?? photo.quantity, unit: findItem(itemKey)?.unit });
 }
 
-/** Lists what is still needed before the app can act. */
-export function withMissing(facts) {
+/** Lists what is still needed before the app can act. An impossible amount or batch is asked for again. */
+export function withMissing(found) {
+  const facts = {
+    ...found,
+    quantity: found.itemKey && isTooMany(found.itemKey, found.quantity) ? undefined : found.quantity,
+    batch: isBatch(found.batch) ? found.batch : undefined,
+  };
   const needsItem = facts.type === 'shortage' || facts.category === 'food-safety';
   const missing = [
     !facts.storeId && 'store',
