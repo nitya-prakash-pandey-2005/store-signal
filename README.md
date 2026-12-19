@@ -49,7 +49,7 @@ The help and the warning signs are already in the chain. They are just not conne
 | Transfers | Tracks each request until the receiving store confirms |
 | Store problems | Joins matching tickets from several stores into one incident |
 | Chain alerts | Head office approves a message and every open store confirms it |
-| Hiring | Plans interviews, then tracks onboarding until the person is ready to work |
+| Hiring | Plans interviews, then tracks onboarding until the person is ready to work. A hired person gets a first week plan in Confluence |
 | Maintenance | Shows when each machine had its last service, books the next visit and creates its ticket |
 | Calendar | Shows interviews and service visits, adds them to Google Calendar and creates a Meet link for each online interview |
 | Store directory | Shows the stock, manager and status of each store |
@@ -72,12 +72,12 @@ People talk to one agent, **Store Signal**. Its instructions group the 24 action
 
 | Job | Example | What it can do |
 | --- | --- | --- |
-| What to do now | "What do I have to do now?" | Lists your tasks, shows what is stuck and explains tickets and stores |
+| What to do now | "What do I have to do now?" | Answers for your role: a manager hears about their own store, head office hears about the whole chain. Also shows what is stuck and explains tickets |
 | A store needs something | "Lincoln Park needs 5 lb of beef by 6 PM" | Finds nearby help, opens requests, replies to them, settles them and updates stock |
 | Something is wrong | "The beef smells sour" | Reports and closes problems, gives the first steps and asks for a replacement |
 | Alerts and reports | "Prepare an alert for the most serious incident" | Drafts and sends alerts, confirms them, finds patterns and publishes reports |
 | Machines and calendar | "Which machines need a service soon?" | Shows the calendar, books maintenance and marks it as done |
-| Hiring | "Add a cook candidate for Wicker Park" | Adds candidates, plans interviews with a Meet link and tracks onboarding |
+| Hiring | "Add a cook candidate for Wicker Park" | Adds candidates, plans interviews with a Meet link, tracks onboarding and gives the link of the first week plan |
 
 The agent answers questions from the company guides in Confluence and gives the link. It can only do what the person in the chat is allowed to do. An alert is always shown as a draft first.
 
@@ -252,7 +252,7 @@ Every document has a version number. A write only succeeds if nobody changed the
 - **Only people who run a store can report from the app.** A manager reports for their own store and sees only their own report there.
 - **Photos and messages are data.** AI may only answer from a fixed list, and the app checks the answer again.
 - **Unclear messages stop.** If a message is not about a store, the app asks the person and lets them cancel. No other store is contacted.
-- **Candidate details are limited.** The Hiring page shows them only to the store's manager and head office. Hiring tickets can also be seen by people who can open the Jira project.
+- **Candidate details are limited.** The Hiring page shows them only to the store's manager and head office. Hiring tickets can also be seen by people who can open the Jira project. The first week plan in Confluence shows the role and the store, but never the person's name.
 
 Anyone who can create a ticket in the service project can ask for help for any store. The giving store still has to accept.
 
