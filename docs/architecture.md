@@ -59,4 +59,4 @@ A request can be cancelled at any point before it is sent.
 
 **Guides and rules share one source.** The Confluence guides are built from the same steps and severity levels that the app uses. People can edit the pages later, and the app never overwrites them.
 
-**Three agents, one set of rules.** Each Rovo agent has a small set of actions for its job. The actions call the same services as the pages, so permissions are checked in one place.
+**One agent, one set of rules.** People should not have to choose between agents, so one Rovo agent has every action. Its instructions group the actions by job. The actions call the same services as the pages, so permissions are checked in one place.

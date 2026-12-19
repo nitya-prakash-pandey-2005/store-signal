@@ -60,23 +60,26 @@ People can use it in seven places:
 | --- | --- |
 | What happened? (top of the app) | Store managers on a phone. One photo, voice note or line of text becomes a ticket |
 | Service project (portal or email) | Store teams who want to send a photo, a voice note or a message |
-| Rovo agents | Asking, reporting, planning and deciding in chat |
+| Rovo agent | Asking, reporting, planning and deciding in chat |
 | Confluence | Company guides, incident reviews and operations reports |
 | Ticket panel | Accepting, sending and receiving from the ticket |
 | Head office page | Seeing and managing the whole chain |
 | Dashboard gadget | A quick view on any Jira dashboard |
 
-### Three Rovo agents
+### One Rovo agent for everything
 
-Agents choose better when each one has a clear job, so the work is split between three.
+People talk to one agent, **Store Signal**. Its instructions group the 24 actions into six jobs. It decides on the job first, which helps it choose the right action.
 
-| Agent | Example | What it can do |
+| Job | Example | What it can do |
 | --- | --- | --- |
-| Store Signal | "What do I have to do now?" | Lists your tasks, reports shortages and problems, replies to requests, asks for replacements and explains tickets |
-| Store Signal Head Office | "Prepare an alert for the most serious incident" | Shows what is stuck, drafts and sends alerts, settles requests, closes problems, finds patterns and publishes reports |
-| Store Signal Planner | "Which machines need a service soon?" | Shows the calendar, books maintenance, adds candidates, plans interviews and tracks onboarding |
+| What to do now | "What do I have to do now?" | Lists your tasks, shows what is stuck and explains tickets and stores |
+| A store needs something | "Lincoln Park needs 5 lb of beef by 6 PM" | Finds nearby help, opens requests, replies to them, settles them and updates stock |
+| Something is wrong | "The beef smells sour" | Reports and closes problems, gives the first steps and asks for a replacement |
+| Alerts and reports | "Prepare an alert for the most serious incident" | Drafts and sends alerts, confirms them, finds patterns and publishes reports |
+| Machines and calendar | "Which machines need a service soon?" | Shows the calendar, books maintenance and marks it as done |
+| Hiring | "Add a cook candidate for Wicker Park" | Adds candidates, plans interviews with a Meet link and tracks onboarding |
 
-All three answer questions from the company guides in Confluence and give the link. An agent can only do what the person in the chat is allowed to do. An alert is always shown as a draft first.
+The agent answers questions from the company guides in Confluence and gives the link. It can only do what the person in the chat is allowed to do. An alert is always shown as a draft first.
 
 Eight of the 24 actions are also MCP tools, so other AI assistants can find help, read guides, check the calendar and report work.
 
@@ -156,7 +159,7 @@ The code has four layers. The domain rules import nothing from the other three, 
 | Backend | Forge functions on Node.js 22 |
 | Head office page | Forge Custom UI with React 18 and Vite |
 | Gadget and ticket panel | Forge UI Kit |
-| Chat | 3 Rovo agents with 24 actions, 8 of them also as MCP tools |
+| Chat | 1 Rovo agent with 24 actions, 8 of them also as MCP tools |
 | Company guides | Confluence pages |
 | Storage | Forge custom entity store |
 | AI reading (optional) | Gemini reads photos, voice notes and text |

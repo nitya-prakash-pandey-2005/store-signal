@@ -44,7 +44,7 @@ export function Guides() {
   return (
     <>
       <div className="section-head section-gap"><h2>Company guides in Confluence</h2></div>
-      <p className="row-meta">Sample guides for food safety, machines, payments, hiring and more. The app links the right guide on each ticket, and the Rovo agents answer from them.</p>
+      <p className="row-meta">Sample guides for food safety, machines, payments, hiring and more. The app links the right guide on each ticket, and the Rovo agent answers from them.</p>
       <div aria-live="polite">
         {error && <p className="notice notice-error">{error}</p>}
         {progress && <p className="guides-progress"><span className="spinner" aria-hidden="true" />{progress}</p>}
