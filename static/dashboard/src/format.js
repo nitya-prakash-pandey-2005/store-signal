@@ -23,3 +23,6 @@ function duration(ms) {
 
 export const deadline = (due, now = Date.now()) =>
   due <= now ? `Overdue by ${duration(now - due)}` : `Due in ${duration(due - now)}`;
+
+/** How long something has been open. */
+export const elapsed = (time, now = Date.now()) => duration(now - time);

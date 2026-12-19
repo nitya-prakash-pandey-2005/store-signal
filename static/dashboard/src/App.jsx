@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { OPERATIONS, findOperation } from '../../../src/domain/operations.js';
-import { buildQueue, countByLevel } from '../../../src/domain/queue.js';
+import { buildQueue, countByLevel, levelsByStore } from '../../../src/domain/queue.js';
 import { call } from './api.js';
 import { Balances } from './Balances.jsx';
 import { Calendar } from './Calendar.jsx';
 import { ProblemForm, ShortageForm } from './Forms.jsx';
 import { Hiring } from './Hiring.jsx';
 import { Home } from './Home.jsx';
-import { NetworkMap, levelsByStore } from './NetworkMap.jsx';
+import { StoreMap } from './map/StoreMap.jsx';
 import { Queue } from './Queue.jsx';
 import { QuickReport } from './QuickReport.jsx';
 import { Settings } from './Settings.jsx';
@@ -89,8 +89,8 @@ function Dashboard({ projectKey }) {
               <div className="queue"><Queue queue={shown} operation={operation} level={level} {...common} /></div>
               <aside className="panel map-side" aria-label="Store map">
                 <h2>Stores</h2>
-                <NetworkMap network={network} storeLevels={storeLevels} onSelect={openStore} />
-                <p className="row-meta">Lines show transfers between stores. Choose a store to open it.</p>
+                <StoreMap network={network} queue={shown} onStore={openStore} main={false} />
+                <p className="row-meta">Dashed lines show help between stores.</p>
               </aside>
             </div>
           </>

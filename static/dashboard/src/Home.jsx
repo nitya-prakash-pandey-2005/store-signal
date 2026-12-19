@@ -6,7 +6,7 @@ import { OPERATIONS, findOperation } from '../../../src/domain/operations.js';
 import { openTicket } from './api.js';
 import { ago } from './format.js';
 import { Icon } from './icons.jsx';
-import { NetworkMap } from './NetworkMap.jsx';
+import { StoreMap, mapHint } from './map/StoreMap.jsx';
 
 function Today({ network, queue, onQueue, onStores }) {
   const now = Date.now();
@@ -40,6 +40,7 @@ function Operation({ icon, name, about, count, unit, onOpen }) {
 /** The everyday view. A banner appears only when something is critical. */
 export function Home({ network, queue, storeLevels, onQueue, onCritical, onStores, onHiring, onStore }) {
   const critical = queue.filter((q) => q.severity === 'critical').length;
+  const busyStores = storeLevels.size;
   const events = recentActivity(network);
   return (
     <>
@@ -60,24 +61,28 @@ export function Home({ network, queue, storeLevels, onQueue, onCritical, onStore
           <Operation icon="directory" name="Store directory" about="Stock, manager and status of each store" count={network.stores.length} unit="stores" onOpen={onStores} />
         </ul>
       </section>
-      <div className="home-columns">
-        <section className="panel" aria-labelledby="map-title">
-          <h2 id="map-title">All stores</h2>
-          <NetworkMap network={network} storeLevels={storeLevels} onSelect={onStore} />
-        </section>
-        <section className="panel" aria-labelledby="activity">
-          <h2 id="activity">Latest activity</h2>
-          {!events.length && <p className="empty">Nothing has happened yet. Requests and transfers appear here.</p>}
-          <ul className="feed">
-            {events.map((e) => (
-              <li key={e.id}>
-                <p>{e.text}</p>
-                <p className="row-meta"><button className="link" onClick={() => openTicket(e.issueKey)}>{e.issueKey}</button><span>{ago(e.at)}</span></p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <section className="panel map-panel" aria-labelledby="map-title">
+        <div className="map-head">
+          <div>
+            <h2 id="map-title">All stores</h2>
+            <p className="row-meta">{busyStores ? `${busyStores} of ${network.stores.length} stores need attention` : `All ${network.stores.length} stores are fine`}</p>
+          </div>
+          <p className="row-meta">{mapHint}</p>
+        </div>
+        <StoreMap network={network} queue={queue} onStore={onStore} />
+      </section>
+      <section className="panel activity" aria-labelledby="activity">
+        <h2 id="activity">Latest activity</h2>
+        {!events.length && <p className="empty">Nothing has happened yet. Requests and transfers appear here.</p>}
+        <ul className="feed">
+          {events.map((e) => (
+            <li key={e.id}>
+              <p>{e.text}</p>
+              <p className="row-meta"><button className="link" onClick={() => openTicket(e.issueKey)}>{e.issueKey}</button><span>{ago(e.at)}</span></p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
