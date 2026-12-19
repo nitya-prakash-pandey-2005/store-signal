@@ -116,7 +116,7 @@ The code has four layers. The domain rules import nothing from the other three, 
 | Handlers | `src/handlers` | Receive events, Rovo actions, page calls and the timer |
 | Services | `src/services` | Run one complete flow, such as a transfer or an incident |
 | Domain | `src/domain` | Hold every business rule, with no Forge code |
-| Adapters | `src/adapters` | Talk to Forge storage, Jira and OpenAI |
+| Adapters | `src/adapters` | Talk to Forge storage, Jira and Gemini |
 
 `src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site.
 
@@ -129,7 +129,7 @@ The code has four layers. The domain rules import nothing from the other three, 
 | Gadget and ticket panel | Forge UI Kit |
 | Chat | Rovo agent with 8 actions, 4 of them also as MCP tools |
 | Storage | Forge custom entity store |
-| AI reading (optional) | OpenAI Responses API and speech to text |
+| AI reading (optional) | Gemini reads photos, voice notes and text |
 
 More detail about the design choices is in [docs/architecture.md](docs/architecture.md).
 
@@ -222,11 +222,13 @@ Anyone who can create a ticket in the service project can ask for help for any s
 | `read:jira-work` | Read new tickets, replies and attachments |
 | `write:jira-work` | Create, update, link and close tickets, and attach photos and voice notes |
 | `read:jira-user` | Find and name managers and interviewers |
-| `https://api.openai.com` | Read photos, voice notes and unclear messages |
+| `https://generativelanguage.googleapis.com` | Read photos, voice notes and unclear messages |
 
 ### What leaves Atlassian
 
-Nothing is sent to OpenAI until you add an API key. After that, a ticket with a photo, a voice note or an unclear message sends its text, up to 3 photos and up to 3 voice notes. The app asks OpenAI not to store its answers to messages and photos. Data on the Hiring page is never sent.
+Nothing is sent to Google until you add a Gemini API key. After that, a ticket with a photo, a voice note or an unclear message sends its text, up to 3 photos and up to 3 voice notes. The app asks Google not to store the requests for later use. Data on the Hiring page is never sent.
+
+**On Gemini's free plan, Google can use what you send to improve its products.** Use sample photos and voices with a free key, and a paid key for a real store.
 
 ## Try it without Jira
 
@@ -261,10 +263,10 @@ You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/get
    forge install
    ```
 
-3. Add an OpenAI API key if you want photos, voice notes and unclear messages to be read. Deploy again after you change it.
+3. Create a [Gemini API key](https://aistudio.google.com/apikey) if you want photos, voice notes and unclear messages to be read. Deploy again after you change it.
 
    ```sh
-   forge variables set --encrypt OPENAI_API_KEY
+   forge variables set --encrypt GEMINI_API_KEY
    forge deploy
    ```
 
@@ -275,11 +277,10 @@ You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/get
 
 | Variable | Needed | Default |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | Only for AI reading | None |
-| `OPENAI_MODEL` | No | `gpt-6.1-terra` |
-| `OPENAI_SPEECH_MODEL` | No | `gpt-transcribe` |
+| `GEMINI_API_KEY` | Only for AI reading | None |
+| `GEMINI_MODEL` | No | `gemini-3.8-flash` |
 
-Without a key, the app still understands simple messages. For anything else, it asks for the missing details.
+If this model is busy or its free limit is reached, the app tries `gemini-3.5-flash-lite` once. Without a key, the app still understands simple messages. For anything else, it asks for the missing details.
 
 ### A quick tour
 
@@ -303,7 +304,7 @@ The same checks are set up in GitHub Actions for every push to `main` and every 
 src/
   domain/      Business rules
   services/    Complete flows
-  adapters/    Forge storage, Jira and OpenAI
+  adapters/    Forge storage, Jira and Gemini
   handlers/    Entry points
   frontend/    Gadget and ticket panel
   data/        Sample stores
@@ -319,7 +320,7 @@ To change a rule, start in `src/domain`. For example, severity levels are in `se
 
 ## Project status and limits
 
-- The automated tests use in-memory storage and test versions of Jira and OpenAI. A full test on a live Jira site and with a real OpenAI key is the next step.
+- The automated tests use in-memory storage and test versions of Jira and Gemini. A full test on a live Jira site and with a real Gemini key is the next step.
 - Brightfork Burgers is an invented chain. Its stores, stock and costs are made up for the demo.
 - Stock levels come from manual counts. No POS is connected yet.
 - Moving orders reserves capacity and tracks the work. It does not change orders in delivery apps.

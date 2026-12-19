@@ -10,7 +10,7 @@ The editable source of this image is [architecture.svg](images/architecture.svg)
 | --- | --- |
 | `src/domain` | Rules with no Forge code, such as matching and safety holds |
 | `src/services` | Complete flows that use the rules, storage and Jira |
-| `src/adapters` | Forge storage, the Jira REST API and OpenAI |
+| `src/adapters` | Forge storage, the Jira REST API and Gemini |
 | `src/handlers` | Entry points for Rovo, triggers, the timer and the pages |
 | `static/dashboard` | The head office page |
 
@@ -24,7 +24,7 @@ The editable source of this image is [architecture.svg](images/architecture.svg)
 
 **Two people can act at once.** Documents have a version number. A write fails and retries if someone else changed the document, so the same stock cannot be promised twice.
 
-**AI reads, code checks.** OpenAI reads photos, voice notes and unclear messages, and must answer in a fixed format. The app checks every value again and drops anything unknown. Text in a photo or message cannot trigger an action. Clear messages use a small parser and no AI.
+**AI reads, code checks.** Gemini reads photos, voice notes and unclear messages, and must answer in a fixed format. The app checks every value again and drops anything unknown. Text in a photo or message cannot trigger an action. Clear messages use a small parser and no AI.
 
 **Slow work waits in a queue.** A Jira event must finish quickly. It only adds the ticket to a queue, and a consumer with a longer time limit reads the photo or voice note.
 

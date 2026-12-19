@@ -100,7 +100,7 @@
 <text x="1314.0" y="1021" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">voice notes and</text>
 <text x="1314.0" y="1042" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">unclear messages</text>
 <rect x="1140" y="1142" width="324" height="106" rx="8" fill="#fff" stroke="#52525b" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="1158" y="1173" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">OpenAI API</text>
+<text x="1158" y="1173" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Gemini API</text>
 <text x="1158" y="1199" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Optional. Reads text, photos</text>
 <text x="1158" y="1222" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">and voice notes</text>
 <text x="60" y="1173" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Dashed line and box: outside Atlassian, used only when an API key is set</text></svg>
