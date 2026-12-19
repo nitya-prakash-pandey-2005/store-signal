@@ -1,5 +1,5 @@
 import { inMiles } from '../domain/geo.js';
-import ForgeReconciler, { Button, ButtonGroup, Inline, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, { Button, ButtonGroup, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { suggestedAlert } from '../domain/alerts.js';
 import { describeAmount, findItem, withUnit } from '../domain/catalogue.js';
@@ -95,6 +95,7 @@ function Panel() {
     <Stack space="space.150">
       {error && <SectionMessage appearance="warning"><Text>{error}</Text></SectionMessage>}
       {!ticket && !error && <Spinner label="Loading" />}
+      {ticket?.guide && <Text>Guide: <Link href={ticket.guide.url} openNewTab>{ticket.guide.title}</Link></Text>}
       {level && <Text>Severity: {SEVERITY[level].name}. Solve within {SEVERITY[level].targetText}.</Text>}
       {ticket?.request && <Transfer request={ticket.request} stores={ticket.stores} busy={busy} act={act} />}
       {ticket?.incident && (

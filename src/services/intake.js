@@ -16,7 +16,7 @@ const MAX_ROUNDS = 6;
 const STALE_MS = 5 * 60 * 1000;
 
 /** Turns a photo, a voice note or a short message into a complete ticket. */
-export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
+export function createIntake(ctx, { transfers, incidents, guides, tickets, reader }) {
   const { repository, jira, now } = ctx;
 
   /**
@@ -136,11 +136,13 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
       labels: ['store-signal', `severity-${result.severity}`, `store-${storeId}`],
       severity: result.severity,
     });
+    const guide = isProblem ? await guides?.forProblem(category) : null;
     let help = [];
     if (isProblem) {
       help = itemKey ? await incidents.nearbyHelp(storeId, itemKey) : [];
       await jira.note(issueKey, [
         { title: 'Next steps', lines: stepsFor(category) },
+        ...(guide ? [{ title: 'Company guide', lines: [{ text: guide.title, url: guide.url }] }] : []),
         { title: 'Safe replacement nearby', lines: help.map((h) => `${h.name}: ${h.spare} ${item.unit} spare, ${inMiles(h.distanceKm)} away`) },
       ]);
     }
@@ -151,6 +153,7 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
       asked: donor && { name: donor.name, distanceKm: result.distanceKm },
       chainWide: Boolean(result.incidentId),
       steps: isProblem ? stepsFor(category) : [],
+      guide: guide ?? null,
       help: help.map(({ name, spare, distanceKm }) => ({ name, spare: withUnit(spare, item.unit), distanceKm })),
     };
   }
