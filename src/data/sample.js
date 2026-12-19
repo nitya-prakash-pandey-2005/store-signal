@@ -175,3 +175,14 @@ export function sampleStock(stores = sampleStores()) {
     ),
   }));
 }
+
+/** Invented service dates, so the calendar shows machines in every state. */
+export function sampleServices(now) {
+  return sampleStores().flatMap(({ id }, i) =>
+    ['fryer', 'grill'].map((machine, m) => ({
+      id: `${id}.${machine}`, storeId: id, machine, history: [], updatedAt: now,
+      // Most machines are fine. A few are due soon or late.
+      lastAt: now - (5 + ((i * 7 + m * 31) % 68) + (i % 23 === 0 ? 45 : 0)) * 86_400_000,
+    })),
+  );
+}

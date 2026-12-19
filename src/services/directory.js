@@ -54,8 +54,8 @@ export function createDirectory(ctx) {
 
   /** Everything the head office page shows, in one call. */
   async function overview(actor) {
-    const [stores, stock, requests, reports, incidents, hires] = await Promise.all(
-      ['store', 'stock', 'request', 'report', 'incident', 'hire'].map((kind) => repository.list(kind)),
+    const [stores, stock, requests, reports, incidents, hires, services] = await Promise.all(
+      ['store', 'stock', 'request', 'report', 'incident', 'hire', 'service'].map((kind) => repository.list(kind)),
     );
     const mine = new Set(stores.filter((s) => canActFor(actor, s)).map((s) => s.id));
     const newestFirst = (a, b) => b.createdAt - a.createdAt;
@@ -69,6 +69,7 @@ export function createDirectory(ctx) {
       reports: reports.sort(newestFirst),
       incidents: incidents.sort(newestFirst).map((i) => ({ ...i, pending: storesPending(i) })),
       hires: hires.filter((h) => mine.has(h.storeId)).sort(newestFirst),
+      services: services.filter((s) => mine.has(s.storeId)),
       holds: holdsFromReports(reports),
       isHeadOffice: Boolean(actor?.isHeadOffice),
     };
