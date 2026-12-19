@@ -2,12 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRepository } from '../src/adapters/repository.js';
 
-/** Storage double that enforces the version condition like the real service. */
+/** Forge rejects an integer attribute that does not fit in 32 bits. */
+const checkTypes = (value) => {
+  for (const name of ['version', 'changedAt']) {
+    if ((value[name] | 0) !== value[name]) throw new Error(`INVALID_TYPE ${name}`);
+  }
+};
+
+/** Storage double that enforces types and the version condition like the real service. */
 function fakeStorage({ beforeWrite = () => {} } = {}) {
   const data = new Map();
   const entity = {
     get: async (key) => structuredClone(data.get(key)),
     set: async (key, value) => {
+      checkTypes(value);
       if (data.has(key)) throw new Error('KEY_EXISTS');
       data.set(key, value);
     },
@@ -23,6 +31,7 @@ function fakeStorage({ beforeWrite = () => {} } = {}) {
           return this;
         },
         async execute() {
+          checkTypes(write.value);
           beforeWrite(data);
           const version = data.get(write.key)?.version ?? 0;
           if (write.value.version !== version + 1) throw new Error('CONDITION_FAILED');
@@ -39,7 +48,7 @@ test('retries when another user changed the document first', async () => {
     beforeWrite: (data) => {
       if (interfered) return;
       interfered = true;
-      data.set('stock:a', { kind: 'stock', version: 2, body: { n: 10 } });
+      data.set('stock:a', { kind: 'stock', version: 2, changedAt: 1, body: { n: 10 } });
     },
   });
   const repo = createRepository(storage);
@@ -58,7 +67,7 @@ test('does not retry when storage itself fails', async () => {
 
 test('saves many documents in groups of 25 and reports failures', async () => {
   const sizes = [];
-  const batchSet = async (items) => { sizes.push(items.length); return { failedKeys: [] }; };
+  const batchSet = async (items) => { items.forEach((i) => checkTypes(i.value)); sizes.push(items.length); return { failedKeys: [] }; };
   const entries = Array.from({ length: 60 }, (_, i) => [`s${i}`, { n: i }]);
   await createRepository({ entity: () => ({}), batchSet }).createMany('store', entries);
   assert.deepEqual(sizes, [25, 25, 10]);

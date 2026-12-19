@@ -3,7 +3,8 @@ import { Filter, FilterConditions, kvs } from '@forge/kvs';
 const ENTITY = 'doc';
 const MAX_ATTEMPTS = 5;
 const keyOf = (kind, id) => `${kind}:${id}`;
-const wrap = (kind, body, version) => ({ kind, version, changedAt: Date.now(), body });
+/** Forge integers hold 32 bits, which is too small for milliseconds. So `changedAt` is in seconds. */
+const wrap = (kind, body, version) => ({ kind, version, changedAt: Math.floor(Date.now() / 1000), body });
 
 /**
  * Forge storage with optimistic locking. Every document has a version, and a
