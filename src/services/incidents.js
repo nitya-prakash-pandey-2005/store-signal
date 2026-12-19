@@ -7,7 +7,7 @@ import { CATEGORIES, isCategory } from '../domain/problems.js';
 import { SEVERITY } from '../domain/severity.js';
 import { managersOf } from './network.js';
 
-export function createIncidents(ctx, transfers) {
+export function createIncidents(ctx, transfers, guides) {
   const { repository, jira, now } = ctx;
 
   /** Adds a report to an open incident, or starts one when enough stores agree. */
@@ -112,8 +112,16 @@ export function createIncidents(ctx, transfers) {
       const report = await repository.update('report', reportId, (r) => ({ ...r, status: 'RESOLVED', updatedAt: now() }));
       await jira.close(report.issueKey);
     }
+    let review = null;
+    try {
+      review = await guides?.writeReview(incident);
+      if (review?.url) await jira.note(incident.issueKey, [{ title: 'Incident review', lines: [{ text: review.title, url: review.url }] }]);
+    } catch (error) {
+      // The incident is solved. A missing review page must not open it again.
+      console.error('Incident review failed', error.message);
+    }
     await jira.close(incident.issueKey);
-    return incident;
+    return { ...incident, review: review?.url ?? null };
   }
 
   /** The nearest stores with safe stock of an item. */

@@ -55,7 +55,7 @@ export const noteBody = (parts) => ({
     .filter(({ lines }) => lines.length)
     .flatMap(({ title, lines }) => [
       paragraph({ ...text(title), marks: [{ type: 'strong' }] }),
-      { type: 'bulletList', content: lines.map((line) => ({ type: 'listItem', content: [paragraph(text(line))] })) },
+      { type: 'bulletList', content: lines.map((line) => ({ type: 'listItem', content: [paragraph(line.url ? { ...text(line.text), marks: [{ type: 'link', attrs: { href: line.url } }] } : text(line))] })) },
     ]),
 });
 
