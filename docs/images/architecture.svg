@@ -16,7 +16,7 @@
 <text x="114" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Photos and voice notes attached</text>
 <rect x="444" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
 <text x="462" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">3 Rovo agents</text>
-<text x="462" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">23 actions</text>
+<text x="462" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">24 actions</text>
 <text x="462" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">8 of them also as MCP tools</text>
 <rect x="792" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
 <text x="810" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira pages</text>
@@ -79,8 +79,8 @@
 <text x="810" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">guides and reports</text>
 <rect x="1140" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
 <text x="1158" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">AI reader</text>
-<text x="1158" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Answers in a fixed format.</text>
-<text x="1158" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">The app checks them again</text>
+<text x="1158" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">AI answers are checked again.</text>
+<text x="1158" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Events go to your calendar</text>
 <path d="M258.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M606.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
 <path d="M954.0 686V721" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)"/>
@@ -96,11 +96,11 @@
 <path d="M606.0 833V963" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
 <path d="M954.0 833V963" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
 <path d="M1302.0 833V1139" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)" stroke-dasharray="6 5"/>
-<text x="1314.0" y="1000" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">Only for photos,</text>
-<text x="1314.0" y="1021" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">voice notes and</text>
-<text x="1314.0" y="1042" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">unclear messages</text>
+<text x="1314.0" y="1000" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">Photos, voice notes,</text>
+<text x="1314.0" y="1021" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">unclear messages,</text>
+<text x="1314.0" y="1042" font-size="15" font-weight="400" fill="#52525b" text-anchor="start">calendar events</text>
 <rect x="1140" y="1142" width="324" height="106" rx="8" fill="#fff" stroke="#52525b" stroke-width="1.5" stroke-dasharray="6 5"/>
-<text x="1158" y="1173" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Gemini API</text>
-<text x="1158" y="1199" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Optional. Reads text, photos</text>
-<text x="1158" y="1222" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">and voice notes</text>
-<text x="60" y="1173" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Dashed line and box: outside Atlassian, used only when an API key is set</text></svg>
+<text x="1158" y="1173" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Google services</text>
+<text x="1158" y="1199" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Gemini reads photos and voice.</text>
+<text x="1158" y="1222" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Calendar and Meet for interviews</text>
+<text x="60" y="1173" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Dashed line and box: outside Atlassian, used only when it is set up</text></svg>

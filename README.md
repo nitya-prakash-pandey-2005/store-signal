@@ -51,7 +51,7 @@ The help and the warning signs are already in the chain. They are just not conne
 | Chain alerts | Head office approves a message and every open store confirms it |
 | Hiring | Plans interviews, then tracks onboarding until the person is ready to work |
 | Maintenance | Shows when each machine had its last service, books the next visit and creates its ticket |
-| Calendar | Shows interviews and service visits, with a button that fills in a Google Calendar event |
+| Calendar | Shows interviews and service visits, adds them to Google Calendar and creates a Meet link for each online interview |
 | Store directory | Shows the stock, manager and status of each store |
 
 People can use it in seven places:
@@ -78,7 +78,7 @@ Agents choose better when each one has a clear job, so the work is split between
 
 All three answer questions from the company guides in Confluence and give the link. An agent can only do what the person in the chat is allowed to do. An alert is always shown as a draft first.
 
-Eight of the 23 actions are also MCP tools, so other AI assistants can find help, read guides, check the calendar and report work.
+Eight of the 24 actions are also MCP tools, so other AI assistants can find help, read guides, check the calendar and report work.
 
 ### Company guides in Confluence
 
@@ -156,7 +156,7 @@ The code has four layers. The domain rules import nothing from the other three, 
 | Backend | Forge functions on Node.js 22 |
 | Head office page | Forge Custom UI with React 18 and Vite |
 | Gadget and ticket panel | Forge UI Kit |
-| Chat | 3 Rovo agents with 23 actions, 8 of them also as MCP tools |
+| Chat | 3 Rovo agents with 24 actions, 8 of them also as MCP tools |
 | Company guides | Confluence pages |
 | Storage | Forge custom entity store |
 | AI reading (optional) | Gemini reads photos, voice notes and text |
@@ -256,12 +256,15 @@ Anyone who can create a ticket in the service project can ask for help for any s
 | `search:confluence` | Find the right guide, with the rights of the person who asks |
 | `read:jira-user` | Find and name managers and interviewers |
 | `https://generativelanguage.googleapis.com` | Read photos, voice notes and unclear messages |
+| `www.googleapis.com`, `accounts.google.com`, `oauth2.googleapis.com` | Sign in to Google and save events in the user's own calendar |
 
 ### What leaves Atlassian
 
 Nothing is sent to Google until you add a Gemini API key. After that, a ticket with a photo, a voice note or an unclear message sends its text, up to 3 photos and up to 3 voice notes. The app asks Google not to store the requests for later use. Data on the Hiring page is never sent.
 
 **On Gemini's free plan, Google can use what you send to improve its products.** Use sample photos and voices with a free key, and a paid key for a real store.
+
+Google Calendar is separate and optional. When a person connects it, the app sends the title, time, store and ticket number of an event, and the candidate's email if someone enters it. The app does not save that email. Forge keeps the Google sign-in.
 
 ## Try it without Jira
 
@@ -316,6 +319,19 @@ You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/get
 
 If this model is busy or its free limit is reached, the app tries `gemini-3.5-flash-lite` once. Without a key, the app still understands simple messages. For anything else, it asks for the missing details.
 
+### Google Calendar and Meet
+
+1. In Google Cloud, turn on the Google Calendar API and create an OAuth client of type **Web application**.
+2. Add the redirect address `https://id.atlassian.com/outboundAuth/finish`.
+3. Put your client ID in `manifest.yml` under `providers`.
+4. Deploy, then store the client secret and install the update.
+
+   ```sh
+   forge deploy
+   forge providers configure google
+   forge install --upgrade
+   ```
+
 ### A quick tour
 
 1. On a phone, open **Apps > Store Signal**, choose a store and tap **Take a photo** or **Speak**.
@@ -358,7 +374,7 @@ To change a rule, start in `src/domain`. For example, severity levels are in `se
 - Brightfork Burgers is an invented chain. Its stores, stock and costs are made up for the demo.
 - Stock levels come from manual counts. No POS is connected yet.
 - Moving orders reserves capacity and tracks the work. It does not change orders in delivery apps.
-- The Google Calendar button opens a filled-in event. The app does not read or change anyone's calendar.
+- Google sign-in works only for test users until Google has checked the app. Everyone else can use **Without sign-in**, which opens a filled-in event.
 - The service dates in the demo are invented.
 - Distances are straight lines, not driving routes.
 - The app's own pages are in English. Messages can be in other languages when AI reading is on.
