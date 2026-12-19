@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
 import { isJiraAdmin, listIssueTypes, listProjects, searchUsers, userName } from '../adapters/jira.js';
-import { actorFor, directory, findSettings, hiring, incidents, quick, repository, transfers } from '../container.js';
+import { actorFor, directory, findSettings, guides, hiring, incidents, maintenance, quick, repository, transfers } from '../container.js';
 import { DomainError, forbidden, invalid } from '../domain/errors.js';
 import { requireHeadOffice } from '../domain/policy.js';
 import { createSetup } from '../services/setup.js';
@@ -57,6 +57,13 @@ defineFor('addQuickFile', (input, actor) => quick.addFile(input, actor));
 defineFor('sendQuickReport', ({ issueKey }, actor) => quick.send(issueKey, actor));
 defineFor('answerQuickReport', (input, actor) => quick.answer(input, actor));
 defineFor('getQuickReport', ({ issueKey }, actor) => quick.status(issueKey, actor));
+defineFor('getGuides', () => guides.status());
+defineFor('getSpaces', (_, actor) => guides.spaces(actor));
+defineFor('startGuides', (input, actor) => guides.start(input, actor));
+defineFor('addGuide', (input, actor) => guides.add(input, actor));
+defineFor('bookService', (input, actor) => maintenance.book(input, actor));
+defineFor('loadSampleServices', (_, actor) => maintenance.loadSample(actor));
+defineFor('finishService', (input, actor) => maintenance.finish(input, actor));
 defineFor('startHiring', (input, actor) => hiring.start(input, actor));
 defineFor('planInterview', async ({ id, startsAt, accountId }, actor) => {
   if (!accountId) throw invalid('Choose who will do the interview.');
@@ -91,6 +98,7 @@ define('getTicket', async (_, { accountId, extension }) => {
     request: view.requests.find(mine) ?? null,
     incident: view.incidents.find(mine) ?? null,
     report,
+    guide: await guides.forProblem((report ?? view.incidents.find(mine))?.category),
     reportIncident: view.incidents.find((i) => i.id === report?.incidentId) ?? null,
     help: report?.itemKey && report.status === 'OPEN' ? await incidents.nearbyHelp(report.storeId, report.itemKey) : [],
     isHeadOffice: view.isHeadOffice,
