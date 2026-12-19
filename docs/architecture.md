@@ -26,6 +26,8 @@ The editable source of this image is [architecture.svg](images/architecture.svg)
 
 **AI reads, code checks.** OpenAI reads photos, voice notes and unclear messages, and must answer in a fixed format. The app checks every value again and drops anything unknown. Text in a photo or message cannot trigger an action. Clear messages use a small parser and no AI.
 
+**Slow work waits in a queue.** A Jira event must finish quickly. It only adds the ticket to a queue, and a consumer with a longer time limit reads the photo or voice note.
+
 **Written details win.** If the text and the photo disagree, the app uses what the person wrote.
 
 **Severity follows facts.** It comes from the type of problem and the stock that is left. People can only say that a store cannot serve customers, which makes the work critical.

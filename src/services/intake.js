@@ -11,7 +11,8 @@ const ASK = {
   quantity: 'How much do you need?',
 };
 const MAX_ROUNDS = 6;
-const STALE_MS = 2 * 60 * 1000;
+// Longer than the time limit of the queue function, so two runs never work on one ticket.
+const STALE_MS = 5 * 60 * 1000;
 
 /** Turns a photo, a voice note or a short message into a complete ticket. */
 export function createIntake(ctx, { transfers, incidents, tickets, reader }) {

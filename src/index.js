@@ -1,5 +1,5 @@
 export { handler as resolver } from './handlers/resolver.js';
-export { onIssueCreated, onTicketUpdated } from './handlers/events.js';
+export { onIssueCreated, onTicketUpdated, readQueuedTicket } from './handlers/events.js';
 export { runChecks } from './handlers/schedule.js';
 export {
   confirmAlert,

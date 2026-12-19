@@ -147,6 +147,7 @@ flowchart TD
 - A clear message like `Lincoln Park needs 5 lb beef` uses no AI.
 - AI must answer in a fixed format. The app checks each value again and drops anything it does not know.
 - Written details win when the text and the photo disagree.
+- Reading runs in a background queue, because photos and voice notes can take longer than a Jira event may run.
 - Two events for the same ticket cannot create two requests, because only one run can claim a ticket.
 
 ### Finding the best store
@@ -244,7 +245,7 @@ You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/get
 
    ```sh
    forge login
-   forge register
+   forge register   # only once, to create your own copy of the app
    forge deploy
    forge install
    ```
