@@ -18,7 +18,7 @@ Built with Atlassian Forge, Jira Service Management and Rovo for Codegeist 2026.
 - [How the main parts work](#how-the-main-parts-work)
 - [Security and privacy](#security-and-privacy)
 - [Try it without Jira](#try-it-without-jira)
-- [Install it in Jira](#install-it-in-jira)
+- [Install it in Jira and Confluence](#install-it-in-jira-and-confluence)
 - [Development](#development)
 - [Project status and limits](#project-status-and-limits)
 
@@ -50,20 +50,43 @@ The help and the warning signs are already in the chain. They are just not conne
 | Store problems | Joins matching tickets from several stores into one incident |
 | Chain alerts | Head office approves a message and every open store confirms it |
 | Hiring | Plans interviews, then tracks onboarding until the person is ready to work |
+| Maintenance | Shows when each machine had its last service, books the next visit and creates its ticket |
+| Calendar | Shows interviews and service visits, with a button that fills in a Google Calendar event |
 | Store directory | Shows the stock, manager and status of each store |
 
-People can use it in six places:
+People can use it in seven places:
 
 | Place | Best for |
 | --- | --- |
 | What happened? (top of the app) | Store managers on a phone. One photo, voice note or line of text becomes a ticket |
 | Service project (portal or email) | Store teams who want to send a photo, a voice note or a message |
-| Rovo agent | Managers who want to ask, report or reply in chat |
+| Rovo agents | Asking, reporting, planning and deciding in chat |
+| Confluence | Company guides, incident reviews and operations reports |
 | Ticket panel | Accepting, sending and receiving from the ticket |
 | Head office page | Seeing and managing the whole chain |
 | Dashboard gadget | A quick view on any Jira dashboard |
 
-Four actions are also available as MCP tools, so other AI assistants can find help, check status and report work.
+### Three Rovo agents
+
+Agents choose better when each one has a clear job, so the work is split between three.
+
+| Agent | Example | What it can do |
+| --- | --- | --- |
+| Store Signal | "What do I have to do now?" | Lists your tasks, reports shortages and problems, replies to requests, asks for replacements and explains tickets |
+| Store Signal Head Office | "Prepare an alert for the most serious incident" | Shows what is stuck, drafts and sends alerts, settles requests, closes problems, finds patterns and publishes reports |
+| Store Signal Planner | "Which machines need a service soon?" | Shows the calendar, books maintenance, adds candidates, plans interviews and tracks onboarding |
+
+All three answer questions from the company guides in Confluence and give the link. An agent can only do what the person in the chat is allowed to do. An alert is always shown as a draft first.
+
+Eight of the 23 actions are also MCP tools, so other AI assistants can find help, read guides, check the calendar and report work.
+
+### Company guides in Confluence
+
+Head office adds 15 sample guides with one click. They cover food safety, machines, payments, deliveries, hiring and more. The guides use the same steps and severity levels as the app, so the two match when they are created.
+
+- Each problem ticket links to the right guide.
+- After a chain-wide incident, the app writes a review page with the facts. The team adds the cause and the lessons.
+- Head office can publish a report with the numbers of the last days.
 
 ## Screenshots
 
@@ -99,6 +122,12 @@ Each candidate has a Jira ticket. The three required safety and document tasks m
 
 ![Hiring board with the stages new, interview planned, onboarding and ready to work](docs/images/hiring.png)
 
+### Calendar
+
+Interviews and service visits are in one list. Late machines are shown first.
+
+![Calendar with a fryer service, an interview and a list of machines that need a service](docs/images/calendar.png)
+
 ### On a phone
 
 <img src="docs/images/mobile.png" alt="Home page and work queue on a phone" width="520">
@@ -127,7 +156,8 @@ The code has four layers. The domain rules import nothing from the other three, 
 | Backend | Forge functions on Node.js 22 |
 | Head office page | Forge Custom UI with React 18 and Vite |
 | Gadget and ticket panel | Forge UI Kit |
-| Chat | Rovo agent with 8 actions, 4 of them also as MCP tools |
+| Chat | 3 Rovo agents with 23 actions, 8 of them also as MCP tools |
+| Company guides | Confluence pages |
 | Storage | Forge custom entity store |
 | AI reading (optional) | Gemini reads photos, voice notes and text |
 
@@ -221,6 +251,9 @@ Anyone who can create a ticket in the service project can ask for help for any s
 | `storage:app` | Save stores, stock and requests |
 | `read:jira-work` | Read new tickets, replies and attachments |
 | `write:jira-work` | Create, update, link and close tickets, and attach photos and voice notes |
+| `read:space:confluence`, `read:page:confluence` | Choose a space and read guides |
+| `write:page:confluence` | Create guides, reviews and reports |
+| `search:confluence` | Find the right guide, with the rights of the person who asks |
 | `read:jira-user` | Find and name managers and interviewers |
 | `https://generativelanguage.googleapis.com` | Read photos, voice notes and unclear messages |
 
@@ -242,7 +275,7 @@ npm --prefix static/dashboard run dev
 
 Open <http://localhost:5173>. You get 120 sample stores and open work at every level. Data is kept in memory and starts fresh after a reload.
 
-## Install it in Jira
+## Install it in Jira and Confluence
 
 You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/getting-started/) and a Jira site with a service project.
 
@@ -272,6 +305,7 @@ You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/get
 
 4. In Jira, open **Apps > Store Signal** as a Jira admin. Choose the service project and a work type.
 5. Load the sample stores, or add your own under **Settings**.
+6. Run `forge install` again and choose Confluence. Then open **Settings** in the app, choose a Confluence space and click **Add guides**. Confluence is optional.
 
 ### Settings for AI
 
@@ -324,5 +358,7 @@ To change a rule, start in `src/domain`. For example, severity levels are in `se
 - Brightfork Burgers is an invented chain. Its stores, stock and costs are made up for the demo.
 - Stock levels come from manual counts. No POS is connected yet.
 - Moving orders reserves capacity and tracks the work. It does not change orders in delivery apps.
+- The Google Calendar button opens a filled-in event. The app does not read or change anyone's calendar.
+- The service dates in the demo are invented.
 - Distances are straight lines, not driving routes.
 - The app's own pages are in English. Messages can be in other languages when AI reading is on.

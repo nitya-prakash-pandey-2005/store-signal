@@ -15,9 +15,9 @@
 <text x="114" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Portal, email or Jira</text>
 <text x="114" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Photos and voice notes attached</text>
 <rect x="444" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
-<text x="462" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Rovo agent</text>
-<text x="462" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">8 actions</text>
-<text x="462" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">4 of them also as MCP tools</text>
+<text x="462" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">3 Rovo agents</text>
+<text x="462" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">23 actions</text>
+<text x="462" y="342" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">8 of them also as MCP tools</text>
 <rect x="792" y="262" width="324" height="98" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
 <text x="810" y="293" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira pages</text>
 <text x="810" y="319" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Head office page, gadget</text>
@@ -62,7 +62,7 @@
 <rect x="1074.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
 <text x="1164.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Hiring</text>
 <rect x="1266.0" y="634" width="180.0" height="38" rx="5" fill="#f4f4f5" stroke="#f4f4f5" stroke-width="1.5"/>
-<text x="1356.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Setup</text>
+<text x="1356.0" y="659" font-size="16" font-weight="550" fill="#18181b" text-anchor="middle">Planning</text>
 <rect x="96" y="724" width="324" height="178" rx="8" fill="#18181b" stroke="#18181b" stroke-width="1.5"/>
 <text x="114" y="755" font-size="19" font-weight="650" fill="#fff" text-anchor="start">Domain rules</text>
 <text x="114" y="781" font-size="16" font-weight="400" fill="#d4d4d8" text-anchor="start">Severity, matching, safety holds,</text>
@@ -74,9 +74,9 @@
 <text x="462" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Every write checks the version,</text>
 <text x="462" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">so nothing is promised twice</text>
 <rect x="792" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
-<text x="810" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira client</text>
-<text x="810" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Tickets, notes, links, priority</text>
-<text x="810" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">and due dates</text>
+<text x="810" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Atlassian client</text>
+<text x="810" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Tickets, notes, due dates,</text>
+<text x="810" y="804" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">guides and reports</text>
 <rect x="1140" y="724" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
 <text x="1158" y="755" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">AI reader</text>
 <text x="1158" y="781" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Answers in a fixed format.</text>
@@ -90,9 +90,9 @@
 <text x="462" y="1023" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Stores, stock, requests, reports,</text>
 <text x="462" y="1046" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">incidents and hiring</text>
 <rect x="792" y="966" width="324" height="106" rx="8" fill="#fff" stroke="#d4d4d8" stroke-width="1.5"/>
-<text x="810" y="997" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira REST API</text>
-<text x="810" y="1023" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">The ticket is the record that</text>
-<text x="810" y="1046" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">everyone can see</text>
+<text x="810" y="997" font-size="19" font-weight="650" fill="#18181b" text-anchor="start">Jira and Confluence</text>
+<text x="810" y="1023" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">Tickets for the work,</text>
+<text x="810" y="1046" font-size="16" font-weight="400" fill="#52525b" text-anchor="start">pages for the knowledge</text>
 <path d="M606.0 833V963" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
 <path d="M954.0 833V963" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)"/>
 <path d="M1302.0 833V1139" stroke="#18181b" stroke-width="2" fill="none" marker-end="url(#a)" marker-start="url(#a)" stroke-dasharray="6 5"/>
