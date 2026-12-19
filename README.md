@@ -30,7 +30,7 @@ The help and the warning signs are already in the chain. They are just not conne
 
 ## One example from start to finish
 
-1. A cook sees green beef and sends a photo of the pack and its label to the service project.
+1. A cook opens Store Signal on a phone, taps **Take a photo**, and sends a photo of green beef and its label.
 2. Store Signal reads the photo and fills in the ticket: food safety, beef, batch BE-201, Critical.
 3. Every store that holds batch BE-201 can no longer share its beef. Open transfers of that batch move to a safe store.
 4. The ticket panel shows the nearest store with safe beef. The manager asks for a replacement with one click.
@@ -52,10 +52,11 @@ The help and the warning signs are already in the chain. They are just not conne
 | Hiring | Plans interviews, then tracks onboarding until the person is ready to work |
 | Store directory | Shows the stock, manager and status of each store |
 
-People can use it in five places:
+People can use it in six places:
 
 | Place | Best for |
 | --- | --- |
+| What happened? (top of the app) | Store managers on a phone. One photo, voice note or line of text becomes a ticket |
 | Service project (portal or email) | Store teams who want to send a photo, a voice note or a message |
 | Rovo agent | Managers who want to ask, report or reply in chat |
 | Ticket panel | Accepting, sending and receiving from the ticket |
@@ -65,6 +66,14 @@ People can use it in five places:
 Four actions are also available as MCP tools, so other AI assistants can find help, check status and report work.
 
 ## Screenshots
+
+### Report with one tap
+
+A manager does not fill in a ticket. They take a photo or speak, and the app does the rest. If something is unclear, it asks for only that.
+
+<img src="docs/images/quick-report.png" alt="Three phone screens: the report buttons, a voice note being recorded, and the finished ticket with next steps" width="780">
+
+The last screen shows a sample answer, because the local preview does not use AI.
 
 ### Work queue
 
@@ -130,7 +139,7 @@ More detail about the design choices is in [docs/architecture.md](docs/architect
 
 ```mermaid
 flowchart TD
-  A[New ticket or reply] --> B{Voice note?}
+  A[Photo, voice note, new ticket or reply] --> B{Voice note?}
   B -- Yes --> C[Turn speech into text]
   B -- No --> D[Simple text parser]
   C --> D
@@ -144,6 +153,7 @@ flowchart TD
   H -- Yes --> J[Fill in ticket, set severity,<br/>start the right flow]
 ```
 
+- A report from the app already knows the store. If nobody said how much is needed, it asks for the store's usual minimum.
 - A clear message like `Lincoln Park needs 5 lb beef` uses no AI.
 - AI must answer in a fixed format. The app checks each value again and drops anything it does not know.
 - Written details win when the text and the photo disagree.
@@ -198,6 +208,7 @@ Every document has a version number. A write only succeeds if nobody changed the
 - **Identity comes from Forge.** The app uses the account ID from Jira, never a name written in chat.
 - **Managers act for their own store.** Only head office can send alerts, add stores and settle escalated requests.
 - **People decide.** AI cannot accept a transfer, send an alert or choose a candidate.
+- **Only people who run a store can report from the app.** A manager reports for their own store and sees only their own report there.
 - **Photos and messages are data.** Text inside them cannot give the app instructions.
 - **Candidate details are limited.** The Hiring page shows them only to the store's manager and head office. Hiring tickets can also be seen by people who can open the Jira project.
 
@@ -209,7 +220,7 @@ Anyone who can create a ticket in the service project can ask for help for any s
 | --- | --- |
 | `storage:app` | Save stores, stock and requests |
 | `read:jira-work` | Read new tickets, replies and attachments |
-| `write:jira-work` | Create, update, link and close tickets |
+| `write:jira-work` | Create, update, link and close tickets, and attach photos and voice notes |
 | `read:jira-user` | Find and name managers and interviewers |
 | `https://api.openai.com` | Read photos, voice notes and unclear messages |
 
@@ -272,10 +283,11 @@ Without a key, the app still understands simple messages. For anything else, it 
 
 ### A quick tour
 
-1. Ask the Rovo agent: `Lincoln Park needs 5 lb of beef by 6 PM`.
-2. Open the new ticket and accept the request in the ticket panel.
-3. Report sour beef with batch `BE-201` at two stores.
-4. Open **Apps > Store Signal** and send the alert.
+1. On a phone, open **Apps > Store Signal**, choose a store and tap **Take a photo** or **Speak**.
+2. Ask the Rovo agent: `Lincoln Park needs 5 lb of beef by 6 PM`.
+3. Open the new ticket and accept the request in the ticket panel.
+4. Report sour beef with batch `BE-201` at two stores.
+5. Open **Apps > Store Signal** and send the alert.
 
 ## Development
 
