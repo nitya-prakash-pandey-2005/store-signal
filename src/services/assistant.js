@@ -1,5 +1,6 @@
 import { inMiles } from '../domain/geo.js';
 import { storesPending, suggestedAlert } from '../domain/alerts.js';
+import { briefing } from '../domain/briefing.js';
 import { describeAmount, findItem, matchItem } from '../domain/catalogue.js';
 import { conflict, invalid, notFound } from '../domain/errors.js';
 import { agenda } from '../domain/calendar.js';
@@ -155,7 +156,7 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring, 
 
   const findGuide = ({ question }) => guides.ask(question);
 
-  /** The tasks of the person who asks. A long list is cut, most serious first. */
+  /** The tasks and the day of the person who asks, for their role. A long list is cut, most serious first. */
   async function getMyWork(actor) {
     const view = await directory.overview(actor);
     const tasks = myWork(view, actor).sort((a, b) => (SEVERITY[a.severity]?.rank ?? 9) - (SEVERITY[b.severity]?.rank ?? 9));
@@ -164,6 +165,7 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring, 
       role: actor.isHeadOffice ? 'Head office' : mine.length ? `Manager of ${mine.join(', ')}` : 'No store is linked to this person',
       tasks: tasks.slice(0, 10).map((t) => ({ ...t, severity: SEVERITY[t.severity]?.name })),
       moreTasks: Math.max(0, tasks.length - 10),
+      today: briefing(view, actor, ctx.now()),
     };
   }
 
@@ -230,7 +232,7 @@ export function createAssistant(ctx, { transfers, incidents, directory, hiring, 
     }
     const hire = view.hires.find(is);
     if (hire) {
-      return { ticket: key, type: 'Hiring', candidate: hire.name, role: findItem(hire.roleKey).name, store: area(hire.storeId), stage: STAGE_NAMES[hire.stage], interview: hire.interview && { at: new Date(hire.interview.startsAt).toISOString(), with: hire.interview.interviewer.name }, tasksLeft: hire.stage === STAGE.ONBOARDING ? tasksLeft(hire).map((t) => t.name) : [] };
+      return { ticket: key, type: 'Hiring', candidate: hire.name, role: findItem(hire.roleKey).name, store: area(hire.storeId), stage: STAGE_NAMES[hire.stage], interview: hire.interview && { at: new Date(hire.interview.startsAt).toISOString(), with: hire.interview.interviewer.name }, tasksLeft: hire.stage === STAGE.ONBOARDING ? tasksLeft(hire).map((t) => t.name) : [], firstWeekPlan: hire.page ? { title: hire.page.title, url: hire.page.url } : null };
     }
     const service = view.services.find(is);
     if (service) return { ticket: key, type: 'Maintenance', machine: MACHINES[service.machine].name, store: area(service.storeId), state: serviceState(service, ctx.now()) };

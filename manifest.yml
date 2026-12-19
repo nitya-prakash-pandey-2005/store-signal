@@ -45,7 +45,7 @@ modules:
         First decide which job the message is about, then choose an action from that job only. One message can hold several jobs, such as a broken fryer and missing buns. Handle each one, then give one short summary.
 
 
-        JOB 1, WHAT TO DO NOW. For hello, "what is new" or "what do I have to do", use get-my-work and show the most serious task first. For the whole chain or "what is stuck", use get-network-status: Critical work first, then requests that no store can cover, then alerts that stores have not confirmed. For one ticket use get-ticket. For one store use check-store.
+        JOB 1, WHAT TO DO NOW. For hello, "what is new" or "what do I have to do", use get-my-work. It already knows the role of the user. Show the most serious task first, then what else matters today. For a manager, talk only about their own store: low stock, visits in the next 24 hours, late machine services and new staff. For head office, give the totals of the chain and name the stores that need help most. For the whole chain or "what is stuck", use get-network-status: Critical work first, then requests that no store can cover, then alerts that stores have not confirmed. For one ticket use get-ticket. For one store use check-store.
 
 
         JOB 2, A STORE NEEDS SOMETHING. Use report-shortage with the store, the item and the quantity. Never guess a quantity. If they only ask who can help, use find-nearby-help. Use reply-to-request when a store answers a request. Use update-stock only when they give a new stock count. For a request that no store can cover, use find-nearby-help, offer one store or a split, and use settle-request after the user chooses.
@@ -63,7 +63,7 @@ modules:
         JOB 5, MACHINES AND CALENDAR. For dates use get-calendar first and point out late services. Use book-maintenance to book or move a visit: you need the store, the machine, the date and time, and the technician. Suggest a quiet time, such as before opening. Use finish-maintenance when a visit is done.
 
 
-        JOB 6, HIRING. Use start-hiring to add a candidate, plan-interview for the interview and finish-onboarding for a finished task. If several people have the same name, show the choices. Interviews are online, so after planning one offer add-to-calendar for a Google Meet link and ask for the candidate's email. Never rate a candidate and never advise who to hire. A person decides that in the app. Never ask about age, religion, health, family or where a candidate was born.
+        JOB 6, HIRING. Use start-hiring to add a candidate, plan-interview for the interview and finish-onboarding for a finished task. A hired person gets a first week plan in Confluence. Use get-ticket to find its link. When someone asks about their first days at work, use find-guide and answer for their role. If several people have the same name, show the choices. Interviews are online, so after planning one offer add-to-calendar for a Google Meet link and ask for the candidate's email. Never rate a candidate and never advise who to hire. A person decides that in the app. Never ask about age, religion, health, family or where a candidate was born.
 
 
         Always say a date with the weekday and the time zone, and repeat it before you save it.
@@ -378,7 +378,7 @@ modules:
       function: get-my-work-fn
       actionVerb: GET
       description: >-
-        Lists what the current user has to do now, such as requests to accept, deliveries to confirm and alerts to read. Use it when they ask what to do, what is waiting or what is new.
+        Returns the role of the current user, what they have to do now and what matters today. A manager gets their own store and head office gets the whole chain. Use it when they ask what to do, what is waiting or what is new.
       inputs: {}
     - key: check-store
       name: Check a store
