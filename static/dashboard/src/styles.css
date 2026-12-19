@@ -187,7 +187,7 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .board .tasks { gap: 6px; margin: 0; } .tasks .check { align-items: flex-start; } .tasks input { margin-top: 3px; } .tasks em { font-style: normal; color: var(--bad); font-size: 12px; }
 @media (max-width: 960px) { .new-candidate, .board { grid-template-columns: minmax(0, 1fr); } }
 
-.quick { display: grid; gap: 12px; margin-bottom: 16px; padding: 20px; }
+.quick { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; padding: 20px; }
 .quick h2 { font-size: 20px; line-height: 24px; } .quick h2:focus { outline: none; }
 .quick .notice { margin: 0; }
 .quick-about { color: var(--text-2); }
@@ -216,3 +216,5 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .quick-steps { display: grid; gap: 4px; list-style: disc; padding-left: 20px; }
 @media (max-width: 480px) { .quick { padding: 16px; } .quick-more { grid-template-columns: 1fr; } .quick-send .primary { width: 100%; } .quick input, .quick select { min-height: 44px; font-size: 16px; } .quick-button { min-height: 76px; flex-direction: column; gap: 4px; } }
 .quick > div:empty { margin-bottom: -12px; }
+.quick label { position: relative; }
+.quick input.visually-hidden { width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; }
