@@ -2,6 +2,7 @@ import { confirmAlert, resolveIncident, sendAlert } from '../domain/alerts.js';
 import { findItem } from '../domain/catalogue.js';
 import { conflict, invalid, notFound } from '../domain/errors.js';
 import { addReport, belongsTo, createIncident, isChainWide, relatedReports } from '../domain/incidents.js';
+import { checkBatch, checkText } from '../domain/limits.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
 import { SEVERITY } from '../domain/severity.js';
@@ -58,6 +59,8 @@ export function createIncidents(ctx, transfers, guides) {
     const item = itemKey ? findItem(itemKey) : undefined;
     if (itemKey && !item) throw invalid('That item is not in the catalogue.');
     if (category === 'food-safety' && !item) throw invalid('Say which item has the food safety problem.');
+    const words = checkText(note, 'note');
+    const printed = checkBatch(batch);
 
     const type = CATEGORIES[category];
     const severity = blocking ? 'critical' : type.severity;
@@ -66,14 +69,14 @@ export function createIncidents(ctx, transfers, guides) {
       (await jira.createIssue({
         severity,
         summary: `${store.name}: ${type.name}${item ? ` problem with ${item.name}` : ' problem'}`,
-        details: { Store: store.name, Type: type.name, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, Item: item?.name, Batch: batch, Note: note },
+        details: { Store: store.name, Type: type.name, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, Item: item?.name, Batch: printed, Note: words },
         labels: ['store-signal', `problem-${category}`, `severity-${severity}`, `store-${store.id}`],
       }));
     const report = {
       id: ctx.newId(), issueKey: key, storeId, category, severity,
       itemKey: itemKey ?? null,
-      batch: batch?.trim().toUpperCase() || null,
-      note: note ?? null, status: 'OPEN', incidentId: null,
+      batch: printed,
+      note: words, status: 'OPEN', incidentId: null,
       createdBy: actor.accountId ?? 'system', createdAt: now(), updatedAt: now(),
     };
     await repository.create('report', report.id, report);
@@ -102,8 +105,9 @@ export function createIncidents(ctx, transfers, guides) {
   }
 
   /** Closes the incident and its tickets, which also lifts any safety hold. */
-  async function resolve(id, note, actor) {
+  async function resolve(id, reason, actor) {
     requireHeadOffice(actor);
+    const note = checkText(reason, 'note');
     await ctx.load('incident', id);
     const incident = await repository.update('incident', id, (i) =>
       resolveIncident(i, { by: actor.accountId, at: now(), note }),

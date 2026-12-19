@@ -1,4 +1,5 @@
 import { conflict, invalid } from './errors.js';
+import { checkWhen } from './limits.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const VISIT_MS = 60 * 60 * 1000;
@@ -26,8 +27,7 @@ export function serviceState(service, now) {
 
 /** Books or moves a visit. One store cannot have two visits at the same time. */
 export function bookService(service, { startsAt, technician, others, at, by }) {
-  if (!Number.isFinite(startsAt)) throw invalid('Choose a date and time for the service.');
-  if (startsAt <= at) throw invalid('Choose a time in the future.');
+  checkWhen(startsAt, at, 'service');
   const who = String(technician ?? '').trim();
   if (!who || who.length > 80) throw invalid('Enter who will do the service.');
   const clash = others.find((o) => o.storeId === service.storeId && o.machine !== service.machine && o.booking && Math.abs(o.booking.startsAt - startsAt) < VISIT_MS);

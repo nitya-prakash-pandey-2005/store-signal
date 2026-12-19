@@ -1,4 +1,5 @@
 import { conflict, invalid } from './errors.js';
+import { checkBatch, checkMost } from './limits.js';
 
 /** Quantity a store can give away without going below its own minimum. */
 export function spareQuantity(entry) {
@@ -67,8 +68,10 @@ export function recordCount(stock, itemKey, { quantity, minimum, batch }) {
   if (minimum !== undefined && (!Number.isFinite(minimum) || minimum < 0)) {
     throw invalid('Minimum must be zero or more.');
   }
+  checkMost(itemKey, Math.max(quantity, minimum ?? 0));
+  const counted = checkBatch(batch);
   const next = { ...entry, quantity, minimum: minimum ?? entry.minimum };
-  if (batch) Object.assign(next, { batch, batches: [batch] });
+  if (counted) Object.assign(next, { batch: counted, batches: [counted] });
   return { ...stock, items: { ...stock.items, [itemKey]: next } };
 }
 

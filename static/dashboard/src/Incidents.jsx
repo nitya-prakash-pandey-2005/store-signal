@@ -9,7 +9,7 @@ function AlertForm({ incident, count, busy, onSend }) {
   return (
     <form className="alert-form" onSubmit={(e) => { e.preventDefault(); onSend(message); }}>
       <label htmlFor={`alert-${incident.id}`}>Alert message for all {count} open stores</label>
-      <textarea id={`alert-${incident.id}`} rows="3" value={message} onChange={(e) => setMessage(e.target.value)} />
+      <textarea id={`alert-${incident.id}`} rows="3" maxLength="1000" value={message} onChange={(e) => setMessage(e.target.value)} />
       <button className="primary" disabled={busy || !message.trim()}>Send alert to {count} stores</button>
     </form>
   );

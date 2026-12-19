@@ -1,4 +1,5 @@
 import { conflict, invalid } from './errors.js';
+import { checkWhen } from './limits.js';
 
 export const STAGE = Object.freeze({
   APPLIED: 'APPLIED',
@@ -46,8 +47,7 @@ const INTERVIEW_MS = 30 * 60 * 1000;
 /** Plans or moves an interview. One interviewer cannot be in two places at once. */
 export function planInterview(hire, { startsAt, interviewer, others, at, by }) {
   requireStage(hire, STAGE.APPLIED, STAGE.INTERVIEW);
-  if (!Number.isFinite(startsAt)) throw invalid('Choose a date and time for the interview.');
-  if (startsAt <= at) throw invalid('Choose a time in the future.');
+  checkWhen(startsAt, at, 'interview');
   const clash = others.find(
     (o) =>
       o.id !== hire.id &&

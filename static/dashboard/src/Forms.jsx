@@ -71,8 +71,8 @@ export function ProblemForm({ stores, initialStore, busy, onClose, onSubmit }) {
           {CATALOGUE.filter((i) => i.kind === (food ? KINDS.STOCK : i.kind)).map((i) => <option key={i.key} value={i.key}>{i.name}</option>)}
         </select>
       </label>
-      {food && <label>Batch number (if you can see it)<input name="batch" /></label>}
-      <label>What happened (optional)<textarea name="note" rows="2" /></label>
+      {food && <label>Batch number (if you can see it)<input name="batch" maxLength="40" /></label>}
+      <label>What happened (optional)<textarea name="note" rows="2" maxLength="1000" /></label>
       <label className="check"><input type="checkbox" name="blocking" /> The store cannot serve customers because of this</label>
     </Dialog>
   );

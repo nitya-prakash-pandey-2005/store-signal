@@ -5,6 +5,7 @@ import { batchesOf, dispatch, giveBack, receive, release, reserve } from '../dom
 import { planSplit, rankDonors } from '../domain/matching.js';
 import { requireHeadOffice, requireStoreAccess } from '../domain/policy.js';
 import { STATUS, askNextStore, decline, isOnLoan, isOverdue, moveTo, replyMinutes } from '../domain/requests.js';
+import { checkMost, checkText } from '../domain/limits.js';
 import { isHeld } from '../domain/safety.js';
 import { SEVERITY, shortageSeverity } from '../domain/severity.js';
 import { managersOf } from './network.js';
@@ -70,6 +71,9 @@ export function createTransfers(ctx) {
     const item = findItem(itemKey);
     if (!item) throw invalid('That item is not in the catalogue.');
     if (!Number.isFinite(quantity) || quantity <= 0) throw invalid('Quantity must be more than zero.');
+    checkMost(itemKey, quantity);
+    const words = checkText(note, 'note');
+    const deadline = checkText(neededBy, 'time', 80);
 
     const stock = await repository.get('stock', storeId);
     const severity = rest.severity ?? shortageSeverity(ranOut ? { quantity: 0 } : stock?.items[itemKey], blocking);
@@ -79,12 +83,12 @@ export function createTransfers(ctx) {
       (await jira.createIssue({
         severity,
         summary: `${store.name} needs ${describeAmount(itemKey, quantity)}`,
-        details: { Store: store.name, Item: item.name, Quantity: `${quantity} ${item.unit}`, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, 'Needed by': neededBy, Note: note },
+        details: { Store: store.name, Item: item.name, Quantity: `${quantity} ${item.unit}`, Severity: SEVERITY[severity].name, 'Solve within': SEVERITY[severity].targetText, 'Needed by': deadline, Note: words },
         labels: ['store-signal', `op-${item.kind}`, `severity-${severity}`, `store-${store.id}`],
       }));
     const request = {
       id, issueKey: key, kind: item.kind, storeId, itemKey, quantity, severity,
-      neededBy: neededBy ?? null, note: note ?? null,
+      neededBy: deadline, note: words,
       status: STATUS.OPEN, donorId: null, declinedBy: [],
       createdBy: actor.accountId ?? 'system', createdAt: now(), updatedAt: now(),
       history: [{ status: STATUS.OPEN, at: now(), by: actor.accountId ?? 'system' }],
@@ -122,7 +126,8 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  async function declineRequest(id, actor, reason) {
+  async function declineRequest(id, actor, why) {
+    const reason = checkText(why, 'reason', 200);
     const request = await ctx.load('request', id);
     if (!request.donorId) throw conflict('No store has been asked yet.');
     const donor = await ctx.store(request.donorId);
@@ -195,7 +200,8 @@ export function createTransfers(ctx) {
     return next;
   }
 
-  async function cancel(id, actor, note) {
+  async function cancel(id, actor, why) {
+    const note = checkText(why, 'reason', 200);
     const request = await ctx.load('request', id);
     requireStoreAccess(actor, await ctx.store(request.storeId));
     const next = await repository.update('request', id, (r) =>
