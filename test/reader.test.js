@@ -1,20 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { multipart } from '../src/adapters/multipart.js';
 import { createReader } from '../src/adapters/reader.js';
 
 const reading = { kind: 'food-safety', item: 'beef', batch: 'PA-201', quantity: null, store: null, description: 'Mould on beef' };
-const reply = (text) => ({ ok: true, json: async () => ({ output: [{ type: 'reasoning' }, { content: [{ type: 'output_text', text }] }] }) });
+const reply = (text) => ({ ok: true, json: async () => ({ steps: [{ type: 'thought' }, { type: 'model_output', content: [{ type: 'text', text }] }] }) });
+const refuse = (status) => ({ ok: false, status, text: async () => 'reason' });
 const ask = { text: 'help', photos: ['data:image/jpeg;base64,AAAA'] };
-const env = { OPENAI_API_KEY: 'test-key' };
+const env = { GEMINI_API_KEY: 'test-key' };
+
+/** Answers each call in turn and keeps what was sent. */
+function fakeFetch(...answers) {
+  const sent = [];
+  const fetch = async (url, options) => {
+    sent.push({ url, ...options, body: JSON.parse(options.body) });
+    return answers[Math.min(sent.length, answers.length) - 1];
+  };
+  return { fetch, sent };
+}
 
 test('sends the photo and asks for a fixed format', async () => {
-  let sent;
-  const fetch = async (url, options) => { sent = JSON.parse(options.body); return reply(JSON.stringify(reading)); };
+  const { fetch, sent } = fakeFetch(reply(JSON.stringify(reading)));
   const result = await createReader({ fetch, env }).read(ask);
   assert.equal(result.itemKey, 'beef');
-  assert.equal(sent.input[0].content[1].type, 'input_image');
-  assert.equal(sent.text.format.strict, true);
-  assert.equal(sent.store, false);
+  const [{ url, headers, body }] = sent;
+  assert.deepEqual(body.input.at(-1), { type: 'image', mime_type: 'image/jpeg', data: 'AAAA' });
+  assert.equal(body.response_format.schema.additionalProperties, false);
+  assert.equal(body.store, false);
+  assert.equal(headers['x-goog-api-key'], 'test-key');
+  assert.doesNotMatch(url, /key/, 'the key must never be part of the address');
 });
 
 test('never calls out without a key or anything to read', async () => {
@@ -23,25 +37,36 @@ test('never calls out without a key or anything to read', async () => {
   assert.equal(await createReader({ fetch, env }).read({ text: ' ', photos: [] }), null);
 });
 
-test('a failed or broken answer does not stop the ticket', async () => {
-  const failing = async () => ({ ok: false, status: 429 });
-  const broken = async () => reply('not json');
-  assert.equal(await createReader({ fetch: failing, env }).read(ask), null);
-  assert.equal(await createReader({ fetch: broken, env }).read(ask), null);
+test('a busy model is replaced once by the backup model', async () => {
+  const { fetch, sent } = fakeFetch(refuse(429), reply(JSON.stringify(reading)));
+  assert.equal((await createReader({ fetch, env }).read(ask)).itemKey, 'beef');
+  assert.equal(sent.length, 2);
+  assert.notEqual(sent[0].body.model, sent[1].body.model);
 });
 
-test('sends a voice note as a file and returns the words', async () => {
-  let sent;
-  const fetch = async (url, options) => { sent = options; return { ok: true, json: async () => ({ text: ' We are out of buns ' }) }; };
-  const note = { bytes: Buffer.from('sound'), type: 'audio/x-m4a; codecs=aac' };
+test('a wrong key is not tried again, and the ticket still works', async () => {
+  const { fetch, sent } = fakeFetch(refuse(403));
+  assert.equal(await createReader({ fetch, env }).read(ask), null);
+  assert.equal(sent.length, 1);
+  assert.equal(await createReader({ fetch: fakeFetch(reply('not json')).fetch, env }).read(ask), null);
+});
+
+test('returns the words of a voice note', async () => {
+  const { fetch, sent } = fakeFetch(reply(' We are out of buns '));
+  const note = { bytes: Buffer.from('sound'), type: 'audio/mp4; codecs=aac' };
   assert.equal(await createReader({ fetch, env }).transcribe(note), 'We are out of buns');
-  assert.match(sent.headers['Content-Type'], /^multipart\/form-data; boundary=/);
-  assert.match(sent.body.toString(), /filename="note\.m4a"[\s\S]*sound/);
+  assert.deepEqual(sent[0].body.input[1], { type: 'audio', mime_type: 'audio/m4a', data: Buffer.from('sound').toString('base64') });
 });
 
 test('a failed voice note gives an empty text', async () => {
-  const fetch = async () => ({ ok: false, status: 500 });
+  const { fetch } = fakeFetch(refuse(500));
   const note = { bytes: Buffer.from('x'), type: 'audio/ogg' };
   assert.equal(await createReader({ fetch, env }).transcribe(note), '');
   assert.equal(await createReader({ fetch, env }).transcribe({ ...note, type: 'text/html' }), '');
+});
+
+test('builds a file upload for Jira', () => {
+  const { type, body } = multipart({ name: 'photo.jpg', type: 'image/jpeg', bytes: Buffer.from('image') });
+  assert.match(type, /^multipart\/form-data; boundary=store-signal-/);
+  assert.match(body.toString(), /filename="photo\.jpg"\r\nContent-Type: image\/jpeg\r\n\r\nimage\r\n--/);
 });

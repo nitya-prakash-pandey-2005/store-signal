@@ -103,7 +103,7 @@ export function createJira(getSettings) {
 
   /** Adds a photo or voice note to a ticket. */
   async function attach(issueKey, file) {
-    const { type, body } = multipart({ file });
+    const { type, body } = multipart(file);
     await request(route`/rest/api/3/issue/${issueKey}/attachments`, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': type, 'X-Atlassian-Token': 'no-check' },
