@@ -3,6 +3,7 @@
  * storage with sample data. It is never part of the deployed app.
  */
 import { createDirectory } from '../../../src/services/directory.js';
+import { GUIDES } from '../../../src/domain/guides.js';
 import { createGuides } from '../../../src/services/guides.js';
 import { createHiring } from '../../../src/services/hiring.js';
 import { createIntake } from '../../../src/services/intake.js';
@@ -41,7 +42,7 @@ const meetings = createMeetings(ctx, {
 });
 const incidents = createIncidents(ctx, transfers, guides);
 const directory = createDirectory(ctx);
-const hiring = createHiring(ctx);
+const hiring = createHiring(ctx, guides);
 
 /** The preview has no AI. Every photo and voice note gets the same sample answer. */
 const SAMPLE_PHOTO = { kind: 'food-safety', itemKey: 'lettuce', batch: 'LE-207', storeText: '', description: 'Sample answer, because this preview does not use AI: the lettuce looks brown and wet.' };
@@ -98,6 +99,8 @@ async function seed() {
   await incidents.reportProblem({ storeId: 'evanston', category: 'payment', note: 'Card readers stopped working' }, actor);
   await incidents.reportProblem({ storeId: 'naperville', category: 'online-orders', note: 'Store shows as closed in the app' }, actor);
   await incidents.reportProblem({ storeId: 'cicero', category: 'building', note: 'Food license renewal is due next month' }, actor);
+  await guides.start({ spaceId: '1' }, actor);
+  for (const { key } of GUIDES) await guides.add({ key }, actor);
   const hire = (storeId, roleKey, name) => hiring.start({ storeId, roleKey, name }, actor);
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -167,6 +170,7 @@ const endpoints = {
   planInterview: ({ id, startsAt, accountId }) => hiring.interview(id, { startsAt, interviewer: { accountId, name: nameOf(accountId) } }, actor),
   decideHire: ({ id, hired }) => hiring.decide(id, hired, actor),
   finishTask: ({ id, key }) => hiring.completeTask(id, key, actor),
+  makeFirstWeekPlan: ({ id }) => hiring.makePage(id, actor),
   completeHire: ({ id }) => hiring.complete(id, actor),
   setStoreOpen: ({ storeId, open }) => directory.setOpen(storeId, open, actor),
 };

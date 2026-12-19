@@ -1,6 +1,7 @@
 import { findItem } from '../domain/catalogue.js';
 import { invalid, notFound } from '../domain/errors.js';
-import { GUIDES, HOME_TITLE, findGuide, pageText, searchWords, toPage } from '../domain/guides.js';
+import { FIRST_READING, FIRST_SHIFTS, GUIDES, HOME_TITLE, findGuide, pageText, searchWords, toPage } from '../domain/guides.js';
+import { ONBOARDING } from '../domain/hiring.js';
 import { requireHeadOffice } from '../domain/policy.js';
 import { CATEGORIES } from '../domain/problems.js';
 import { SEVERITY } from '../domain/severity.js';
@@ -102,6 +103,30 @@ export function createGuides(ctx, confluence) {
     });
   }
 
+  /**
+   * A first week plan for a new person, made from the company guides.
+   * The page has no name on it, because more people can open Confluence than the hiring ticket.
+   */
+  async function writeOnboarding(hire) {
+    const saved = await load();
+    if (!saved) return null;
+    const role = findItem(hire.roleKey).name;
+    const { name: store } = await ctx.store(hire.storeId);
+    const reading = FIRST_READING[hire.roleKey].map((key) => saved.pages[key]).filter((p) => p?.url);
+    return confluence.savePage({
+      spaceId: saved.space.id,
+      parentId: saved.home.id,
+      title: `First week plan ${hire.issueKey}: ${role} at ${store}`,
+      html: toPage([
+        { title: 'Welcome to the team', text: `This is your plan for the first five shifts as a ${role.toLowerCase()} at ${store}. Your store manager can change this page.` },
+        { title: 'Before your first shift', table: [['Task', 'Who helps you', 'Needed before you work'], ...ONBOARDING.map((t) => [t.name, t.who, t.required ? 'Yes' : 'No'])] },
+        { title: 'Your first five shifts', table: [['Shift', 'What you do'], ...FIRST_SHIFTS[hire.roleKey].map((step, i) => [i + 1, step])] },
+        ...(reading.length ? [{ title: 'Read these guides first', links: reading }] : []),
+        { title: 'If something is wrong', text: 'Tell your store manager at once. Stop using food that looks or smells bad. Nobody will blame you for asking.' },
+      ]),
+    });
+  }
+
   /** A page with the numbers of a period. Each one gets its own page, so reports can be compared. */
   async function writeReport(facts) {
     const saved = await load();
@@ -130,5 +155,5 @@ export function createGuides(ctx, confluence) {
     });
   }
 
-  return { writeReport, status, spaces, start, add, forProblem, ask, writeReview };
+  return { writeReport, status, spaces, start, add, forProblem, ask, writeReview, writeOnboarding };
 }

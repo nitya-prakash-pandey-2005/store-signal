@@ -23,6 +23,20 @@ const problemGuide = (category, title, { signs, after, owner }) => ({
   ],
 });
 
+/** What a new person learns on each of the first five shifts. */
+export const FIRST_SHIFTS = Object.freeze({
+  cook: ['Store tour, hygiene and safety rules', 'Watch the grill and fryer with a senior', 'Cook with a senior next to you', 'Work one station at a quiet time', 'Work a busy shift, then talk with the manager'],
+  cashier: ['Store tour, hygiene and safety rules', 'Watch the till with a senior', 'Take orders with a senior next to you', 'Work alone at a quiet time', 'Work a busy shift, then talk with the manager'],
+  helper: ['Store tour, hygiene and safety rules', 'Learn cleaning, storage and food dates with a senior', 'Prepare buns, lettuce and tomatoes with a senior next to you', 'Run one preparation station at a quiet time', 'Work a busy shift, then talk with the manager'],
+});
+
+/** Guides a new person should read first, for each role. */
+export const FIRST_READING = Object.freeze({
+  cook: ['daily', 'food-safety', 'equipment'],
+  cashier: ['daily', 'payment', 'pos-it', 'complaint'],
+  helper: ['daily', 'food-safety'],
+});
+
 /** Company pages for Confluence. A section has a text, a list, numbered steps or a table. */
 export const GUIDES = Object.freeze([
   {
@@ -113,7 +127,7 @@ export const GUIDES = Object.freeze([
     key: 'training', title: 'First week for new staff',
     sections: [
       { title: 'Before the first shift', table: [['Task', 'Who', 'Needed before work'], ...ONBOARDING.map((t) => [t.name, t.who, t.required ? 'Yes' : 'No'])] },
-      { title: 'First five shifts', table: [['Shift', 'Cook', 'Cashier'], ['1', 'Store tour, hygiene and safety rules', 'Store tour, hygiene and safety rules'], ['2', 'Watch the grill and fryer with a senior', 'Watch the till with a senior'], ['3', 'Cook with a senior next to you', 'Take orders with a senior next to you'], ['4', 'Work one station at a quiet time', 'Work alone at a quiet time'], ['5', 'Work a busy shift, then talk with the manager', 'Work a busy shift, then talk with the manager']] },
+      { title: 'First five shifts', table: [['Shift', 'Cook', 'Cashier', 'Kitchen helper'], ...FIRST_SHIFTS.cook.map((step, i) => [i + 1, step, FIRST_SHIFTS.cashier[i], FIRST_SHIFTS.helper[i]])] },
     ],
   },
 ]);
@@ -129,10 +143,12 @@ const table = ([head, ...rows]) => {
   return `<table><tbody>${row(head, 'th')}${rows.map((r) => row(r, 'td')).join('')}</tbody></table>`;
 };
 
+const links = (rows) => `<ul>${rows.map((r) => `<li><p><a href="${escapeHtml(r.url)}">${escapeHtml(r.title)}</a></p></li>`).join('')}</ul>`;
+
 /** Turns sections into the page format of Confluence. Every value is escaped. */
 export const toPage = (sections) =>
   sections
-    .map((s) => `${s.title ? `<h2>${escapeHtml(s.title)}</h2>` : ''}${s.text ? `<p>${escapeHtml(s.text)}</p>` : ''}${s.list?.length ? items('ul', s.list) : ''}${s.steps?.length ? items('ol', s.steps) : ''}${s.table ? table(s.table) : ''}`)
+    .map((s) => `${s.title ? `<h2>${escapeHtml(s.title)}</h2>` : ''}${s.text ? `<p>${escapeHtml(s.text)}</p>` : ''}${s.list?.length ? items('ul', s.list) : ''}${s.steps?.length ? items('ol', s.steps) : ''}${s.links?.length ? links(s.links) : ''}${s.table ? table(s.table) : ''}`)
     .join('');
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', hellip: '…' };

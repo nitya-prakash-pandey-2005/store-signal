@@ -79,6 +79,7 @@ defineFor('decideHire', async ({ id, hired }, actor) => {
 });
 defineFor('addToGoogle', (input, actor) => meetings.add(input, actor));
 defineFor('finishTask', ({ id, key }, actor) => hiring.completeTask(id, key, actor));
+defineFor('makeFirstWeekPlan', ({ id }, actor) => hiring.makePage(id, actor));
 defineFor('completeHire', ({ id }, actor) => hiring.complete(id, actor));
 defineFor('updateStock', ({ storeId, itemKey, ...count }, actor) => directory.updateStock(storeId, itemKey, count, actor));
 defineFor('searchUsers', async ({ query }, actor) => {

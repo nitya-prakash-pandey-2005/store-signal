@@ -83,7 +83,7 @@ function Candidate({ hire, area, run, busy }) {
       )}
       {!planning && hire.stage === STAGE.INTERVIEW && (
         <div className="item-actions">
-          <button className="primary" disabled={busy} onClick={() => act('decideHire', { hired: true }, `${hire.name} is hired. Onboarding has started.`)}>Hire</button>
+          <button className="primary" disabled={busy} onClick={() => act('decideHire', { hired: true }, (h) => `${hire.name} is hired. ${h.page ? 'The first week plan is in Confluence.' : 'Onboarding has started.'}`)}>Hire</button>
           <button onClick={() => setPlanning(true)}>Move</button>
           <button className="subtle" disabled={busy} onClick={() => act('decideHire', { hired: false }, 'Candidate closed.')}>Not hired</button>
         </div>
@@ -97,6 +97,9 @@ function Candidate({ hire, area, run, busy }) {
               </li>
             ))}
           </ul>
+          <p>{hire.page?.url
+            ? <button className="link" onClick={() => openPage(hire.page.url)}>Open the first week plan</button>
+            : <button className="link" disabled={busy} onClick={() => act('makeFirstWeekPlan', {}, 'First week plan created in Confluence.')}>Create a first week plan</button>}</p>
           <button className="primary" disabled={busy || blocked} onClick={() => act('completeHire', {}, `${hire.name} is ready to work. The staff count is updated.`)}>Ready to work</button>
         </>
       )}

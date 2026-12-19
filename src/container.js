@@ -43,7 +43,7 @@ export const intake = createIntake(ctx, {
 });
 export const quick = createQuickReports(ctx, { readLater });
 export const directory = createDirectory(ctx);
-export const hiring = createHiring(ctx);
+export const hiring = createHiring(ctx, guides);
 export const maintenance = createMaintenance(ctx);
 export const meetings = createMeetings(ctx, createGoogle());
 export const assistant = createAssistant(ctx, { transfers, incidents, directory, hiring, guides, maintenance, meetings, findPeople: searchUsers });

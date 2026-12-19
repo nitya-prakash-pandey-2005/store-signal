@@ -1,10 +1,10 @@
 import { KINDS, findItem } from '../domain/catalogue.js';
-import { invalid } from '../domain/errors.js';
+import { conflict, invalid } from '../domain/errors.js';
 import { STAGE, STAGE_NAMES, decide, finishTask, markReady, planInterview, tasksLeft } from '../domain/hiring.js';
 import { recordCount } from '../domain/inventory.js';
 import { requireStoreAccess } from '../domain/policy.js';
 
-export function createHiring(ctx) {
+export function createHiring(ctx, guides) {
   const { repository, jira, now } = ctx;
 
   /** Candidate details stay with the store's manager and head office. */
@@ -53,11 +53,37 @@ export function createHiring(ctx) {
   async function decideOn(id, hired, actor) {
     await loadFor(id, actor);
     const next = await repository.update('hire', id, (h) => decide(h, hired, { at: now(), by: actor.accountId }));
-    if (hired) {
-      await jira.note(next.issueKey, [{ title: 'Onboarding tasks', lines: tasksLeft(next).map((t) => `${t.name} (${t.who})`) }]);
-    } else {
+    if (!hired) {
       await jira.close(next.issueKey);
+      return next;
     }
+    const ready = await addPage(next);
+    await jira.note(next.issueKey, [
+      { title: 'Onboarding tasks', lines: tasksLeft(next).map((t) => `${t.name} (${t.who})`) },
+      ...(ready.page?.url ? [{ title: 'First week plan', lines: [{ text: ready.page.title, url: ready.page.url }] }] : []),
+    ]);
+    return ready;
+  }
+
+  /** Makes the first week plan in Confluence. Hiring must go on when Confluence is not there. */
+  async function addPage(hire) {
+    try {
+      const page = await guides?.writeOnboarding(hire);
+      return page ? await repository.update('hire', hire.id, (h) => ({ ...h, page })) : hire;
+    } catch (error) {
+      console.error('First week plan failed', error.message);
+      return hire;
+    }
+  }
+
+  /** For people who were hired before the guides were added, or while Confluence was not there. */
+  async function makePage(id, actor) {
+    const { hire } = await loadFor(id, actor);
+    if (hire.stage !== STAGE.ONBOARDING) throw conflict('Only a person in onboarding needs a first week plan.');
+    if (hire.page) return hire;
+    const next = await addPage(hire);
+    if (!next.page) throw invalid('The plan could not be made. Check that head office has added the company guides under Settings.');
+    await jira.note(next.issueKey, [{ title: 'First week plan', lines: [{ text: next.page.title, url: next.page.url }] }]);
     return next;
   }
 
@@ -78,5 +104,5 @@ export function createHiring(ctx) {
     return next;
   }
 
-  return { start, interview, decide: decideOn, completeTask, complete };
+  return { start, interview, decide: decideOn, completeTask, complete, makePage };
 }
