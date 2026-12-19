@@ -6,7 +6,7 @@ A store sends a photo, a voice note or one line of text. The app turns it into a
 
 Built with Atlassian Forge, Jira Service Management and Rovo for Codegeist 2026.
 
-![Home page with critical work, every operation, a store map and the latest activity](docs/images/home.png)
+![Home page with critical work, every operation and a map of all 120 stores](docs/images/home.png)
 
 ## Contents
 
@@ -101,11 +101,19 @@ A manager does not fill in a ticket. They take a photo or speak, and the app doe
 
 The last screen shows a sample answer, because the local preview does not use AI.
 
+### Store map
+
+Every store on a real map. The color of a pin shows how serious the problem is, and the icon shows its type. Point at a pin, or tap it on a phone, to see the problem, how long it has been open, the deadline and the ticket. Dashed lines join stores that report the same problem, and stores that help each other.
+
+![Map of 120 stores around Chicago with a card about unsafe beef at two stores](docs/images/store-map.png)
+
+The map is part of the app, so it needs no map service and sends no data. It starts with the whole USA and flies in to the stores. Roads, water and land come from [Natural Earth](https://www.naturalearthdata.com/) and the US Census Bureau, and both are in the public domain. Small roads are drawn for the Chicago area. Chains in other countries see their stores on plain ground.
+
 ### Work queue
 
 All open work, sorted by severity. Each item shows the next step, so a manager does not have to open every ticket.
 
-![Work queue grouped into critical, high, medium and low, next to a map of the stores](docs/images/work-queue.png)
+![Work queue grouped into critical, high, medium and low, next to a live map of the stores](docs/images/work-queue.png)
 
 ### Chain-wide alert
 
