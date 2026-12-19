@@ -9,6 +9,7 @@ import { createIntake } from '../../../src/services/intake.js';
 import { createQuickReports } from '../../../src/services/quick.js';
 import { createIncidents } from '../../../src/services/incidents.js';
 import { createContext } from '../../../src/services/network.js';
+import { createMeetings } from '../../../src/services/meetings.js';
 import { createMaintenance } from '../../../src/services/maintenance.js';
 import { createTransfers } from '../../../src/services/transfers.js';
 import { sampleStock, sampleStores } from '../../../src/data/sample.js';
@@ -31,6 +32,13 @@ const guides = createGuides(ctx, {
   readPage: async () => null,
 });
 const maintenance = createMaintenance(ctx);
+
+/** The preview has no Google sign-in, so these links are only samples. */
+const meetings = createMeetings(ctx, {
+  isConnected: async () => true,
+  saveEvent: async ({ eventId, meetId }) => ({ eventId: eventId ?? 'sample', url: 'https://example.com/calendar', meetUrl: meetId ? 'https://example.com/meet' : null }),
+  removeEvent: async () => null,
+});
 const incidents = createIncidents(ctx, transfers, guides);
 const directory = createDirectory(ctx);
 const hiring = createHiring(ctx);
@@ -144,6 +152,7 @@ const endpoints = {
   getSpaces: () => guides.spaces(actor),
   startGuides: (p) => guides.start(p, actor),
   addGuide: (p) => guides.add(p, actor),
+  addToGoogle: (p) => meetings.add(p, actor),
   bookService: (p) => maintenance.book(p, actor),
   finishService: (p) => maintenance.finish(p, actor),
   loadSampleServices: () => maintenance.loadSample(actor),

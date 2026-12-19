@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CATALOGUE, KINDS, findItem } from '../../../src/domain/catalogue.js';
 import { ONBOARDING, STAGE, STAGE_NAMES } from '../../../src/domain/hiring.js';
-import { openTicket } from './api.js';
+import { openPage, openTicket } from './api.js';
 import { PersonPicker } from './PersonPicker.jsx';
 
 const ROLES = CATALOGUE.filter((i) => i.kind === KINDS.STAFF);
@@ -29,17 +29,33 @@ function NewCandidate({ stores, run, busy }) {
   );
 }
 
+/** Tomorrow at 3 PM, because stores are quiet between lunch and dinner. */
+const quietTime = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T15:00`;
+};
+
+const addToGoogle = (run, id, guestEmail) =>
+  run('addToGoogle', { kind: 'interview', id, guestEmail }, (r) => `${r.meetUrl ? 'Meet link created' : 'Added to your calendar'}${r.invited ? ', and the candidate is invited' : ''}.`);
+
 function Interview({ hire, run, busy, onDone }) {
   const [person, setPerson] = useState(hire.interview?.interviewer ?? null);
-  const [time, setTime] = useState('');
+  const [time, setTime] = useState(quietTime);
+  const [online, setOnline] = useState(true);
+  const [email, setEmail] = useState('');
   const save = async () => {
     const saved = await run('planInterview', { id: hire.id, startsAt: new Date(time).getTime(), accountId: person.accountId }, 'Interview planned. The interviewer is mentioned on the ticket.');
-    if (saved) onDone();
+    if (!saved) return;
+    if (online) await addToGoogle(run, hire.id, email);
+    onDone();
   };
   return (
     <div className="interview">
       <label>Date and time<input type="datetime-local" value={time} onChange={(e) => setTime(e.target.value)} /></label>
       {person ? <p>Interviewer: {person.name} <button className="link" onClick={() => setPerson(null)}>Change</button></p> : <PersonPicker label="Interviewer" busy={busy} onPick={setPerson} />}
+      <label className="check"><input type="checkbox" checked={online} onChange={(e) => setOnline(e.target.checked)} /> Online with Google Meet</label>
+      {online && <label>Candidate email (optional)<input type="email" value={email} autoComplete="off" onChange={(e) => setEmail(e.target.value)} /><span className="hint">Google sends the invitation. We do not save the address.</span></label>}
       <div className="item-actions">
         <button className="primary" disabled={busy || !person || !time} onClick={save}>Save interview</button>
         <button className="subtle" onClick={onDone}>Cancel</button>
@@ -57,6 +73,7 @@ function Candidate({ hire, area, run, busy }) {
       <h3>{hire.name}</h3>
       <p className="row-meta"><span>{findItem(hire.roleKey).name}, {area}</span><button className="link" onClick={() => openTicket(hire.issueKey)}>{hire.issueKey}</button></p>
       {hire.stage === STAGE.INTERVIEW && <p>{when(hire.interview.startsAt)} with {hire.interview.interviewer.name}</p>}
+      {hire.stage === STAGE.INTERVIEW && !planning && (hire.google?.meetUrl ? <p><button className="link" onClick={() => openPage(hire.google.meetUrl)}>Join with Google Meet</button></p> : <p><button className="link" disabled={busy} onClick={() => addToGoogle(run, hire.id)}>Create a Google Meet link</button></p>)}
       {planning && <Interview hire={hire} run={run} busy={busy} onDone={() => setPlanning(false)} />}
       {!planning && hire.stage === STAGE.APPLIED && (
         <div className="item-actions">

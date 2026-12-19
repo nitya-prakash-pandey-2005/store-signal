@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { agenda, googleLink } from '../../../src/domain/calendar.js';
+import { agenda, googleLink, isOutdated } from '../../../src/domain/calendar.js';
 import { MACHINES, nextServiceAt, serviceState } from '../../../src/domain/maintenance.js';
 import { openPage, openTicket } from './api.js';
 
@@ -64,7 +64,12 @@ export function Calendar({ network, run, busy, initialStore }) {
                     <li key={`${e.kind}-${e.id}`} className="row event">
                       <p className="event-time">{hour(e.startsAt)}</p>
                       <div><p className="row-title">{e.title}</p><p className="row-meta"><span>{e.where}</span><span>{e.about}</span><button className="link" onClick={() => openTicket(e.issueKey)}>{e.issueKey}</button></p></div>
-                      <button onClick={() => openPage(googleLink(e))}>Add to Google Calendar</button>
+                      <div className="event-actions">
+                        {e.google?.meetUrl && <button className="primary" onClick={() => openPage(e.google.meetUrl)}>Join Meet</button>}
+                        {(!e.google || isOutdated(e)) && <button disabled={busy} onClick={() => run('addToGoogle', { kind: e.kind, id: e.id }, (r) => (r.meetUrl ? 'Added to your calendar with a Meet link.' : 'Added to your calendar.'))}>{e.google ? 'Update my calendar' : 'Add to my calendar'}</button>}
+                        {e.google?.url && !isOutdated(e) && <button onClick={() => openPage(e.google.url)}>Open in Google</button>}
+                        {!e.google && <button className="link" onClick={() => openPage(googleLink(e))}>Without sign-in</button>}
+                      </div>
                     </li>
                   ))}
                 </ul>
