@@ -1,6 +1,6 @@
 import Resolver from '@forge/resolver';
 import { isJiraAdmin, listIssueTypes, listProjects, searchUsers, userName } from '../adapters/jira.js';
-import { actorFor, directory, findSettings, hiring, incidents, repository, transfers } from '../container.js';
+import { actorFor, directory, findSettings, hiring, incidents, quick, repository, transfers } from '../container.js';
 import { DomainError, forbidden, invalid } from '../domain/errors.js';
 import { requireHeadOffice } from '../domain/policy.js';
 import { createSetup } from '../services/setup.js';
@@ -52,6 +52,11 @@ defineFor('sendAlert', ({ id, message }, actor) => incidents.approveAlert(id, me
 defineFor('confirmAlert', ({ id, storeId }, actor) => incidents.confirm(id, storeId, actor));
 defineFor('resolveIncident', ({ id, note }, actor) => incidents.resolve(id, note, actor));
 defineFor('resolveReport', ({ id }, actor) => incidents.resolveReport(id, actor));
+defineFor('startQuickReport', (input, actor) => quick.start(input, actor));
+defineFor('addQuickFile', (input, actor) => quick.addFile(input, actor));
+defineFor('sendQuickReport', ({ issueKey }, actor) => quick.send(issueKey, actor));
+defineFor('answerQuickReport', (input, actor) => quick.answer(input, actor));
+defineFor('getQuickReport', ({ issueKey }, actor) => quick.status(issueKey, actor));
 defineFor('startHiring', (input, actor) => hiring.start(input, actor));
 defineFor('planInterview', async ({ id, startsAt, accountId }, actor) => {
   if (!accountId) throw invalid('Choose who will do the interview.');

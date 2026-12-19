@@ -35,6 +35,7 @@ export function fakeJira() {
     link: record('link'),
     describe: record('describe'),
     note: record('note'),
+    attach: record('attach'),
     setDueDate: record('setDueDate'),
   };
 }

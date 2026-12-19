@@ -1,11 +1,6 @@
-import { Queue } from '@forge/events';
 import { readTicket } from '../adapters/jira.js';
+import { readLater } from '../adapters/queue.js';
 import { findSettings, intake, repository } from '../container.js';
-
-const tickets = new Queue({ key: 'tickets-to-read' });
-
-/** Jira events must finish quickly. Photos and voice notes take longer, so a queue reads them. */
-const readLater = (issueKey) => tickets.push({ body: { issueKey } });
 
 /** A new ticket. Tickets the app creates itself already have all their details. */
 export async function onIssueCreated(event) {
@@ -31,5 +26,6 @@ export async function readQueuedTicket({ body }) {
     await intake.handleTicket(body.issueKey);
   } catch (error) {
     console.error(`Reading ${body.issueKey} failed`, error);
+    await intake.markFailed(body.issueKey);
   }
 }

@@ -1,5 +1,7 @@
 import api, { route } from '@forge/api';
 import { analysisBody, commentBody, detailsBody, noteBody, toPlainText } from './adf.js';
+import { soundType } from '../domain/media.js';
+import { multipart } from './multipart.js';
 import { isVoiceNote } from './reader.js';
 
 const HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
@@ -73,11 +75,11 @@ export function createJira(getSettings) {
   });
 
   /** Adds the analysis, labels and priority without removing what the person wrote. */
-  const describe = bestEffort('analysis', async (issueKey, { rows, original, labels, severity }) => {
+  const describe = bestEffort('analysis', async (issueKey, { rows, original, labels, severity, summary }) => {
     await request(route`/rest/api/3/issue/${issueKey}`, {
       method: 'PUT',
       body: JSON.stringify({
-        fields: { description: analysisBody(rows, original) },
+        fields: { description: analysisBody(rows, original), ...(summary ? { summary: summary.slice(0, 250) } : {}) },
         update: { labels: labels.map((label) => ({ add: label })) },
       }),
     });
@@ -99,7 +101,17 @@ export function createJira(getSettings) {
     }),
   );
 
-  return { createIssue, comment, link, close, describe, note, setDueDate };
+  /** Adds a photo or voice note to a ticket. */
+  async function attach(issueKey, file) {
+    const { type, body } = multipart({ file });
+    await request(route`/rest/api/3/issue/${issueKey}/attachments`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': type, 'X-Atlassian-Token': 'no-check' },
+      body,
+    });
+  }
+
+  return { createIssue, attach, comment, link, close, describe, note, setDueDate };
 }
 
 export async function listProjects() {
@@ -140,7 +152,7 @@ export async function readTicket(issueKey) {
     projectId: fields.project.id,
     reporterId: fields.reporter?.accountId ?? null,
     voiceIds: (fields.attachment ?? [])
-      .filter((a) => isVoiceNote(a.mimeType) && a.size <= MAX_VOICE_BYTES)
+      .filter((a) => isVoiceNote(soundType(a.mimeType, a.filename)) && a.size <= MAX_VOICE_BYTES)
       .slice(-MAX_VOICE_NOTES)
       .map((a) => a.id),
     photoIds: (fields.attachment ?? [])
@@ -156,16 +168,18 @@ export async function loadVoice(id) {
     .requestJira(route`/rest/api/3/attachment/content/${id}?redirect=false`);
   if (!response.ok) throw new Error(`Voice note ${id} returned ${response.status}`);
   return {
-    type: response.headers.get('content-type') ?? 'audio/mp4',
+    type: (response.headers.get('content-type') ?? 'audio/mp4').replace(/^video\//, 'audio/'),
     bytes: Buffer.from(await response.arrayBuffer()),
   };
 }
 
 /** A smaller copy is enough to read labels, and is faster to send. */
 export async function loadPhoto(id) {
-  const response = await api
+  let response = await api
     .asApp()
     .requestJira(route`/rest/api/3/attachment/thumbnail/${id}?width=1280&height=1280&redirect=false`);
+  // Jira needs a moment to make the smaller copy. A photo from the app is already small.
+  if (!response.ok) response = await api.asApp().requestJira(route`/rest/api/3/attachment/content/${id}?redirect=false`);
   if (!response.ok) throw new Error(`Photo ${id} returned ${response.status}`);
   const type = response.headers.get('content-type')?.split(';')[0] || 'image/png';
   return `data:${type};base64,${Buffer.from(await response.arrayBuffer()).toString('base64')}`;

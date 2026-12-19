@@ -1,3 +1,4 @@
+import { multipart } from './multipart.js';
 import { READING_INSTRUCTIONS, READING_SCHEMA, cleanReading } from '../domain/reading.js';
 
 const ENDPOINT = 'https://api.openai.com/v1/responses';
@@ -23,19 +24,10 @@ const EXTENSIONS = {
 
 export const isVoiceNote = (type) => Object.hasOwn(EXTENSIONS, String(type).split(';')[0]);
 
-/** Builds the upload by hand, so it does not depend on browser form objects. */
-function upload({ bytes, type }, model) {
+const upload = ({ bytes, type }, model) => {
   const mime = type.split(';')[0];
-  const boundary = `store-signal-${bytes.length}-${Date.now()}`;
-  const head =
-    `--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\n${model}\r\n` +
-    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="note.${EXTENSIONS[mime]}"\r\n` +
-    `Content-Type: ${mime}\r\n\r\n`;
-  return {
-    type: `multipart/form-data; boundary=${boundary}`,
-    body: Buffer.concat([Buffer.from(head), bytes, Buffer.from(`\r\n--${boundary}--\r\n`)]),
-  };
-}
+  return multipart({ fields: { model }, file: { name: `note.${EXTENSIONS[mime]}`, type: mime, bytes } });
+};
 
 /** Reads photos, messages and voice notes with OpenAI. Without a key, only a simple text parser is used. */
 export function createReader({ fetch, env = process.env }) {

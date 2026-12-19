@@ -1,7 +1,7 @@
 import { inMiles } from '../domain/geo.js';
-import { findItem } from '../domain/catalogue.js';
+import { describeAmount, findItem, withUnit } from '../domain/catalogue.js';
 import { mergeFacts, parseTicket, withMissing } from '../domain/parse.js';
-import { CATEGORIES } from '../domain/problems.js';
+import { CATEGORIES, isCategory } from '../domain/problems.js';
 import { SEVERITY } from '../domain/severity.js';
 import { stepsFor } from '../domain/steps.js';
 
@@ -9,6 +9,7 @@ const ASK = {
   store: 'Which store is this?',
   item: 'Which item is it about?',
   quantity: 'How much do you need?',
+  kind: 'What do you need help with?',
 };
 const MAX_ROUNDS = 6;
 // Longer than the time limit of the queue function, so two runs never work on one ticket.
@@ -79,26 +80,53 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
     const photos = await look(ticket.photoIds);
     const reading = photos.length || written.missing.length ? await reader.read({ text, photos }) : null;
     const facts = mergeFacts(written, reading, stores);
+    const doc = await repository.get('intake', issueKey);
+    const spokenText = spoken.join(' ');
+    if (doc.quick) return { ...(await fillQuick(facts, doc)), spoken: spokenText };
     const own = stores.filter((s) => s.managerAccountId && s.managerAccountId === ticket.reporterId);
     const storeId = facts.storeId ?? (own.length === 1 ? own[0].id : undefined);
-    return { ...withMissing({ ...facts, storeId }), spoken: spoken.join(' ') };
+    return { ...withMissing({ ...facts, storeId }), spoken: spokenText };
+  }
+
+  /** A quick report knows its store, so the person rarely has to add anything. */
+  async function fillQuick(facts, { storeId, answers = {} }) {
+    const problem = isCategory(answers.category);
+    const all = {
+      ...facts,
+      ...(problem ? { type: 'problem', category: answers.category } : {}),
+      storeId: answers.storeId ?? storeId ?? facts.storeId,
+      itemKey: answers.itemKey ?? facts.itemKey,
+      quantity: answers.quantity ?? facts.quantity,
+    };
+    if (all.type === 'shortage' && !all.itemKey) return { ...all, missing: [!all.storeId && 'store', 'kind'].filter(Boolean) };
+    if (all.type === 'shortage' && !(all.quantity > 0) && all.storeId) {
+      // When nobody said how much, ask for the amount the store always wants to have.
+      const minimum = (await repository.get('stock', all.storeId))?.items[all.itemKey]?.minimum;
+      if (minimum > 0) Object.assign(all, { quantity: minimum, guessed: true });
+    }
+    return withMissing(all);
   }
 
   async function act(issueKey, ticket, facts) {
-    const actor = { accountId: ticket.reporterId ?? 'portal', isHeadOffice: true };
+    const doc = await repository.update('intake', issueKey, (d) => ({ ...d, acting: true }));
+    const actor = { accountId: doc.by ?? ticket.reporterId ?? 'portal', isHeadOffice: true };
     const { storeId, itemKey, batch, quantity, category } = facts;
-    const input = { storeId, itemKey, batch, quantity, category, blocking: facts.blocking, issueKey, note: facts.seen ?? ticket.summary };
+    const input = { storeId, itemKey, batch, quantity, category, blocking: facts.blocking, ranOut: facts.ranOut, issueKey, note: facts.seen ?? (doc.quick ? facts.spoken || doc.text : ticket.summary) };
     const store = await ctx.store(storeId);
     const item = findItem(itemKey);
     const isProblem = facts.type === 'problem';
     const result = isProblem ? await incidents.reportProblem(input, actor) : await transfers.report(input, actor);
 
+    const summary = isProblem
+      ? `${store.name}: ${CATEGORIES[category].name}${item ? ` problem with ${item.name}` : ' problem'}`
+      : `${store.name} needs ${describeAmount(itemKey, quantity)}`;
     await jira.describe(issueKey, {
+      summary: doc.quick ? summary : undefined,
       rows: {
         Store: store.name,
         Problem: isProblem ? CATEGORIES[category].name : 'Shortage',
         Item: item?.name,
-        Quantity: isProblem ? undefined : `${quantity} ${item.unit}`,
+        Quantity: isProblem ? undefined : `${withUnit(quantity, item.unit)}${facts.guessed ? ' (the usual minimum of this store)' : ''}`,
         Batch: batch,
         Severity: `${SEVERITY[result.severity].name}. Solve within ${SEVERITY[result.severity].targetText}.`,
         Summary: facts.seen,
@@ -108,14 +136,23 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
       labels: ['store-signal', `severity-${result.severity}`, `store-${storeId}`],
       severity: result.severity,
     });
+    let help = [];
     if (isProblem) {
-      const help = itemKey ? await incidents.nearbyHelp(storeId, itemKey) : [];
+      help = itemKey ? await incidents.nearbyHelp(storeId, itemKey) : [];
       await jira.note(issueKey, [
         { title: 'Next steps', lines: stepsFor(category) },
         { title: 'Safe replacement nearby', lines: help.map((h) => `${h.name}: ${h.spare} ${item.unit} spare, ${inMiles(h.distanceKm)} away`) },
       ]);
     }
-    return { handled: true, type: facts.type, id: result.id };
+    const donor = result.donorId ? await ctx.store(result.donorId) : null;
+    return {
+      handled: true, type: facts.type, id: result.id, summary, severity: result.severity,
+      batch: batch ?? null, seen: facts.seen ?? null, spoken: facts.spoken || null, guessed: Boolean(facts.guessed),
+      asked: donor && { name: donor.name, distanceKm: result.distanceKm },
+      chainWide: Boolean(result.incidentId),
+      steps: isProblem ? stepsFor(category) : [],
+      help: help.map(({ name, spare, distanceKm }) => ({ name, spare: withUnit(spare, item.unit), distanceKm })),
+    };
   }
 
   async function handleTicket(issueKey) {
@@ -125,13 +162,13 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
       const facts = await understand(issueKey, ticket);
       if (!facts.missing.length) {
         const result = await act(issueKey, ticket, facts);
-        await repository.update('intake', issueKey, (d) => ({ ...d, status: 'done' }));
+        await repository.update('intake', issueKey, (d) => ({ ...d, status: 'done', result }));
         return result;
       }
       const doc = await repository.update('intake', issueKey, (d) =>
         d.again && d.rounds < MAX_ROUNDS
           ? { ...d, again: false, rounds: d.rounds + 1, at: now() }
-          : { ...d, status: 'waiting' },
+          : { ...d, status: 'waiting', missing: facts.missing },
       );
       if (doc.status === 'waiting') {
         const questions = facts.missing.map((field) => ASK[field]).join(' ');
@@ -141,5 +178,9 @@ export function createIntake(ctx, { transfers, incidents, tickets, reader }) {
     }
   }
 
-  return { handleTicket };
+  /** Lets the page say that reading failed, so nobody waits for nothing. */
+  const markFailed = (issueKey) =>
+    repository.update('intake', issueKey, (d) => (!d || d.status === 'done' ? d : { ...d, status: 'failed' }));
+
+  return { handleTicket, markFailed };
 }

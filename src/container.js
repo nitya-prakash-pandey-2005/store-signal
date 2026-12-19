@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fetch } from '@forge/api';
 import { createJira, loadPhoto, loadVoice, readTicket } from './adapters/jira.js';
+import { readLater } from './adapters/queue.js';
 import { createReader } from './adapters/reader.js';
 import { createRepository } from './adapters/repository.js';
 import { invalid } from './domain/errors.js';
@@ -10,6 +11,7 @@ import { createHiring } from './services/hiring.js';
 import { createIncidents } from './services/incidents.js';
 import { createIntake } from './services/intake.js';
 import { createContext } from './services/network.js';
+import { createQuickReports } from './services/quick.js';
 import { createTransfers } from './services/transfers.js';
 
 export const repository = createRepository();
@@ -32,6 +34,7 @@ export const intake = createIntake(ctx, {
   tickets: { read: readTicket, loadPhoto, loadVoice },
   reader: createReader({ fetch }),
 });
+export const quick = createQuickReports(ctx, { readLater });
 export const directory = createDirectory(ctx);
 export const hiring = createHiring(ctx);
 export const assistant = createAssistant(ctx, { transfers, incidents, directory, hiring });
