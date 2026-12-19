@@ -9,6 +9,7 @@ import { WorkCard } from './WorkCard.jsx';
 const MOVING = ['WAITING_FOR_STORE', 'APPROVED', 'SENT'];
 const JOIN_DISTANCE = 27;
 const NARROW = 600;
+const ZOOM_BUTTONS = 196;
 const PIN = 'M19 47C16 37 3 31 3 18.5a16 16 0 0 1 32 0C35 31 22 37 19 47z';
 const hasMouse = matchMedia('(hover: hover)').matches;
 
@@ -78,10 +79,12 @@ export function StoreMap({ network, queue, onStore, main = true }) {
   useLayoutEffect(() => {
     if (!anchor || !card.current || narrow) return;
     const { offsetWidth: width, offsetHeight: height } = card.current;
-    const gap = group ? 30 : 16;
+    const gap = group ? 24 : 16;
     const right = anchor.x + gap;
-    const x = Math.max(8, right + width > size.width - 64 ? anchor.x - gap - width : right);
     const y = Math.max(8, Math.min(size.height - height - 8, anchor.y - height / 2 - (group ? 24 : 0)));
+    // The zoom buttons stay free.
+    const edge = size.width - (y < ZOOM_BUTTONS ? 60 : 8);
+    const x = Math.max(8, right + width > edge ? anchor.x - gap - width : right);
     if (spot?.x !== x || spot?.y !== y) setSpot({ x, y });
   });
 
@@ -105,7 +108,7 @@ export function StoreMap({ network, queue, onStore, main = true }) {
   };
 
   const space = size && createSpace(size);
-  space?.block([size.width - 64, 0, size.width, 196]);
+  space?.block([size.width - 64, 0, size.width, ZOOM_BUTTONS]);
   for (const g of groups) space.block([g.x - 20, g.y - 48, g.x + 20, g.y + 4]);
   const names = groups.filter((g) => g.ids.length === 1 && visible(g)).map((g) => ({ id: g.ids[0], spot: nameSpot(g, areaOf(g.ids[0]), space) })).filter((n) => n.spot);
   const quiet = view && (view.k >= close * 0.5 || !covered) ? stores.filter((s) => !work.has(s.id)).map((s) => ({ ...s, ...toScreen(s.id) })).filter(visible) : [];

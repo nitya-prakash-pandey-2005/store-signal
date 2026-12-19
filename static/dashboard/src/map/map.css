@@ -42,7 +42,7 @@
 .dot::before, .key-quiet { content: ''; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2px solid #3f434b; transition: transform .15s; } .dot-closed::before { background: #9a9ea7; border-style: dashed; }
 .dot:hover, .dot-on { z-index: 19; } .dot:hover::before, .dot-on::before { transform: scale(1.35); }
 
-.card { position: absolute; z-index: 40; width: 290px; padding: 14px 16px; border-radius: 10px; background: var(--raised); color: var(--text); box-shadow: 0 4px 18px rgb(0 0 0 / 26%); pointer-events: none; animation: card .14s ease-out; cursor: default; user-select: text; -webkit-user-select: text; }
+.card { position: absolute; z-index: 40; width: 280px; padding: 14px 16px; border-radius: 10px; background: var(--raised); color: var(--text); box-shadow: 0 4px 18px rgb(0 0 0 / 26%); pointer-events: none; animation: card .14s ease-out; cursor: default; user-select: text; -webkit-user-select: text; }
 @keyframes card { from { opacity: 0; transform: translateY(5px); } }
 .card-fixed { pointer-events: auto; display: grid; justify-items: start; } .card-fixed > * { max-width: 100%; } .card-fixed dl, .card-fixed ul { width: 100%; } .card-fixed > button:not(.card-close) { margin-top: 10px; }
 .card-low { left: 8px; right: 8px; bottom: 8px; width: auto; max-height: calc(100% - 16px); overflow-y: auto; }
