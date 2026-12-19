@@ -29,3 +29,12 @@ export const countByLevel = (queue) =>
       return [level, { open: items.length, overdue: items.filter((q) => q.overdue).length }];
     }),
   );
+
+/** The worst open issue at each store. */
+export function levelsByStore(queue) {
+  const levels = new Map();
+  for (const { doc, severity } of queue) {
+    for (const id of doc.storeIds ?? [doc.storeId]) if (!levels.has(id)) levels.set(id, severity);
+  }
+  return levels;
+}
