@@ -8,7 +8,7 @@ const nullable = (type) => ({ type: [type, 'null'] });
 export const READING_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['kind', 'item', 'batch', 'quantity', 'store', 'blocking', 'description'],
+  required: ['kind', 'item', 'batch', 'quantity', 'store', 'blocking', 'ranOut', 'description'],
   properties: {
     kind: { type: 'string', enum: [...Object.keys(CATEGORIES), 'shortage', 'unclear'] },
     item: { type: 'string', enum: [...ITEMS, 'unknown'] },
@@ -16,6 +16,7 @@ export const READING_SCHEMA = {
     quantity: { ...nullable('number'), description: 'Amount needed, only if the person wrote it' },
     store: { ...nullable('string'), description: 'Store area, only if it is written' },
     blocking: { type: 'boolean', description: 'True only if staff say the store cannot serve customers' },
+    ranOut: { type: 'boolean', description: 'True only if staff say nothing is left, or the photo shows an empty shelf' },
     description: { type: 'string', description: 'One short sentence about the problem, in simple English' },
   },
 };
@@ -43,6 +44,7 @@ export function cleanReading(raw) {
     batch: BATCH.test(batch) ? batch : undefined,
     quantity: quantity > 0 && quantity <= 10_000 ? quantity : undefined,
     blocking: raw.blocking === true,
+    ranOut: raw.ranOut === true,
     storeText: typeof raw.store === 'string' ? raw.store.slice(0, 60) : '',
     description: String(raw.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 240),
   };

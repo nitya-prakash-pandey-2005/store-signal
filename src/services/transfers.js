@@ -64,7 +64,7 @@ export function createTransfers(ctx) {
   const report = async ({ severity: _ignored, ...input }, actor) => route(await create(input, actor));
 
   /** Checks the input, then creates the ticket and the request behind it. */
-  async function create({ storeId, itemKey, quantity, neededBy, note, blocking, issueKey, ...rest }, actor) {
+  async function create({ storeId, itemKey, quantity, neededBy, note, blocking, ranOut, issueKey, ...rest }, actor) {
     const store = await ctx.store(storeId);
     requireStoreAccess(actor, store);
     const item = findItem(itemKey);
@@ -72,7 +72,7 @@ export function createTransfers(ctx) {
     if (!Number.isFinite(quantity) || quantity <= 0) throw invalid('Quantity must be more than zero.');
 
     const stock = await repository.get('stock', storeId);
-    const severity = rest.severity ?? shortageSeverity(stock?.items[itemKey], blocking);
+    const severity = rest.severity ?? shortageSeverity(ranOut ? { quantity: 0 } : stock?.items[itemKey], blocking);
     const id = ctx.newId();
     const key =
       issueKey ??

@@ -10,7 +10,7 @@ test('every field is required, as strict output needs', () => {
 
 test('cleans a good answer', () => {
   assert.deepEqual(cleanReading(answer), {
-    kind: 'food-safety', itemKey: 'beef', batch: 'PA-201', quantity: undefined, blocking: false, storeText: 'Bridgeport', description: 'Beef with mould',
+    kind: 'food-safety', itemKey: 'beef', batch: 'PA-201', quantity: undefined, blocking: false, ranOut: false, storeText: 'Bridgeport', description: 'Beef with mould',
   });
 });
 

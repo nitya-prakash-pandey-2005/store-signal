@@ -35,6 +35,9 @@ const CATEGORY_WORDS = [
 
 export const matchCategory = (text) => CATEGORY_WORDS.find(([, words]) => words.test(text))?.[0];
 
+/** "We are out of beef" means nothing is left, whatever the last count says. */
+const RAN_OUT = /\b(out of(?! order)|run(?:s|ning)? out|ran out|none left|nothing left|no more|finished|sold out)\b/i;
+
 export const matchBatch = (text) =>
   String(text ?? '').match(/\bbatch\s*(?:no\.?|number|#|:)?\s*([a-z]*-?\d[\w-]*)/i)?.[1].toUpperCase();
 
@@ -50,7 +53,7 @@ export function parseTicket(text, stores) {
   }
   const quantity = matchQuantity(text);
   const missing = [!store && 'store', !item && 'item', !(quantity > 0) && 'quantity'].filter(Boolean);
-  return { type: 'shortage', ...fields, quantity, unit: findItem(item?.key)?.unit, missing };
+  return { type: 'shortage', ...fields, quantity, ranOut: RAN_OUT.test(text), unit: findItem(item?.key)?.unit, missing };
 }
 
 /**
@@ -72,7 +75,7 @@ export function mergeFacts(written, photo, stores) {
     const category = written.category ?? photo.kind;
     return withMissing({ type: 'problem', ...facts, category });
   }
-  return withMissing({ type: 'shortage', ...facts, quantity: written.quantity ?? photo.quantity, unit: findItem(itemKey)?.unit });
+  return withMissing({ type: 'shortage', ...facts, ranOut: Boolean(written.ranOut || photo.ranOut), quantity: written.quantity ?? photo.quantity, unit: findItem(itemKey)?.unit });
 }
 
 /** Lists what is still needed before the app can act. */
