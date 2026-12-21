@@ -501,10 +501,13 @@ static/dashboard/
   dev/         In-memory preview, never deployed
 test/          Tests and in-memory helpers
 docs/          Architecture and images
+.github/       CI, Dependabot, issue forms
 manifest.yml   Forge modules and permissions
 ```
 
 To change a rule, start in `src/domain`. For example, severity levels are in `severity.js`, and the number of stores needed for an incident is in `problems.js`.
+
+To help, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Project status and limits
 
