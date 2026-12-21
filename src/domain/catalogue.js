@@ -19,7 +19,7 @@ export const CATALOGUE = Object.freeze([
   item('lettuce', 'Lettuce', KINDS.STOCK, 'lb', 2),
   item('tomato', 'Tomatoes', KINDS.STOCK, 'lb', 2, ['tomatoes']),
   item('onion', 'Onions', KINDS.STOCK, 'lb', 1, ['onions']),
-  item('cooking-oil', 'Cooking oil', KINDS.STOCK, 'gallon', 12, ['oil']),
+  item('cooking-oil', 'Cooking oil', KINDS.STOCK, 'gallon', 12, ['oil', 'fryer oil']),
   item('milk', 'Milk', KINDS.STOCK, 'gallon', 4),
   item('fryer', 'Fryer', KINDS.EQUIPMENT, 'unit', 0, ['fryer']),
   item('grill', 'Countertop grill', KINDS.EQUIPMENT, 'unit', 0, ['griddle']),

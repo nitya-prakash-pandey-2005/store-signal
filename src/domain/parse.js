@@ -24,7 +24,7 @@ export function matchQuantity(text) {
 }
 
 const CATEGORY_WORDS = [
-  ['food-safety', /\b(sour|spoil(?:ed|t)?|rotten|smells?|mould|mold|stale|expired|contaminat\w*)\b/i],
+  ['food-safety', /\b(sour|spoil(?:ed|t)?|rotten|smells?|mouldy?|moldy?|slimy|stale|expired|contaminat\w*|past (?:its|the|their) (?:date|use by date|sell by date))\b/i],
   ['pos-it', /\b(pos|billing|internet|wifi|login|software)\b/i],
   ['payment', /\b(payment|refund|card (?:reader|machine))\b/i],
   ['online-orders', /\b(delivery app|online orders?)\b/i],

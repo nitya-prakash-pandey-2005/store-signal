@@ -59,3 +59,13 @@ test('an unclear photo changes nothing', () => {
 test('the first store mentioned is the one that needs help', () => {
   assert.equal(parse.matchStore('Austin is out of beef, Pimple has extra', stores).id, 'c');
 });
+
+test('reads common food safety words, not only "mold"', () => {
+  for (const text of ['The cheese looks moldy', 'Beef is slimy', 'Chicken is past its date', 'Buns are mouldy']) {
+    assert.equal(parse.parseTicket(text, []).category, 'food-safety', text);
+  }
+});
+
+test('fryer oil is the oil, not the fryer', () => {
+  assert.equal(parse.parseTicket('The fryer oil smells off', []).itemKey, 'cooking-oil');
+});
