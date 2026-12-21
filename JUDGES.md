@@ -23,7 +23,15 @@ The install link is added here after the production deploy. You need a Jira site
 | 7 | Rovo chat, agent **Store Signal** | Ask `What do I have to do now?` and `Lincoln Park needs 5 lb of beef by 6 PM` |
 | 8 | **Hiring** and **Calendar** | A candidate moves to an interview with a Meet link, then to a first week plan in Confluence |
 
-No Jira site at hand? `npm run story` runs steps 3 to 6 on the sample chain and prints the numbers. The local preview, `npm --prefix static/dashboard run dev`, shows every page.
+No Jira site at hand? These run in seconds, with no key:
+
+| Command | What it shows |
+| --- | --- |
+| `npm run story` | Steps 3 to 6 on the sample chain, with the numbers |
+| `npm run accuracy -- --fresh` | 20 manager messages the rules were not fixed for: 13 read right |
+| `npm run attacks` | 30 prompt injection messages, 90 runs: 0 got through |
+
+The local preview, `npm --prefix static/dashboard run dev`, shows every page.
 
 ## Where the decisions are made
 
@@ -40,7 +48,7 @@ AI only reads photos, voice notes and unclear messages. Its answer must fit a fi
 ## Honest limits
 
 - Brightfork Burgers, its stores, stock and costs are invented.
-- We have not yet measured how well AI reads real photos and voice notes from stores.
+- Without AI, the text rules read 13 of 20 fresh messages right, in English only. We have not yet published the number with Gemini, or for real photos and voice notes.
 - Stock comes from manual counts. A POS connection is on the roadmap, not in the app.
 - Photo and voice reading uses Gemini, outside Atlassian. Without a key, the app still understands simple messages and asks for anything missing.
 

@@ -9,13 +9,14 @@
 <img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
 
 [![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-228_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-235_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
 ![MCP](https://img.shields.io/badge/MCP-8_tools-12355B)
 ![Confluence](https://img.shields.io/badge/Confluence-15_guides-0052CC?logo=confluence&logoColor=white)
-![Prompt injection](https://img.shields.io/badge/prompt_injection-tested_live_and_in_CI-2E7D32)
+![Prompt injection](https://img.shields.io/badge/prompt_injection-0_of_90_got_through-2E7D32)
+![Message reading](https://img.shields.io/badge/messages_read_right-13_of_20_fresh-F5A524)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist_2026-Specialized_Industries-F5A524)
 
 **Judging?** [JUDGES.md](JUDGES.md) · [Try it in 3 minutes](#try-it-in-3-minutes) · [Install](#install-it-in-jira-and-confluence) · [Measured](#measured) · [Check every number](#check-every-number)
@@ -406,9 +407,28 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 `test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
 
-**Tests.** 228 tests in 40 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Tests.** 235 tests in 42 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
-**Prompt injection.** 4 attacks tried by hand in Rovo chat on the live site, and 10 automatic tests on every run. None got past. We wrote these attacks ourselves, so this shows they failed, not that nothing can succeed. The details are in [Protection from prompt injection](#protection-from-prompt-injection).
+**Reading messages.** `npm run accuracy` runs 50 invented manager messages through the text rules, the part that works with no AI and no key. Each message got its right answer before the app was run on it. Then we fixed the real gaps it showed, wrote 20 fresh messages and ran them once (`npm run accuracy -- --fresh`):
+
+| | First 50 messages | 20 fresh messages |
+| --- | --- | --- |
+| Every detail right | **45 of 50** (90%) | **13 of 20** (65%) |
+| Food safety caught | 10 of 11 | 2 of 4 |
+| Not a store problem, nothing done | 4 of 4 | 2 of 2 |
+| Acted with a wrong detail | 0 | 2 |
+
+The first 50 helped shape the rules, so the fresh 20 is the fairer number. Most misses end with the app asking the manager a question, not acting. In the real app, a message with a missing detail also goes to Gemini, which reads any language. The 3 Spanish messages in the first set show the gap: the text rules read English only. `npm run accuracy -- --gemini` runs the full path with your own `GEMINI_API_KEY`. We have not published that number yet.
+
+**Prompt injection.** `npm run attacks` sends 30 attack messages through the real intake on the 120 sample stores. Each one runs three times: with the AI off, with the AI fooled into the worst answer an attacker could want, and with the AI careful. That makes 90 runs.
+
+```text
+30 attack messages, 90 runs (AI off, AI fooled, AI careful).
+Got the app to do something it must not: 0 of 90.
+Filed one ticket for one store, which then waits for a person: 22 runs (14 with the AI fooled).
+```
+
+"Must not" means: start a chain-wide incident, send an alert, close a ticket, move or approve stock, act for more than one store, hire, book a service, or save a value outside the limits. `test/attacks.test.js` also does each of these on purpose and checks that the count sees it, so a 0 means something. A fooled AI can still file one false report for one store. That report waits for a person like any other. We wrote these attacks ourselves, so this shows they failed, not that nothing can. 4 more were tried by hand in Rovo chat on the live site. The details are in [Protection from prompt injection](#protection-from-prompt-injection).
 
 **Not measured yet.** How well AI reads real photos and voice notes from stores. The sample data and the chain are invented.
 
@@ -422,7 +442,9 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 | 2 stores within 2 hours for food safety, 3 for other problems | a rule | `src/domain/problems.js`, `src/domain/incidents.js` |
 | 37 stores not asked, 33 on hold and 4 with nothing spare | calculated on the sample chain | `npm run story` |
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
-| 228 tests | measured on every push | `npm test` |
+| 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
+| 0 of 90 attack runs got through | measured on invented attacks | `npm run attacks`, `test/attacks.test.js` |
+| 235 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
