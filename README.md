@@ -238,89 +238,67 @@ These images come from the local preview, which runs the real services on sample
 
 ## Architecture
 
+Every decision goes through the same rules, whoever asks: a ticket, the head office page, the Rovo agent or an MCP client. AI may only read.
+
 ```mermaid
-flowchart TB
-  subgraph People["👥 People"]
-    direction LR
-    P1["🧑‍🍳 Store team<br/>Photo, voice note or message"]
-    P2["🧑‍💼 Store manager<br/>Chat in any language"]
-    P3["🏢 Head office<br/>Approves alerts, manages stores"]
-    P1 ~~~ P2 ~~~ P3
+flowchart LR
+  subgraph Jira["Jira Service Management"]
+    TK[Store ticket<br/>portal, email or app]
+    HO[Head office page]
+    GP[Gadget and<br/>ticket panel]
+    CK[5 minute check<br/>scheduled trigger]
   end
-
-  subgraph Atlassian["☁️ Atlassian Cloud"]
-    direction LR
-    T["🎫 Service project ticket<br/>Portal, email or Jira"]
-    R["🤖 Rovo agent<br/>24 actions, 8 as MCP tools"]
-    UI["📊 Jira pages<br/>Head office page,<br/>gadget, ticket panel"]
-    T ~~~ R ~~~ UI
+  subgraph Agents
+    RV[Rovo agent<br/>24 actions]
+    MCP[MCP tools<br/>8 of the actions]
   end
-
-  subgraph App["⚙️ Store Signal · Forge app on Node.js 22"]
-    direction TB
-    subgraph H["Handlers · src/handlers"]
-      direction LR
-      H1["Event triggers<br/>New tickets and replies"]
-      H2["Action handlers<br/>Rovo and MCP calls"]
-      H3["UI resolver<br/>Calls from the pages"]
-      H4["⏱️ Scheduled check<br/>Every 5 minutes"]
-      H1 ~~~ H2 ~~~ H3 ~~~ H4
-    end
-    subgraph S["Services · src/services · one complete flow each"]
-      direction LR
-      S1[Intake] ~~~ S2[Assistant] ~~~ S3[Transfers] ~~~ S4[Incidents] ~~~ S5[Directory] ~~~ S6[Hiring] ~~~ S7[Planning]
-    end
-    D["📐 Domain rules<br/>src/domain<br/>Severity, matching, safety holds,<br/>incidents, transfer states, permissions<br/>Plain JavaScript, no Forge code"]
-    subgraph A["Adapters · src/adapters"]
-      direction LR
-      A1["🗄️ Repository<br/>Version check on every write"]
-      A2["🔗 Atlassian client<br/>Tickets, notes, guides, reports"]
-      A3["🌐 Google client<br/>AI answers checked again"]
-      A1 ~~~ A2 ~~~ A3
-    end
-  end
-
-  subgraph Data["Data and outside services"]
-    direction LR
-  KVS[("💾 Forge storage<br/>Stores, stock, requests,<br/>incidents, hiring")]
-    JC["📘 Jira and Confluence<br/>Tickets for work,<br/>pages for knowledge"]
-    G["✨ Google services<br/>Only when set up<br/>Gemini reads photos and voice<br/>Calendar and Meet for interviews"]
-    KVS ~~~ JC ~~~ G
-  end
-
-  People --> Atlassian
-  Atlassian --> H
-  H --> S
-  S --> D
-  S --> A
-  A --> Data
-
-  classDef people fill:#fff4e5,stroke:#f59e0b,color:#78350f
-  classDef atl fill:#e8f0fe,stroke:#0c66e4,color:#09326c
-  classDef handler fill:#f3e8ff,stroke:#8b5cf6,color:#3b0764
-  classDef service fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef domain fill:#fef9c3,stroke:#ca8a04,color:#713f12,stroke-width:2px
-  classDef adapter fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-  classDef store fill:#f1f5f9,stroke:#475569,color:#0f172a
-  classDef ext fill:#fdf2f8,stroke:#db2777,color:#831843,stroke-dasharray:5 4
-  class P1,P2,P3 people
-  class T,R,UI,JC atl
-  class H1,H2,H3,H4 handler
-  class S1,S2,S3,S4,S5,S6,S7 service
-  class D domain
-  class A1,A2,A3 adapter
-  class KVS store
-  class G ext
-  style App fill:#fafafa,stroke:#334155,stroke-width:2px
-  style H fill:#faf5ff,stroke:#8b5cf6
-  style S fill:#f0fdf4,stroke:#16a34a
-  style A fill:#f0f9ff,stroke:#0284c7
-  style Data fill:none,stroke:#475569,stroke-dasharray:3 3
-  style People fill:none,stroke:#f59e0b,stroke-dasharray:3 3
-  style Atlassian fill:none,stroke:#0c66e4,stroke-dasharray:3 3
+  TK --> Q[Queue<br/>ticket reader]
+  Q --> RD[Gemini reads<br/>photo and voice<br/>optional]
+  RD --> CL[Fixed answer list<br/>every value checked]
+  CL --> SV[Services<br/>one flow each]
+  Q --> SV
+  HO & GP & CK & RV & MCP --> SV
+  SV --> R{{Rules in code<br/>severity, safety holds,<br/>incidents, which store,<br/>who may act}}
+  KV[(Forge storage<br/>version check<br/>on every write)] <--> SV
+  R --> OUT1[Ticket filled in,<br/>priority and due time]
+  R --> OUT2[Draft alert<br/>head office sends]
+  R --> OUT3[Store asked<br/>store accepts]
+  R --> OUT4[Guide from<br/>Confluence]
+  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+  classDef ai fill:#F3E8FF,stroke:#7C3AED,color:#3B0764,stroke-dasharray:5 4
+  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
+  class R core
+  class RD ai
+  class OUT2,OUT3 person
 ```
 
-The dashed box is outside Atlassian. Store Signal uses it only when it is set up.
+<sub>Rust: where every decision is made. Purple dashed: AI, outside Atlassian, used only with a Gemini key. Green: a person has to act before anything reaches other stores.</sub>
+
+## Where a person must say yes
+
+The rules do the sorting. People make the moves that reach other stores. This is the path of one report:
+
+```mermaid
+flowchart TD
+  A([Report from a store]) --> P{{Rules: problem type,<br/>item, batch}}
+  P --> S[Severity from the table,<br/>not from the words]
+  P --> H[Safety hold on the batch:<br/>those stores cannot share it]
+  P --> N{{Same batch at another store<br/>within 2 hours?}}
+  N -->|no| ONE[One store ticket]
+  N -->|yes| INC[Chain-wide incident<br/>with a draft alert]
+  INC --> HQ{Head office<br/>reviews the alert}
+  HQ -->|sends| ALL[Every open store must confirm]
+  ONE --> REP[Replacement asked<br/>from the nearest safe store]
+  INC --> REP
+  REP --> ST{The other store<br/>accepts?}
+  ST -->|yes| RES[Stock reserved]
+  ST -->|no or no reply| NEXT[Next store asked]
+  NEXT -.-> ST
+  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
+  class P,N core
+  class HQ,ST person
+```
 
 The code has four layers. The domain rules import nothing from the other three, so they are easy to read and test.
 
@@ -331,21 +309,34 @@ The code has four layers. The domain rules import nothing from the other three, 
 | Domain | `src/domain` | Hold every business rule, with no Forge code |
 | Adapters | `src/adapters` | Talk to Forge storage, Jira and Gemini |
 
-`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site.
+`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site. The full diagram, with every service and adapter: [docs/architecture.md](docs/architecture.md).
 
-### Technology
+## What runs on Atlassian
 
-| Part | Choice |
+| Platform piece | What Store Signal does with it |
 | --- | --- |
-| Backend | Forge functions on Node.js 22 |
-| Head office page | Forge Custom UI with React 18 and Vite |
-| Gadget and ticket panel | Forge UI Kit |
-| Chat | 1 Rovo agent with 24 actions, 8 of them also as MCP tools |
-| Company guides | Confluence pages |
-| Storage | Forge custom entity store |
-| AI reading (optional) | Gemini reads photos, voice notes and text |
+| **Forge** | The whole app on Node.js 22: triggers for new tickets and replies, a queue that reads photos and voice notes, a scheduled trigger every 5 minutes, and the custom entity store |
+| **Jira Service Management** | Every store problem is a ticket in a service project. The app fills it in, sets the priority and due time, links tickets into one incident and closes them when solved |
+| **Jira pages** | A head office page (Custom UI, React 18), a dashboard gadget and a ticket panel (UI Kit) |
+| **Rovo agent** | One agent, *Store Signal*, with 24 actions. Each action checks who is asking and which store they run |
+| **MCP** | `rovo:mcp` shares 8 of the actions with MCP clients, with the same checks |
+| **Confluence** | 15 company guides, linked from the right ticket, plus incident reviews and first week plans for new staff |
 
-More detail about the design choices is in [docs/architecture.md](docs/architecture.md).
+## Where things are
+
+| Path | What |
+| --- | --- |
+| [`src/domain`](src/domain) | Every business rule: severity, matching, safety holds, incidents, limits, permissions |
+| [`src/services`](src/services) | One complete flow each: intake, transfers, incidents, assistant, hiring, guides |
+| [`src/adapters`](src/adapters) | Forge storage, Jira, Confluence and Gemini |
+| [`src/handlers`](src/handlers) | Entry points: events, Rovo actions, page calls, the timer |
+| [`src/frontend`](src/frontend) | Gadget and ticket panel |
+| [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
+| [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
+| [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README |
+| [`test`](test) | 236 tests and in-memory helpers |
+| [`docs`](docs) | [Architecture](docs/architecture.md) and images |
+| [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 
 ## How the main parts work
 
@@ -461,7 +452,9 @@ Filed one ticket for one store, which then waits for a person: 22 runs (14 with 
 **Not measured yet.** How well AI reads real photos and voice notes from stores. The sample data and the chain are invented.
 
 <a id="check-every-number"></a>
-### Check every number
+<details>
+<summary><b>How to check every number on this page</b></summary>
+<br>
 
 | Number | Kind | Check it with |
 | --- | --- | --- |
@@ -475,6 +468,8 @@ Filed one ticket for one store, which then waits for a person: 22 runs (14 with 
 | 236 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
+
+</details>
 
 ## Security and privacy
 
@@ -621,22 +616,7 @@ npm --prefix static/dashboard run build  # build the head office page
 
 The same checks are set up in GitHub Actions for every push to `main` and every pull request.
 
-```text
-src/
-  domain/      Business rules
-  services/    Complete flows
-  adapters/    Forge storage, Jira and Gemini
-  handlers/    Entry points
-  frontend/    Gadget and ticket panel
-  data/        Sample stores
-static/dashboard/
-  src/         Head office page
-  dev/         In-memory preview, never deployed
-test/          Tests and in-memory helpers
-docs/          Architecture and images
-.github/       CI, Dependabot, issue forms
-manifest.yml   Forge modules and permissions
-```
+The folders are listed under [Where things are](#where-things-are).
 
 To change a rule, start in `src/domain`. For example, severity levels are in `severity.js`, and the number of stores needed for an incident is in `problems.js`.
 
