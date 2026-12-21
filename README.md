@@ -15,6 +15,8 @@
 ![Rovo agent](https://img.shields.io/badge/Rovo-24%20actions-6554C0)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist-2026-FF5630)
 
+<img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
+
 </div>
 
 A store sends a photo, a voice note or one line of text. The app turns it into a complete ticket, finds help at a nearby store, and warns the whole chain when several stores have the same problem.
