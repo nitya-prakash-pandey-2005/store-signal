@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to Store Signal are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- Architecture diagram in Mermaid, so GitHub draws it from text.
+- Contributing guide, security policy, issue forms and a pull request template.
+- Weekly dependency checks with Dependabot.
+
+## [0.1.0] - 2026-12-22
+
+The first version, built for Atlassian Codegeist 2026.
+
+### Added
+
+- Reports from a photo, a voice note or one line of text, turned into a complete ticket.
+- Severity for every ticket, and a work queue grouped by severity.
+- Help from the nearest store that can give stock, equipment, staff or capacity, with safety holds on unsafe stock.
+- Chain-wide incidents when several stores report the same problem, and alerts that head office sends.
+- One Rovo agent with 24 actions, 8 of them also as MCP tools, with answers that fit each person's role.
+- Head office page with a map of all 120 sample stores, a ticket panel and a Jira gadget.
+- Hiring through Jira, with interviews in Google Calendar and Meet, and a first week plan in Confluence.
+- Company guides in Confluence that the agent can use.
+- Limits on every amount and note, and a way to cancel unclear reports.
+- Tests for business rules, services, prompt injection and the manifest.

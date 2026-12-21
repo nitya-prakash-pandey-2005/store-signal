@@ -2,6 +2,24 @@
   "name": "store-signal",
   "version": "0.1.0",
   "description": "Connects food store locations through Jira Service Management and Rovo",
+  "keywords": [
+    "atlassian",
+    "forge",
+    "jira",
+    "jira-service-management",
+    "rovo",
+    "mcp",
+    "restaurant",
+    "codegeist"
+  ],
+  "homepage": "https://github.com/shivamait29-dot/store-signal#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shivamait29-dot/store-signal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shivamait29-dot/store-signal/issues"
+  },
   "main": "src/index.js",
   "scripts": {
     "test": "node --test test/*.test.js",
