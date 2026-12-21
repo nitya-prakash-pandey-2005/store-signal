@@ -1,0 +1,25 @@
+{
+  "about": "20 more invented messages, written after the text rules were last changed and run once as they are. They show how the rules do on messages they were not fixed for.",
+  "messages": [
+    { "text": "Brighton Park - the ground beef went bad overnight, batch BE-310", "type": "problem", "category": "food-safety", "store": "brighton-park", "item": "beef", "batch": "BE-310" },
+    { "text": "Found hair in the lettuce bags at Avondale", "type": "problem", "category": "food-safety", "store": "avondale", "item": "lettuce", "batch": null },
+    { "text": "Cheese tastes sour at Darien, lot CH-120", "type": "problem", "category": "food-safety", "store": "darien", "item": "cheese", "batch": "CH-120" },
+    { "text": "Milk at Lemont is expired, all of it", "type": "problem", "category": "food-safety", "store": "lemont", "item": "milk", "batch": null },
+    { "text": "Ice machine is not working at Westmont", "type": "problem", "category": "equipment", "store": "westmont", "item": null, "batch": null },
+    { "text": "Oven broke at Homewood mid service", "type": "problem", "category": "equipment", "store": "homewood", "item": null, "batch": null },
+    { "text": "Internet keeps dropping at Lisle", "type": "problem", "category": "pos-it", "store": "lisle", "item": null, "batch": null },
+    { "text": "Tap to pay is failing for every guest at Woodridge", "type": "problem", "category": "payment", "store": "woodridge", "item": null, "batch": null },
+    { "text": "Delivery app orders stuck at Bolingbrook", "type": "problem", "category": "online-orders", "store": "bolingbrook", "item": null, "batch": null },
+    { "text": "Toilet is flooding at Lansing", "type": "problem", "category": "building", "store": "lansing", "item": null, "batch": null },
+    { "text": "A customer at Burbank found plastic in his fries and wants to talk to a manager", "type": "problem", "category": "complaint", "store": "burbank", "item": null, "batch": null },
+    { "text": "Bun delivery is late at Blue Island", "type": "problem", "category": "supply", "store": "blue-island", "item": "buns", "batch": null },
+    { "text": "Park Ridge needs 12 lb of beef before dinner", "type": "shortage", "store": "park-ridge", "item": "beef", "quantity": 12 },
+    { "text": "out of cheddar at Niles, 4 lb please", "type": "shortage", "store": "niles", "item": "cheese", "quantity": 4 },
+    { "text": "Can Deerfield get 6 packs of buns?", "type": "shortage", "store": "deerfield", "item": "buns", "quantity": 6 },
+    { "text": "We need one more cook at Pullman tonight", "type": "shortage", "store": "pullman", "item": "cook", "quantity": 1 },
+    { "text": "Morton Grove is almost out of onions, 3 lb", "type": "shortage", "store": "morton-grove", "item": "onion", "quantity": 3 },
+    { "text": "Kenwood has no fries left", "type": "shortage", "store": "kenwood", "item": "fries", "quantity": null },
+    { "text": "good morning team", "type": "unclear" },
+    { "text": "Who is on call this weekend?", "type": "unclear" }
+  ]
+}
