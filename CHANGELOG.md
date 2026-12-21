@@ -9,6 +9,7 @@ All notable changes to Store Signal are listed here. The format follows [Keep a 
 - Architecture diagram in Mermaid, so GitHub draws it from text.
 - Contributing guide, security policy, issue forms and a pull request template.
 - Weekly dependency checks with Dependabot.
+- A page for judges, a measured beef story with `npm run story`, and a README laid out around it.
 
 ## [0.1.0] - 2026-12-22
 

@@ -1,43 +1,84 @@
 <div align="center">
 
-<img src="static/icons/store-signal.svg" alt="Store Signal logo" width="88">
+<img src="static/icons/store-signal.svg" alt="Store Signal logo" width="72">
 
 # Store Signal
 
-**Store Signal helps a food store chain solve problems together, inside Jira.**
-
-[Features](#what-it-does) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Security](#security-and-privacy) · [Try it](#try-it-without-jira) · [Install](#install-it-in-jira-and-confluence)
-
-[![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-227%20passing-2ea44f)
-![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
-![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
-![Rovo agent](https://img.shields.io/badge/Rovo-24%20actions-6554C0)
-![Codegeist 2026](https://img.shields.io/badge/Codegeist-2026-FF5630)
+**One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 <img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
 
+[![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/tests-228_passing-2E7D32)
+![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
+![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
+![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
+![MCP](https://img.shields.io/badge/MCP-8_tools-12355B)
+![Confluence](https://img.shields.io/badge/Confluence-15_guides-0052CC?logo=confluence&logoColor=white)
+![Prompt injection](https://img.shields.io/badge/prompt_injection-tested_live_and_in_CI-2E7D32)
+![Codegeist 2026](https://img.shields.io/badge/Codegeist_2026-Specialized_Industries-F5A524)
+
+**Judging?** [JUDGES.md](JUDGES.md) · [Try it in 3 minutes](#try-it-in-3-minutes) · [Install](#install-it-in-jira-and-confluence) · [Measured](#measured) · [Check every number](#check-every-number)
+
 </div>
 
-A store sends a photo, a voice note or one line of text. The app turns it into a complete ticket, finds help at a nearby store, and warns the whole chain when several stores have the same problem.
+On the invented chain Brightfork Burgers, with 120 stores around Chicago, Marcus at **Lincoln Park** sends one photo of sour beef, batch **BE-203**. **34 of the 120 stores** hold that batch. Store Signal opens a **Critical** ticket and puts the batch on a **safety hold**, so no store can share it. Six minutes later Elena at **Wrigleyville** reports the same batch with a voice note. **Two reports of one batch within 2 hours** make a chain-wide incident, and head office gets a draft alert. Lincoln Park still needs beef: the app skips **37 stores**, 33 on hold and 4 with nothing spare, and asks **Old Town, 1.1 miles away, for 6 lb**.
 
-Built with Atlassian Forge, Jira Service Management and Rovo for Codegeist 2026.
+Store Signal is a Forge app for restaurant and food store chains that run store support in Jira Service Management. A manager only takes a photo, speaks or types one line. AI may read the photo and the voice note, but fixed rules in code decide the severity, the safety hold, the incident and the store to ask. A person sends every alert and accepts every transfer.
 
-![Home page with critical work, every operation and a map of all 120 stores](docs/images/home.png)
+> [!NOTE]
+> Built for Atlassian Codegeist 2026, Specialized Industries.
+> **Status:** the app runs on our development Jira site since 19 December 2026. The install link for judges is added here after the production deploy.
+> The screenshots come from the local preview, which runs the real services on the sample chain. The numbers in this README come from `npm run story`, and a test fails if they drift.
 
-## Contents
+## Same report, three outcomes
 
-- [The problem](#the-problem)
-- [One example from start to finish](#one-example-from-start-to-finish)
-- [What it does](#what-it-does)
-- [Screenshots](#screenshots)
-- [Architecture](#architecture)
-- [How the main parts work](#how-the-main-parts-work)
-- [Security and privacy](#security-and-privacy)
-- [Try it without Jira](#try-it-without-jira)
-- [Install it in Jira and Confluence](#install-it-in-jira-and-confluence)
-- [Development](#development)
-- [Project status and limits](#project-status-and-limits)
+The only thing that changes is who reports the batch, and when.
+
+| | Lincoln Park alone | Wrigleyville, 6 minutes later | Wrigleyville, 3 hours later |
+| --- | --- | --- | --- |
+| Report | Sour beef, batch BE-203 | Same batch | Same batch |
+| Ticket | **Critical**, solve within 1 hour | **Critical** | **Critical** |
+| Safety hold | 34 stores cannot share BE-203 | Still on hold | Still on hold |
+| Chain-wide incident | No, one store | **Yes, 2 stores** | **No**, outside the 2 hour window |
+| Head office | Sees one store ticket | Gets a draft alert for all stores | Sees two store tickets |
+
+Food safety needs 2 stores. Every other problem needs 3, so card readers down at Evanston, Skokie and Rogers Park become an incident only with the third report.
+
+## How it picks the store
+
+| Step | Lincoln Park needs beef | Rule |
+| --- | --- | --- |
+| How much | 6 lb, the store's usual minimum | [`requestReplacement`](src/services/incidents.js) |
+| Stores in the chain | 119 others | [`rankDonors`](src/domain/matching.js) |
+| On a safety hold | 33 skipped, they hold BE-203 | [`exclusionReason`](src/domain/matching.js) |
+| Nothing spare | 4 skipped, giving would put them under their own minimum | [`spareQuantity`](src/domain/matching.js) |
+| Order | Stores that cover the full amount first, then the nearest | [`rankDonors`](src/domain/matching.js) |
+| **Asked** | **Old Town: 6 lb spare, 1.1 miles away, batch BE-201** | |
+
+Three rules keep it fair:
+
+- **A louder message does not get a higher level.** Severity comes from the type of problem, not from the words.
+- **Unsafe stock is never shared.** A store with the batch on hold is skipped, and open transfers of that batch move to a safe store.
+- **No store gives away what it needs.** Only stock above the store's own minimum can be shared.
+
+## Try it in 3 minutes
+
+**On Jira**, once Store Signal is installed:
+
+1. Open **Apps > Store Signal** as a Jira admin, choose the service project, tick **Load the sample network** and click **Finish setup**.
+2. On a phone, open the app, choose **Lincoln Park** and tap **Take a photo** or **Speak**. The ticket fills itself in.
+3. Report sour beef with batch `BE-203` at **Lincoln Park** and **Wrigleyville**. The home page shows one chain-wide incident.
+4. Open the incident, check the draft alert and send it. Every open store has to confirm it.
+5. Ask the Rovo agent **Store Signal**: `Lincoln Park needs 5 lb of beef by 6 PM`.
+
+**Without Jira**, the local preview runs the same services on the sample chain:
+
+```sh
+npm install && npm --prefix static/dashboard install && npm --prefix static/dashboard run dev
+```
+
+Then open <http://localhost:5173>. To see the numbers of the story above, run `npm run story`.
 
 ## The problem
 
@@ -48,8 +89,8 @@ The help and the warning signs are already in the chain. They are just not conne
 ## One example from start to finish
 
 1. A cook opens Store Signal on a phone, taps **Take a photo**, and sends a photo of green beef and its label.
-2. Store Signal reads the photo and fills in the ticket: food safety, beef, batch BE-201, Critical.
-3. Every store that holds batch BE-201 can no longer share its beef. Open transfers of that batch move to a safe store.
+2. Store Signal reads the photo and fills in the ticket: food safety, beef, batch BE-203, Critical.
+3. Every store that holds batch BE-203 can no longer share its beef. Open transfers of that batch move to a safe store.
 4. The ticket panel shows the nearest store with safe beef. The manager asks for a replacement with one click.
 5. A second store reports the same batch. The app joins both tickets into one chain-wide incident and writes a draft alert.
 6. Head office approves the alert. Every open store must confirm it, and the app shows who has not.
@@ -109,6 +150,10 @@ Head office adds 15 sample guides with one click. They cover food safety, machin
 - Head office can publish a report with the numbers of the last days.
 
 ## Screenshots
+
+### Home page
+
+![Home page with critical work, every operation and a map of all 120 stores](docs/images/home.png)
 
 ### Report with one tap
 
@@ -343,6 +388,44 @@ Reports belong together when the problem type, item and batch are the same and t
 
 Every document has a version number. A write only succeeds if nobody changed the document since it was read. If someone did, the app reads it again and retries. This stops two requests from reserving the same stock.
 
+## Measured
+
+Every number in this README comes from a command in this repository.
+
+**The beef story.** `npm run story` runs it on the 120 sample stores with the real services:
+
+```text
+Sample chain: 120 stores, 34 of them hold beef batch BE-203.
+1. Lincoln Park reports sour beef: critical ticket, chain-wide incident: no.
+2. Wrigleyville reports the same batch 6 minutes later: incident with 2 stores: yes.
+3. Replacement for Lincoln Park: 6 lb from Old Town, 1.1 miles away.
+   Stores not asked: 37 (safety-hold 33, no-spare 4).
+4. The same second report 3 hours later: incident: no.
+5. Card readers down at 3 stores: incident after store 1, 2, 3: no, no, yes.
+```
+
+`test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
+
+**Tests.** 228 tests in 40 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+
+**Prompt injection.** 4 attacks tried by hand in Rovo chat on the live site, and 10 automatic tests on every run. None got past. We wrote these attacks ourselves, so this shows they failed, not that nothing can succeed. The details are in [Protection from prompt injection](#protection-from-prompt-injection).
+
+**Not measured yet.** How well AI reads real photos and voice notes from stores. The sample data and the chain are invented.
+
+<a id="check-every-number"></a>
+### Check every number
+
+| Number | Kind | Check it with |
+| --- | --- | --- |
+| 120 stores, 34 with batch BE-203 | invented sample data | `src/data/sample.js`, `npm run story` |
+| Critical, solve within 1 hour | a rule | `src/domain/problems.js`, `src/domain/severity.js` |
+| 2 stores within 2 hours for food safety, 3 for other problems | a rule | `src/domain/problems.js`, `src/domain/incidents.js` |
+| 37 stores not asked, 33 on hold and 4 with nothing spare | calculated on the sample chain | `npm run story` |
+| Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
+| 228 tests | measured on every push | `npm test` |
+| 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
+| 15 company guides | sample content | `src/domain/guides.js` |
+
 ## Security and privacy
 
 - **Identity comes from Forge.** The app uses the account ID from Jira, never a name written in chat.
@@ -474,11 +557,7 @@ If this model is busy or its free limit is reached, the app tries `gemini-3.5-fl
 
 ### A quick tour
 
-1. On a phone, open **Apps > Store Signal**, choose a store and tap **Take a photo** or **Speak**.
-2. Ask the Rovo agent: `Lincoln Park needs 5 lb of beef by 6 PM`.
-3. Open the new ticket and accept the request in the ticket panel.
-4. Report sour beef with batch `BE-201` at two stores.
-5. Open **Apps > Store Signal** and send the alert.
+Follow [Try it in 3 minutes](#try-it-in-3-minutes), or the longer path in [JUDGES.md](JUDGES.md).
 
 ## Development
 
@@ -509,7 +588,7 @@ manifest.yml   Forge modules and permissions
 
 To change a rule, start in `src/domain`. For example, severity levels are in `severity.js`, and the number of stores needed for an incident is in `problems.js`.
 
-To help, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Judges can start with [JUDGES.md](JUDGES.md). To help, read [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, follow [SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Project status and limits
 
