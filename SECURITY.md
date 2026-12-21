@@ -18,9 +18,9 @@ Only the latest version on the `main` branch gets security fixes.
 
 ## How the app protects data
 
-- Every Store Signal role is checked on the server, for every action.
-- Text from tickets, photos and voice notes is treated as data, never as instructions to the AI.
-- Every value the AI returns is checked again before it is saved.
+- The app takes each person's identity from Forge, never from a name written in chat, and checks their role on the server.
+- AI can only answer from a fixed list, and the app checks every value again before it is saved.
+- AI cannot accept a transfer, send an alert or choose a candidate. A person does that.
 - Keys and secrets are kept in Forge encrypted variables, never in the code.
 
 The README describes this in more detail, with the results of our prompt injection tests, in [Security and privacy](README.md#security-and-privacy).
