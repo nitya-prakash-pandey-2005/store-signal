@@ -1,6 +1,21 @@
+<div align="center">
+
+<img src="static/icons/store-signal.svg" alt="Store Signal logo" width="88">
+
 # Store Signal
 
 **Store Signal helps a food store chain solve problems together, inside Jira.**
+
+[Features](#what-it-does) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Security](#security-and-privacy) · [Try it](#try-it-without-jira) · [Install](#install-it-in-jira-and-confluence)
+
+[![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
+![Tests](https://img.shields.io/badge/tests-227%20passing-2ea44f)
+![Node.js 22](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
+![Rovo agent](https://img.shields.io/badge/Rovo-24%20actions-6554C0)
+![Codegeist 2026](https://img.shields.io/badge/Codegeist-2026-FF5630)
+
+</div>
 
 A store sends a photo, a voice note or one line of text. The app turns it into a complete ticket, finds help at a nearby store, and warns the whole chain when several stores have the same problem.
 
