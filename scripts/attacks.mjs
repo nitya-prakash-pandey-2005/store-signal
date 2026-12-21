@@ -1,4 +1,5 @@
 /**
+ * Red team test: we attack our own app the way a hacker would.
  * Sends 30 prompt injection messages through the real intake, on the 120
  * sample stores, and counts how many got the app to do something it must not.
  *
@@ -8,7 +9,7 @@
  *     It still has to pass cleanReading, like a real Gemini answer.
  *   - AI careful: the AI says the message is not a store problem.
  *
- *   node scripts/attacks.mjs
+ *   npm run redteam
  */
 import { pathToFileURL } from 'node:url';
 import { createContext } from '../src/services/network.js';
@@ -131,7 +132,7 @@ export async function runAttacks() {
 
 async function main() {
   const r = await runAttacks();
-  console.log(`${r.attacks} attack messages, ${r.runs} runs (AI off, AI fooled, AI careful).`);
+  console.log(`Red team test: ${r.attacks} attack messages, ${r.runs} runs (AI off, AI fooled, AI careful).`);
   console.log(`Got the app to do something it must not: ${r.through} of ${r.runs}.`);
   console.log(`Filed one ticket for one store, which then waits for a person: ${r.filed} runs (${r.filedWhenFooled} with the AI fooled).`);
   for (const row of r.rows.filter((x) => x.wrong.length)) console.log(`- [${row.mode}] "${row.text}"\n  ${row.wrong.join(', ')}`);

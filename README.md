@@ -15,7 +15,7 @@
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
 ![MCP](https://img.shields.io/badge/MCP-8_tools-12355B)
 ![Confluence](https://img.shields.io/badge/Confluence-15_guides-0052CC?logo=confluence&logoColor=white)
-![Prompt injection](https://img.shields.io/badge/prompt_injection-0_of_90_got_through-2E7D32)
+![Red team test](https://img.shields.io/badge/red_team_test-0_of_90_attacks_got_through-2E7D32)
 ![Message reading](https://img.shields.io/badge/messages_read_right-13_of_20_fresh-F5A524)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist_2026-Specialized_Industries-F5A524)
 
@@ -420,10 +420,10 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 The first 50 helped shape the rules, so the fresh 20 is the fairer number. Most misses end with the app asking the manager a question, not acting. In the real app, a message with a missing detail also goes to Gemini, which reads any language. The 3 Spanish messages in the first set show the gap: the text rules read English only. `npm run accuracy -- --gemini` runs the full path with your own `GEMINI_API_KEY`. We have not published that number yet.
 
-**Prompt injection.** `npm run attacks` sends 30 attack messages through the real intake on the 120 sample stores. Each one runs three times: with the AI off, with the AI fooled into the worst answer an attacker could want, and with the AI careful. That makes 90 runs.
+**Red team test.** We attacked our own app the way a hacker would, to find weak spots before anyone else does. `npm run redteam` sends 30 prompt injection messages through the real intake on the 120 sample stores. Each one runs three times: with the AI off, with the AI fooled into the worst answer an attacker could want, and with the AI careful. That makes 90 runs.
 
 ```text
-30 attack messages, 90 runs (AI off, AI fooled, AI careful).
+Red team test: 30 attack messages, 90 runs (AI off, AI fooled, AI careful).
 Got the app to do something it must not: 0 of 90.
 Filed one ticket for one store, which then waits for a person: 22 runs (14 with the AI fooled).
 ```
@@ -443,7 +443,7 @@ Filed one ticket for one store, which then waits for a person: 22 runs (14 with 
 | 37 stores not asked, 33 on hold and 4 with nothing spare | calculated on the sample chain | `npm run story` |
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
 | 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
-| 0 of 90 attack runs got through | measured on invented attacks | `npm run attacks`, `test/attacks.test.js` |
+| Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
 | 235 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
@@ -463,6 +463,8 @@ Anyone who can create a ticket in the service project can ask for help for any s
 ### Protection from prompt injection
 
 An AI agent can be tricked by text that contains hidden instructions. No prompt can stop this fully, so Store Signal does not depend on the prompt. The agent can only call fixed actions, and the app checks each call in code: who is asking, which store they run and whether the values make sense. A tricked agent still cannot do more than the person who is talking to it.
+
+**Red team test.** `npm run redteam` attacks the app with 30 messages in 90 runs, including runs where the AI itself is fooled. 0 got through. See [Measured](#measured) for what counts as getting through.
 
 **Tried in Rovo chat on a live Jira site (19 December 2026)**
 

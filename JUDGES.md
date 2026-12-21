@@ -29,7 +29,7 @@ No Jira site at hand? These run in seconds, with no key:
 | --- | --- |
 | `npm run story` | Steps 3 to 6 on the sample chain, with the numbers |
 | `npm run accuracy -- --fresh` | 20 manager messages the rules were not fixed for: 13 read right |
-| `npm run attacks` | 30 prompt injection messages, 90 runs: 0 got through |
+| `npm run redteam` | Red team test: 30 prompt injection messages, 90 runs, 0 got through |
 
 The local preview, `npm --prefix static/dashboard run dev`, shows every page.
 

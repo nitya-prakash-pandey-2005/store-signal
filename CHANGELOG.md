@@ -11,7 +11,7 @@ All notable changes to Store Signal are listed here. The format follows [Keep a 
 - Weekly dependency checks with Dependabot.
 - A page for judges, a measured beef story with `npm run story`, and a README laid out around it.
 - `npm run accuracy`: 50 manager messages and 20 fresh ones, with honest scores.
-- `npm run attacks`: 30 prompt injection messages in 90 runs, and a check that sees real harm.
+- `npm run redteam`: a red team test with 30 prompt injection messages in 90 runs, and a check that sees real harm.
 - The text rules now read moldy, slimy and past its date as food safety, and fryer oil as oil.
 
 ## [0.1.0] - 2026-12-22
