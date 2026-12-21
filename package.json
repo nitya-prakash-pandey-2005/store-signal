@@ -23,7 +23,8 @@
   "main": "src/index.js",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "esbuild src/index.js src/frontend/gadget.jsx src/frontend/panel.jsx --bundle --platform=node --outdir=.check --log-level=warning"
+    "check": "esbuild src/index.js src/frontend/gadget.jsx src/frontend/panel.jsx --bundle --platform=node --outdir=.check --log-level=warning",
+    "story": "node scripts/story.mjs"
   },
   "author": "Store Signal team",
   "license": "UNLICENSED",
