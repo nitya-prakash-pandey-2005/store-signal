@@ -166,17 +166,17 @@ These images come from the local preview, which runs the real services on sample
 flowchart TB
   subgraph People["👥 People"]
     direction LR
-    P1["🧑‍🍳 Store team<br/><small>Photo, voice note or message</small>"]
-    P2["🧑‍💼 Store manager<br/><small>Chat in any language</small>"]
-    P3["🏢 Head office<br/><small>Approves alerts, manages stores</small>"]
+    P1["🧑‍🍳 Store team<br/>Photo, voice note or message"]
+    P2["🧑‍💼 Store manager<br/>Chat in any language"]
+    P3["🏢 Head office<br/>Approves alerts, manages stores"]
     P1 ~~~ P2 ~~~ P3
   end
 
   subgraph Atlassian["☁️ Atlassian Cloud"]
     direction LR
-    T["🎫 Service project ticket<br/><small>Portal, email or Jira</small>"]
-    R["🤖 Rovo agent<br/><small>24 actions, 8 as MCP tools</small>"]
-    UI["📊 Jira pages<br/><small>Head office page,<br/>gadget, ticket panel</small>"]
+    T["🎫 Service project ticket<br/>Portal, email or Jira"]
+    R["🤖 Rovo agent<br/>24 actions, 8 as MCP tools"]
+    UI["📊 Jira pages<br/>Head office page,<br/>gadget, ticket panel"]
     T ~~~ R ~~~ UI
   end
 
@@ -184,31 +184,31 @@ flowchart TB
     direction TB
     subgraph H["Handlers · src/handlers"]
       direction LR
-      H1["Event triggers<br/><small>New tickets and replies</small>"]
-      H2["Action handlers<br/><small>Rovo and MCP calls</small>"]
-      H3["UI resolver<br/><small>Calls from the pages</small>"]
-      H4["⏱️ Scheduled check<br/><small>Every 5 minutes</small>"]
+      H1["Event triggers<br/>New tickets and replies"]
+      H2["Action handlers<br/>Rovo and MCP calls"]
+      H3["UI resolver<br/>Calls from the pages"]
+      H4["⏱️ Scheduled check<br/>Every 5 minutes"]
       H1 ~~~ H2 ~~~ H3 ~~~ H4
     end
     subgraph S["Services · src/services · one complete flow each"]
       direction LR
       S1[Intake] ~~~ S2[Assistant] ~~~ S3[Transfers] ~~~ S4[Incidents] ~~~ S5[Directory] ~~~ S6[Hiring] ~~~ S7[Planning]
     end
-    D["📐 Domain rules<br/>src/domain<br/><small>Severity, matching, safety holds,<br/>incidents, transfer states, permissions<br/>Plain JavaScript, no Forge code</small>"]
+    D["📐 Domain rules<br/>src/domain<br/>Severity, matching, safety holds,<br/>incidents, transfer states, permissions<br/>Plain JavaScript, no Forge code"]
     subgraph A["Adapters · src/adapters"]
       direction LR
-      A1["🗄️ Repository<br/><small>Version check on every write</small>"]
-      A2["🔗 Atlassian client<br/><small>Tickets, notes, guides, reports</small>"]
-      A3["🌐 Google client<br/><small>AI answers checked again</small>"]
+      A1["🗄️ Repository<br/>Version check on every write"]
+      A2["🔗 Atlassian client<br/>Tickets, notes, guides, reports"]
+      A3["🌐 Google client<br/>AI answers checked again"]
       A1 ~~~ A2 ~~~ A3
     end
   end
 
   subgraph Data["Data and outside services"]
     direction LR
-  KVS[("💾 Forge storage<br/><small>Stores, stock, requests,<br/>incidents, hiring</small>")]
-    JC["📘 Jira and Confluence<br/><small>Tickets for work,<br/>pages for knowledge</small>"]
-    G["✨ Google services<br/><small>Only when set up<br/>Gemini reads photos and voice<br/>Calendar and Meet for interviews</small>"]
+  KVS[("💾 Forge storage<br/>Stores, stock, requests,<br/>incidents, hiring")]
+    JC["📘 Jira and Confluence<br/>Tickets for work,<br/>pages for knowledge"]
+    G["✨ Google services<br/>Only when set up<br/>Gemini reads photos and voice<br/>Calendar and Meet for interviews"]
     KVS ~~~ JC ~~~ G
   end
 
