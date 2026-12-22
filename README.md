@@ -7,7 +7,7 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-238_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-246_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -28,7 +28,7 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > [!NOTE]
 > Built for Atlassian Codegeist 2026, Specialized Industries.
 > **Status:** running on our development Jira site since 19 December 2026, built from `main`. The install link for judges goes here after the production deploy.
-> **Real and invented:** the code, the 238 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
+> **Real and invented:** the code, the 246 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
 ## Why we built it
@@ -123,6 +123,58 @@ Three rules keep it fair:
 - **Unsafe stock is never shared.** A store with the batch on hold is skipped, and open transfers of that batch move to a safe store.
 - **No store gives away what it needs.** Only stock above the store's own minimum can be shared.
 
+## The maths behind each answer
+
+Every answer comes from a short formula in the code, not from a guess. The AI only reads the message, and the formulas below make the decision. [`test/maths.test.js`](test/maths.test.js) runs each formula on hundreds of random cases and checks that the code gives the same answer every time.
+
+**1. How much a store can share.** Each store keeps its own minimum, and stock already promised to another store is held back:
+
+$$s_i = \max\left(0,\; q_i - m_i - r_i\right)$$
+
+with $q_i$ the stock at store $i$, $m_i$ its minimum and $r_i$ what it has already promised. [`spareQuantity`](src/domain/inventory.js)
+
+**2. How far away it is.** The straight-line distance between two stores is the haversine (great-circle) distance on the Earth, with radius $R = 6371$ km:
+
+$$d(o,i) = 2R \arcsin \sqrt{\sin^2\frac{\Delta\varphi}{2} + \cos\varphi_o \cos\varphi_i \sin^2\frac{\Delta\lambda}{2}}$$
+
+[`distanceKm`](src/domain/geo.js)
+
+**3. Which stores may help.** Store $o$ needs $Q$ of an item. A store may help only when it is open, has not said no to this request, does not hold the item on a safety hold and has something to spare:
+
+$$E = \lbrace\, i \ne o \;:\; \text{open}_i \,\wedge\, \neg\,\text{declined}_i \,\wedge\, \neg\,\text{held}_i \,\wedge\, s_i > 0 \,\rbrace$$
+
+[`exclusionReason`](src/domain/matching.js)
+
+**4. Which store is asked.** The stores in $E$ are put in order by four keys, one after the other: first the stores that can send the whole amount, then the nearest, then the one with the most to spare, then the store id so the answer never changes between runs:
+
+$$i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i < Q\,],\;\; d(o,i),\;\; -s_i,\;\; \text{id}_i \;\Big)$$
+
+[`rankDonors`](src/domain/matching.js)
+
+**5. When no single store has enough.** The app fills the request greedily from the nearest store outward. Store $k$ in distance order sends
+
+$$x_k = \min\Big(s_k,\; Q - \sum_{j<k} x_j\Big)$$
+
+until $\sum x_k = Q$. If $\sum_{i \in E} s_i < Q$, the chain cannot cover it and the request goes to head office instead. [`planSplit`](src/domain/matching.js)
+
+**6. How serious a shortage is.** The level comes from what the store has left, never from how urgent the message sounds:
+
+$$\text{level} = \begin{cases} \text{Critical} & \text{the store cannot serve} \\ \text{High} & q = 0 \\ \text{Medium} & 0 < q < m \\ \text{Low} & q \ge m \end{cases}$$
+
+[`shortageSeverity`](src/domain/severity.js)
+
+**7. When reports become one chain-wide incident.** Two reports describe the same problem when they share a signature $\sigma = (\text{type},\, \text{item},\, \text{batch})$ and arrive within $W = 2$ hours. It becomes a chain-wide incident when enough *different* stores report it:
+
+$$\big|\lbrace\, \text{store}(r) : \sigma(r) = \sigma,\; |t_r - t| \le W \,\rbrace\big| \;\ge\; \theta$$
+
+with $\theta = 2$ for food safety, because one unsafe batch at two stores is already a pattern, and $\theta = 3$ for every other type. The same store reporting twice counts once. [`relatedReports`, `isChainWide`](src/domain/incidents.js)
+
+**8. How serious an incident is.** One level above the most serious report in it, because the same problem at several stores is worse than at one. Critical stays Critical. [`createIncident`](src/domain/incidents.js)
+
+**9. When it is due.** $\text{due} = t_{\text{report}} + T(\text{level})$, with $T$ = 1 hour for Critical, 4 hours for High, 12 hours for Medium and 3 days for Low. [`dueAt`](src/domain/severity.js)
+
+These are standard, well-known methods: a minimum-stock rule, haversine distance, ordering by several keys in turn and a greedy fill. We chose them because a manager can check every answer by hand. A greedy fill is not always the cheapest possible plan across many stores. It is simple, fast and easy to explain, and a person still accepts every transfer.
+
 ## The agent in Rovo
 
 One agent, **Store Signal**, with 24 actions. It asks before it acts, answers from the company guides in Confluence, knows who is asking, and cannot be talked into a higher level or a hidden order.
@@ -199,7 +251,7 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 `test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
 
-**Tests.** 238 tests in 44 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Tests.** 246 tests in 45 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
 **Reading messages.** 70 invented manager messages through the text rules, with no AI. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --fresh`):
 
@@ -230,7 +282,7 @@ The fresh 20 is the fairer number. Most misses end with a question to the manage
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
 | 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
-| 238 tests | measured on every push | `npm test` |
+| 246 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
@@ -425,7 +477,7 @@ If this model is busy or its free limit is reached, the app tries `gemini-3.5-fl
 | [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
 | [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
-| [`test`](test) | 238 tests and in-memory helpers |
+| [`test`](test) | 246 tests and in-memory helpers |
 | [`docs`](docs) | [Architecture](docs/architecture.md), images, and [the README film](docs/film/README.md) |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 
