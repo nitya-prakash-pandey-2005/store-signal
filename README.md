@@ -803,4 +803,4 @@ Google Calendar is separate and optional. When a person connects it, the app sen
 | | About | GitHub |
 | --- | --- | --- |
 | Shivam Singh | Army Institute of Technology, Pune · 3rd year Mechanical Engineering · 6x hackathon winner · Co-founder and CTO of Quinckle | [@shivamait29-dot](https://github.com/shivamait29-dot) |
-| Nitya Prakash Pandey | IIT Madras | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
+| Nitya Prakash Pandey | IIT Madras · 2nd year BS in Data Science · AI engineering intern at Kaya AI · Finalist, Scaler × Wispr Flow hackathon · Top 5, ICC × Ignyte Hackathon · Rank 5, Kaya AI IIT Hackathon | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
