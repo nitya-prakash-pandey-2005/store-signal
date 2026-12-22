@@ -10,7 +10,8 @@ import Headline from './components/Headline.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 
 const DEMO = '/demo/';
-const FILM = 'https://www.youtube-nocookie.com/embed/R57NNSx2iaM?rel=0&modestbranding=1';
+const FILM = 'https://www.youtube-nocookie.com/embed/X0C_fM_btms?rel=0&modestbranding=1';
+const FILM_LINK = 'https://youtu.be/X0C_fM_btms';
 
 const NAV = [
   ['How it works', '#loop'],
@@ -130,7 +131,7 @@ function Hero() {
                 Open the live demo <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
               </a>
               <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
-                <Play className="size-4 fill-white" /> Watch the 3-minute film
+                <Play className="size-4 fill-white" /> Watch the film (4:36)
               </a>
             </div>
             <p className="mt-4 text-sm text-zinc-500">The demo runs the real rules on an invented 120-store chain, in your browser. No sign-in.</p>
@@ -201,7 +202,7 @@ function WorksIn() {
 function Film() {
   const [play, setPlay] = useState(false);
   return (
-    <Section id="film" kicker="The film" title="Friday, 5:45 PM. The beef goes bad." lead="Three minutes, one bad batch, 120 stores. Watch what happens when every store hears the same signal.">
+    <Section id="film" kicker="The film" title="Friday, 5:45 PM. The beef goes bad." lead="One bad batch, 120 stores, and what happens when every store hears the same signal. At the end, a restaurant POS founder explains why it matters.">
       <Reveal>
         <div className="frame glow relative aspect-video">
           {play ? (
@@ -214,7 +215,7 @@ function Film() {
               <span className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand shadow-2xl transition group-hover:scale-105">
                 <Play className="ml-1 size-8 fill-ink text-ink" />
               </span>
-              <span className="absolute bottom-5 left-6 text-left text-sm text-zinc-300">3:04 · with captions</span>
+              <span className="absolute bottom-5 left-6 text-left text-sm text-zinc-300">4:36 · with captions and chapters</span>
             </button>
           )}
         </div>
@@ -702,6 +703,9 @@ function Why() {
               <img src="/media/founder.jpg" alt="" className="size-10 rounded-full object-cover ring-1 ring-white/15" loading="lazy" />
               <p className="text-sm text-zinc-400">Founder and CEO of Quinckle, on what restaurant owners told him</p>
             </div>
+            <a href={`${FILM_LINK}?t=178`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-orange-300 hover:text-orange-200">
+              <Play className="size-3.5 fill-current" /> Hear it in his words (2:58)
+            </a>
           </Reveal>
           {[
             [Mic, 'Phone first', 'A manager in a dinner rush will not fill in a form. One photo or five seconds of voice is the whole report.'],
