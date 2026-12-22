@@ -1,6 +1,6 @@
 # Mutation testing
 
-Run on 2026-12-22 with `node scripts/mutation.mjs --max 105` (Node v24.22.1, runtime 280 s).
+Run on 2026-12-22 (UTC) with `node scripts/mutation.mjs --max 105` (Node v24.22.1, runtime 280 s).
 
 **Mutation score: 79/105 = 75.2%** of valid sampled mutants in `src/domain/*.js` were killed by the test suite.
 697 candidate mutants were found; 105 were sampled and run, 0 of them did not parse and are excluded, 0 timed out (counted as killed).
