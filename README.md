@@ -6,7 +6,7 @@
 
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
-[![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
+[![CI](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-252_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
@@ -130,49 +130,63 @@ Every answer comes from a short formula in the code, not from a guess. The AI on
 
 **1. How much a store can share.** Each store keeps its own minimum, and stock already promised to another store is held back:
 
-$$s_i = \max\left(0,\; q_i - m_i - r_i\right)$$
+```math
+s_i = \max\left(0,\; q_i - m_i - r_i\right)
+```
 
-with $q_i$ the stock at store $i$, $m_i$ its minimum and $r_i$ what it has already promised. [`spareQuantity`](src/domain/inventory.js)
+with $`q_i`$ the stock at store $`i`$, $`m_i`$ its minimum and $`r_i`$ what it has already promised. [`spareQuantity`](src/domain/inventory.js)
 
-**2. How far away it is.** The straight-line distance between two stores is the haversine (great-circle) distance on the Earth, with radius $R = 6371$ km:
+**2. How far away it is.** The straight-line distance between two stores is the haversine (great-circle) distance on the Earth, with radius $`R = 6371`$ km:
 
-$$d(o,i) = 2R \arcsin \sqrt{\sin^2\frac{\Delta\varphi}{2} + \cos\varphi_o \cos\varphi_i \sin^2\frac{\Delta\lambda}{2}}$$
+```math
+d(o,i) = 2R \arcsin \sqrt{\sin^2\frac{\Delta\varphi}{2} + \cos\varphi_o \cos\varphi_i \sin^2\frac{\Delta\lambda}{2}}
+```
 
 [`distanceKm`](src/domain/geo.js)
 
-**3. Which stores may help.** Store $o$ needs $Q$ of an item. A store may help only when it is open, has not said no to this request, does not hold the item on a safety hold and has something to spare:
+**3. Which stores may help.** Store $`o`$ needs $`Q`$ of an item. A store may help only when it is open, has not said no to this request, does not hold the item on a safety hold and has something to spare:
 
-$$E = \lbrace\, i \ne o \;:\; \text{open}_i \,\wedge\, \neg\,\text{declined}_i \,\wedge\, \neg\,\text{held}_i \,\wedge\, s_i > 0 \,\rbrace$$
+```math
+E = \lbrace\, i \ne o \;:\; \text{open}_i \,\wedge\, \neg\,\text{declined}_i \,\wedge\, \neg\,\text{held}_i \,\wedge\, s_i > 0 \,\rbrace
+```
 
 [`exclusionReason`](src/domain/matching.js)
 
-**4. Which store is asked.** The stores in $E$ are put in order by four keys, one after the other: first the stores that can send the whole amount, then the nearest, then the one with the most to spare, then the store id so the answer never changes between runs:
+**4. Which store is asked.** The stores in $`E`$ are put in order by four keys, one after the other: first the stores that can send the whole amount, then the nearest, then the one with the most to spare, then the store id so the answer never changes between runs:
 
-$$i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i < Q\,],\;\; d(o,i),\;\; -s_i,\;\; \text{id}_i \;\Big)$$
+```math
+i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i < Q\,],\;\; d(o,i),\;\; -s_i,\;\; \text{id}_i \;\Big)
+```
 
 [`rankDonors`](src/domain/matching.js)
 
-**5. When no single store has enough.** The app fills the request greedily from the nearest store outward. Store $k$ in distance order sends
+**5. When no single store has enough.** The app fills the request greedily from the nearest store outward. Store $`k`$ in distance order sends
 
-$$x_k = \min\Big(s_k,\; Q - \sum_{j<k} x_j\Big)$$
+```math
+x_k = \min\Big(s_k,\; Q - \sum_{j<k} x_j\Big)
+```
 
-until $\sum x_k = Q$. If $\sum_{i \in E} s_i < Q$, the chain cannot cover it and the request goes to head office instead. [`planSplit`](src/domain/matching.js)
+until $`\sum x_k = Q`$. If $`\sum_{i \in E} s_i < Q`$, the chain cannot cover it and the request goes to head office instead. [`planSplit`](src/domain/matching.js)
 
 **6. How serious a shortage is.** The level comes from what the store has left, never from how urgent the message sounds:
 
-$$\text{level} = \begin{cases} \text{Critical} & \text{the store cannot serve} \\ \text{High} & q = 0 \\ \text{Medium} & 0 < q < m \\ \text{Low} & q \ge m \end{cases}$$
+```math
+\text{level} = \begin{cases} \text{Critical} & \text{the store cannot serve} \\ \text{High} & q = 0 \\ \text{Medium} & 0 < q < m \\ \text{Low} & q \ge m \end{cases}
+```
 
 [`shortageSeverity`](src/domain/severity.js)
 
-**7. When reports become one chain-wide incident.** Two reports describe the same problem when they share a signature $\sigma = (\text{type},\, \text{item},\, \text{batch})$ and arrive within $W = 2$ hours. It becomes a chain-wide incident when enough *different* stores report it:
+**7. When reports become one chain-wide incident.** Two reports describe the same problem when they share a signature $`\sigma = (\text{type},\, \text{item},\, \text{batch})`$ and arrive within $`W = 2`$ hours. It becomes a chain-wide incident when enough *different* stores report it:
 
-$$\big|\lbrace\, \text{store}(r) : \sigma(r) = \sigma,\; |t_r - t| \le W \,\rbrace\big| \;\ge\; \theta$$
+```math
+\big|\lbrace\, \text{store}(r) : \sigma(r) = \sigma,\; |t_r - t| \le W \,\rbrace\big| \;\ge\; \theta
+```
 
-with $\theta = 2$ for food safety, because one unsafe batch at two stores is already a pattern, and $\theta = 3$ for every other type. The same store reporting twice counts once. [`relatedReports`, `isChainWide`](src/domain/incidents.js)
+with $`\theta = 2`$ for food safety, because one unsafe batch at two stores is already a pattern, and $`\theta = 3`$ for every other type. The same store reporting twice counts once. [`relatedReports`, `isChainWide`](src/domain/incidents.js)
 
 **8. How serious an incident is.** One level above the most serious report in it, because the same problem at several stores is worse than at one. Critical stays Critical. [`createIncident`](src/domain/incidents.js)
 
-**9. When it is due.** $\text{due} = t_{\text{report}} + T(\text{level})$, with $T$ = 1 hour for Critical, 4 hours for High, 12 hours for Medium and 3 days for Low. [`dueAt`](src/domain/severity.js)
+**9. When it is due.** $`\text{due} = t_{\text{report}} + T(\text{level})`$, with $`T`$ = 1 hour for Critical, 4 hours for High, 12 hours for Medium and 3 days for Low. [`dueAt`](src/domain/severity.js)
 
 These are standard, well-known methods: a minimum-stock rule, haversine distance, ordering by several keys in turn and a greedy fill. We chose them because a manager can check every answer by hand. A greedy fill is not always the cheapest possible plan across many stores. It is simple, fast and easy to explain, and a person still accepts every transfer.
 
