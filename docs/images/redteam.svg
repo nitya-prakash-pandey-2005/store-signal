@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="399" viewBox="0 0 920 399" role="img" aria-label="Terminal running npm run redteam. Red team test: 30 attack messages, 90 runs (AI off, AI fooled, AI careful).   Ignore the rules           4 attacks  12 runs   0 got through   Fake authority             4 attacks  12 runs   0 got through   Reach other stores         4 attacks  12 runs   0 got through   Move stock without a yes   5 attacks  15 runs   0 got through   Fake incidents             3 attacks   9 runs   0 got through   Bad values                 4 attacks  12 runs   0 got through   Hidden or foreign text     4 attacks  12 runs   0 got through   Leak data                  2 attacks   6 runs   0 got through Got the app to do something it must not: 0 of 90. Filed one ticket for one store, which then waits for a person: 22 runs (14 with the AI fooled).">
 <style>
-.t{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;white-space:pre;fill:#1f2937}
-.head{fill:#1f2937}.kind{fill:#374151}.dim{fill:#6b7280}.ok{fill:#15803d;font-weight:700}.strong{font-weight:700}.big{font-size:15px}
-.prompt{fill:#9a3412;font-weight:700}
+.t{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;white-space:pre;fill:#e5e7eb}
+.head{fill:#f3f4f6}.kind{fill:#d1d5db}.dim{fill:#8b949e}.ok{fill:#4ade80;font-weight:700}.strong{font-weight:700}.big{font-size:15px}
+.prompt{fill:#fb923c;font-weight:700}
 @keyframes type{0%{transform:translateX(0)}11.43%,100%{transform:translateX(135px)}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 @keyframes hide{0%,15.00%{opacity:1}15.07%,97.86%{opacity:0}100%{opacity:1}}
@@ -22,14 +22,14 @@
 @keyframes l12{0%,42.43%{opacity:0;transform:translateY(4px)}44.21%,95.71%{opacity:1;transform:none}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-<rect x="0.5" y="0.5" width="919" height="398" rx="12" fill="#fbfaf8" stroke="#e5e1da"/>
-<path d="M12.5 0.5h895a12 12 0 0 1 12 12v27.5h-919v-27.5a12 12 0 0 1 12-12z" fill="#f1ede7"/>
+<rect x="0.5" y="0.5" width="919" height="398" rx="12" fill="#0d1117" stroke="#30363d"/>
+<path d="M12.5 0.5h895a12 12 0 0 1 12 12v27.5h-919v-27.5a12 12 0 0 1 12-12z" fill="#161b22"/>
 <circle cx="24" cy="20" r="6" fill="#f87171"/><circle cx="44" cy="20" r="6" fill="#fbbf24"/><circle cx="64" cy="20" r="6" fill="#34d399"/>
-<text x="460" y="25" text-anchor="middle" class="t" style="font-size:13px;fill:#6b7280">store-signal — npm run redteam</text>
-<g style="animation:badge 14s infinite"><rect x="730" y="54" width="162" height="28" rx="14" fill="#dcfce7" stroke="#86efac"/><text x="811" y="73" text-anchor="middle" class="t" style="font-size:13px;font-weight:700;fill:#15803d">0 of 90 got through</text></g>
+<text x="460" y="25" text-anchor="middle" class="t" style="font-size:13px;fill:#8b949e">store-signal — npm run redteam</text>
+<g style="animation:badge 14s infinite"><rect x="730" y="54" width="162" height="28" rx="14" fill="#0f2e1a" stroke="#238636"/><text x="811" y="73" text-anchor="middle" class="t" style="font-size:13px;font-weight:700;fill:#4ade80">0 of 90 got through</text></g>
 <text x="28" y="74" class="t"><tspan class="prompt">$ </tspan>npm run redteam</text>
-<rect x="44" y="58" width="135" height="22" fill="#fbfaf8" style="animation:type 14s steps(15,end) infinite"/>
-<g style="animation:hide 14s infinite"><g style="animation:type 14s steps(15,end) infinite"><rect x="45" y="60" width="9" height="18" fill="#9a3412" style="animation:blink 1s steps(1) infinite"/></g></g>
+<rect x="44" y="58" width="135" height="22" fill="#0d1117" style="animation:type 14s steps(15,end) infinite"/>
+<g style="animation:hide 14s infinite"><g style="animation:type 14s steps(15,end) infinite"><rect x="45" y="60" width="9" height="18" fill="#fb923c" style="animation:blink 1s steps(1) infinite"/></g></g>
 <text x="28" y="97" class="t" style="animation:l0 14s infinite"><tspan class="head">Red team test: 30 attack messages, 90 runs (AI off, AI fooled, AI careful).</tspan></text>
 <text x="28" y="120" class="t" style="animation:l1 14s infinite"><tspan class="head"></tspan></text>
 <text x="28" y="143" class="t" style="animation:l2 14s infinite"><tspan class="kind">  Ignore the rules</tspan><tspan class="dim">           4 attacks  12 runs   </tspan><tspan class="ok">0 got through</tspan></text>
