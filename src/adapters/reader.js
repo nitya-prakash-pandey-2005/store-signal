@@ -1,3 +1,4 @@
+import { redactText, cleanPhoto } from '../domain/privacy.js';
 import { READING_INSTRUCTIONS, READING_SCHEMA, cleanReading } from '../domain/reading.js';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -72,8 +73,9 @@ export function createReader({ fetch, env = process.env }) {
       const answer = await ask({
         input: [
           { type: 'text', text: READING_INSTRUCTIONS },
-          { type: 'text', text: `Ticket text:\n${text.slice(0, 4000)}` },
-          ...photos.map(photoPart),
+          // The privacy layer: no phone numbers, emails or card numbers, and no GPS in photos.
+          { type: 'text', text: `Ticket text:\n${redactText(text.slice(0, 4000)).text}` },
+          ...photos.map(cleanPhoto).map(photoPart),
         ],
         response_format: { type: 'text', mime_type: 'application/json', schema: READING_SCHEMA },
       });
