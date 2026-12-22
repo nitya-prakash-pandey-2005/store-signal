@@ -113,7 +113,19 @@ body {
 @keyframes ss-ring { 0% { transform: scale(.15); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
 @keyframes ss-march { to { stroke-dashoffset: -12; } }
 
+/* Magnetic buttons ease back when the pointer leaves. */
+.magnetic { transition: translate .35s cubic-bezier(.22,1,.36,1); }
+/* 3D tilt under the pointer. */
+.tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.22,1,.36,1); transform-style: preserve-3d; }
+.tilt.tilting { transition: transform .08s linear; }
+/* Footer wordmark: letters lift and light up under the pointer. */
+.wordmark { color: color-mix(in oklab, var(--color-white) 7%, transparent); }
+.wm-letter { display: inline-block; transition: transform .45s cubic-bezier(.22,1,.36,1), color .3s ease, text-shadow .3s ease; }
+.wm-letter:hover { transform: translateY(-0.12em) scale(1.04); color: var(--color-brand); text-shadow: 0 10px 40px color-mix(in oklab, var(--color-brand) 45%, transparent); }
+.wm-letter:hover + .wm-letter { transform: translateY(-0.06em); color: color-mix(in oklab, var(--color-brand) 55%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
+  .tilt { transform: none !important; }
   .text-gradient, .aurora span, .ring-gradient::before, .ss-march, .marquee, .rings span { animation: none !important; }
   .ss-draw { stroke-dashoffset: 0; }
   html { scroll-behavior: auto; }

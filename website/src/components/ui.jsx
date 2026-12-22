@@ -1,3 +1,4 @@
+import { Scramble } from './Delight.jsx';
 import { animate, motion, useInView, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -49,7 +50,7 @@ export function Section({ id, kicker, title, lead, children, className = '' }) {
       <div className="mx-auto max-w-6xl">
         {(kicker || title) && (
           <Reveal className="mb-12 max-w-3xl">
-            {kicker && <p className="kicker mb-4">{kicker}</p>}
+            {kicker && <Scramble text={kicker} className="kicker mb-4" />}
             {title && <h2 className="display text-4xl text-white sm:text-5xl md:text-6xl">{title}</h2>}
             {lead && <p className="mt-5 text-lg leading-relaxed text-zinc-400">{lead}</p>}
           </Reveal>

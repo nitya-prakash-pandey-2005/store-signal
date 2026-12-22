@@ -8,6 +8,7 @@ import { HELD_COUNT } from './chain.js';
 import ChainMap from './components/ChainMap.jsx';
 import Headline from './components/Headline.jsx';
 import SignalField from './components/SignalField.jsx';
+import { BackToTop, Wordmark, usePointerEffects } from './components/Delight.jsx';
 import ModeToggle, { useSpotlight } from './components/Theme.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 
@@ -31,6 +32,7 @@ export default function App() {
   const { scrollYProgress } = useScroll();
   const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   useSpotlight();
+  usePointerEffects();
   return (
     <>
       <motion.div className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-brand" style={{ scaleX: bar }} />
@@ -56,6 +58,7 @@ export default function App() {
         <Cta />
       </main>
       <Footer />
+      <BackToTop />
     </>
   );
 }
@@ -144,10 +147,10 @@ function Hero() {
           </Reveal>
           <Reveal delay={0.18}>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href={DEMO} className="ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-onbrand transition hover:brightness-110">
+              <a href={DEMO} className="magnetic ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-onbrand transition hover:brightness-110">
                 Open the live demo <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
               </a>
-              <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
+              <a href="#film" className="magnetic inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
                 <Play className="size-4 fill-white" /> Watch the film (4:36)
               </a>
             </div>
@@ -166,7 +169,7 @@ function Hero() {
         </div>
         <Reveal delay={0.1}>
           <Parallax>
-            <div className="keep-dark frame relative p-2 shadow-2xl shadow-black/60">
+            <div className="tilt keep-dark frame relative p-2 shadow-2xl shadow-black/60">
               <ChainMap />
             </div>
           </Parallax>
@@ -616,7 +619,8 @@ function Measured() {
 
 function Tile({ className = '', icon: Icon, title, text, img, alt, tall = false }) {
   return (
-    <Reveal className={`group frame relative flex flex-col overflow-hidden p-6 transition hover:border-brand/40 ${className}`}>
+    <Reveal className={className}>
+     <div className="tilt group frame relative flex h-full flex-col overflow-hidden p-6 transition hover:border-brand/40">
       <div className="flex items-center gap-2"><Icon className="size-5 text-brand" /><p className="font-semibold text-white">{title}</p></div>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">{text}</p>
       {img && (
@@ -624,6 +628,7 @@ function Tile({ className = '', icon: Icon, title, text, img, alt, tall = false 
           <img src={img} alt={alt} loading="lazy" className="h-full w-full object-cover object-left-top transition duration-700 group-hover:scale-[1.03]" />
         </div>
       )}
+     </div>
     </Reveal>
   );
 }
@@ -845,7 +850,8 @@ function Cta() {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/5 px-5 py-10 text-sm text-zinc-500 sm:px-8">
+    <footer className="border-t border-white/5 px-5 pb-10 pt-6 text-sm text-zinc-500 sm:px-8">
+      <div className="mx-auto mb-8 max-w-6xl overflow-hidden"><Wordmark /></div>
       <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2 text-zinc-300"><Logo className="size-5" /> Store Signal · Built on Atlassian Forge for Codegeist 2026</div>
         <p className="max-w-md">Brightfork Burgers, its stores, stock and people are invented for the demo. Statistics link to their sources.</p>
