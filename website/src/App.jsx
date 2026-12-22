@@ -3,7 +3,7 @@ import {
   PhoneOff, Play, ShieldCheck, Siren, Sparkles, Store, Truck, Users, Workflow, X,
 } from 'lucide-react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HELD_COUNT } from './chain.js';
 import ChainMap from './components/ChainMap.jsx';
 import Headline from './components/Headline.jsx';
@@ -32,6 +32,7 @@ export default function App() {
       <main>
         <Hero />
         <Numbers />
+        <WorksIn />
         <Film />
         <Problem />
         <WhoFor />
@@ -134,7 +135,6 @@ function Hero() {
             </div>
             <p className="mt-4 text-sm text-zinc-500">The demo runs the real rules on an invented 120-store chain, in your browser. No sign-in.</p>
             <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-400">
-              <span className="inline-flex items-center gap-1.5"><Store className="size-4 text-brand" /> From the team behind a POS used by 100+ restaurants</span>
               <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-brand" /> Red team: 0 of 90 attack runs got through</span>
             </p>
           </Reveal>
@@ -179,6 +179,25 @@ function Numbers() {
   );
 }
 
+function WorksIn() {
+  const items = [
+    [Workflow, 'Jira Service Management'], [FileText, 'Confluence'], [Bot, 'Rovo'], [Sparkles, 'Atlassian Forge'], [Boxes, 'MCP'], [ShieldCheck, 'Jira workflows'],
+  ];
+  const row = [...items, ...items];
+  return (
+    <section aria-label="Works inside Atlassian" className="overflow-hidden border-b border-white/5 py-6">
+      <p className="mb-4 text-center text-xs uppercase tracking-[0.2em] text-zinc-500">Works inside the Atlassian tools your team already uses</p>
+      <div className="marquee flex w-max gap-12 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+        {row.map(([Icon, name], i) => (
+          <span key={`${name}-${i}`} className="inline-flex items-center gap-2 text-base font-medium text-zinc-400" aria-hidden={i >= items.length}>
+            <Icon className="size-5 text-zinc-500" /> {name}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Film() {
   const [play, setPlay] = useState(false);
   return (
@@ -217,7 +236,7 @@ function Problem() {
           <div className="flex items-center gap-3 text-zinc-400"><PhoneOff className="size-5" /> <span className="text-sm font-semibold uppercase tracking-wider">The old way</span></div>
           <p className="display mt-5 text-6xl text-white">35–60 min</p>
           <p className="mt-3 text-zinc-400">to get stock from another store by phone. Calls go unanswered and get made again, while customers walk out. Three stores with the same bad batch report it as three tickets, and the pattern is seen late.</p>
-          <p className="mt-4 text-xs text-zinc-500">As restaurant owners on Quinckle's POS told us.</p>
+          <p className="mt-4 text-xs text-zinc-500">As restaurant owners in Kolkata and Pune told us.</p>
         </Reveal>
         <Reveal delay={0.08} className="frame relative overflow-hidden p-7">
           <div className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full bg-brand/25 blur-3xl" />
@@ -305,7 +324,7 @@ function Faq() {
     ['Does every store need a Jira licence?', 'No. Store teams can report through the service project portal or by email, like any Jira Service Management customer. Head office and the managers who accept transfers work in Jira.'],
     ['Does AI make the decisions?', 'No. AI only reads a photo or a voice note. Rules in code set the severity, the safety hold, the incident and the store to ask, and a person sends every alert and accepts every transfer.'],
     ['What data leaves our Atlassian site?', 'Nothing, until you add a Gemini API key for photo and voice reading. Then only that ticket\u2019s text, up to 3 photos and 3 voice notes are sent, after phone numbers, emails, card numbers and photo GPS are removed. Google Calendar is separate and optional.'],
-    ['Does it work with our POS?', 'Not yet. Stock comes from counts the stores enter. A live stock feed from the POS is the next step, starting with Quinckle\u2019s POS.'],
+    ['Does it work with our POS?', 'Not yet. Stock comes from counts the stores enter. A live stock feed from the POS is the next step.'],
     ['How long does setup take?', 'A few minutes. As a Jira admin, open Apps > Store Signal and click Create demo project: it makes a service project, adds the food safety rule to its workflow, loads the 120 sample stores and makes you head office. Confluence guides are optional and take one more click.'],
   ];
   return (
@@ -322,6 +341,31 @@ function Faq() {
         ))}
       </div>
     </Section>
+  );
+}
+
+/** A sticky bar for the story: shows which step is on screen and jumps between them. */
+function StepBar({ steps }) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const els = [...document.querySelectorAll('.step')];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(Number(e.target.dataset.step)); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div className="sticky top-20 z-30 mb-14 flex justify-center">
+      <nav aria-label="Story steps" className="flex gap-1 rounded-full border border-white/10 bg-ink/80 p-1.5 shadow-xl shadow-black/40 backdrop-blur">
+        {steps.map((s, i) => (
+          <a key={s.n} href={`#step-${s.n}`}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${active === i ? 'bg-brand text-ink' : 'text-zinc-400 hover:text-white'}`}>
+            <s.icon className="size-4" /> {s.title}
+          </a>
+        ))}
+      </nav>
+    </div>
   );
 }
 
@@ -352,9 +396,10 @@ function Loop() {
   return (
     <Section id="loop" kicker="How it works" title={<>Detect. Contain. <span className="text-brand">Recover.</span></>}
       lead="One loop, from the first report to safe stock on the grill. Rules in code make every decision; AI only reads the photo and the voice note.">
+      <StepBar steps={steps} />
       <div className="space-y-24">
         {steps.map((s, i) => (
-          <div key={s.n} className={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+          <div key={s.n} id={`step-${s.n}`} data-step={i} className={`step scroll-mt-40 grid items-center gap-10 lg:grid-cols-2 ${i % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
             <Reveal>
               <div className="flex items-center gap-3">
                 <span className="rounded-md border border-brand/60 px-2 py-1 font-mono text-xs font-semibold text-orange-300">{s.time}</span>
@@ -480,6 +525,20 @@ function Measured() {
   );
 }
 
+function Tile({ className = '', icon: Icon, title, text, img, alt, tall = false }) {
+  return (
+    <Reveal className={`group frame relative flex flex-col overflow-hidden p-6 transition hover:border-brand/40 ${className}`}>
+      <div className="flex items-center gap-2"><Icon className="size-5 text-brand" /><p className="font-semibold text-white">{title}</p></div>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">{text}</p>
+      {img && (
+        <div className={`relative mt-5 overflow-hidden rounded-xl border border-white/10 bg-white ${tall ? "h-[26rem]" : "h-44"}`}>
+          <img src={img} alt={alt} loading="lazy" className="h-full w-full object-cover object-left-top transition duration-700 group-hover:scale-[1.03]" />
+        </div>
+      )}
+    </Reveal>
+  );
+}
+
 function HeadOffice() {
   return (
     <Section id="head-office" kicker="Head office" title="The whole chain on one page."
@@ -489,19 +548,19 @@ function HeadOffice() {
           <Clip name="laptop" alt="The head office page: home, work queue, stores, hiring, calendar and costs" className="w-full rounded-xl" />
         </div>
       </Reveal>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [Boxes, 'Stock, equipment and staff sharing', 'Fryers, printers, cooks and cashiers can be lent and returned, tracked to the end.'],
-          [MapIcon, 'Live store map', 'Pin colour shows how serious, dashed lines join stores with the same problem.'],
-          [Users, 'Hiring and first week', 'Interviews with a Meet link, safety tasks, and a first-week plan in Confluence.'],
-          [Clock, 'Machines and calendar', 'Every fryer and grill has a service date. Late ones come first.'],
-        ].map(([Icon, t, b], i) => (
-          <Reveal key={t} delay={i * 0.05} className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
-            <Icon className="size-5 text-brand" />
-            <p className="mt-3 font-semibold text-white">{t}</p>
-            <p className="mt-1 text-sm text-zinc-400">{b}</p>
-          </Reveal>
-        ))}
+      <div className="mt-6 grid gap-4 md:grid-cols-6">
+        <Tile className="md:col-span-4 md:row-span-2" tall icon={MapIcon} title="Live store map"
+          text="Pin colour shows how serious, the icon shows the type, and dashed lines join stores with the same problem."
+          img="/media/store-map.png" alt="Store map with a food safety incident at two stores" />
+        <Tile className="md:col-span-2" icon={Boxes} title="Share stock, kit and staff"
+          text="Beef, a fryer or a cook: lent, tracked and returned, never below the giving store's own minimum."
+          img="/media/store.png" alt="A store's stock: beef on a safety hold, and how much of each item can be shared" />
+        <Tile className="md:col-span-2" icon={Clock} title="Machines and calendar"
+          text="Every fryer and grill has a service date. Late ones come first." img="/media/calendar.png" alt="Calendar with services and an interview" />
+        <Tile className="md:col-span-3" icon={Siren} title="Work queue by severity"
+          text="All open work, critical first, each with its next step." img="/media/work-queue.png" alt="Work queue grouped by severity" />
+        <Tile className="md:col-span-3" icon={Users} title="Hiring and the first week"
+          text="Interviews with a Meet link, three safety tasks, and a first-week plan in Confluence." img="/media/hiring.png" alt="Hiring board from new candidate to ready to work" />
       </div>
     </Section>
   );
@@ -624,8 +683,8 @@ function Why() {
         <Reveal className="frame relative overflow-hidden p-8">
           <div className="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-brand/20 blur-3xl" />
           <p className="relative text-lg leading-relaxed text-zinc-300">
-            We run <b className="text-white">Quinckle</b>, a company in India whose restaurant POS is used by more than 100 restaurants in
-            Kolkata and Pune. Talking to their managers, we kept hearing about problems that sit <i>between</i> stores, not inside one:
+            One of our team works at Quinckle, a restaurant POS company used by restaurants and cafés in Kolkata and Pune.
+            Talking to those owners and managers, we kept hearing about problems that sit <i>between</i> stores, not inside one:
             one store runs out while a store nearby has spare, the same bad batch reaches several outlets, and every problem starts as a phone call.
           </p>
           <p className="relative mt-5 text-lg leading-relaxed text-zinc-300">
@@ -634,12 +693,15 @@ function Why() {
           </p>
         </Reveal>
         <div className="space-y-4">
-          <Reveal className="rounded-2xl border border-brand/30 bg-brand/[0.06] p-6">
+          <Reveal className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
             <p className="text-lg leading-relaxed text-zinc-100">
               “When they run out of a specific ingredient, what they have to do is they have to call other restaurant in order to find that.
               And oftentimes what happens is that the customer just leaves and they just lose the money.”
             </p>
-            <p className="mt-3 text-sm text-zinc-400">Founder and CEO, Quinckle, on what restaurant owners told him</p>
+            <div className="mt-4 flex items-center gap-3">
+              <img src="/media/founder.jpg" alt="" className="size-10 rounded-full object-cover ring-1 ring-white/15" loading="lazy" />
+              <p className="text-sm text-zinc-400">Founder and CEO of Quinckle, on what restaurant owners told him</p>
+            </div>
           </Reveal>
           {[
             [Mic, 'Phone first', 'A manager in a dinner rush will not fill in a form. One photo or five seconds of voice is the whole report.'],

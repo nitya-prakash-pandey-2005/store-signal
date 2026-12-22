@@ -66,6 +66,8 @@ body {
 @property --ss-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
 @keyframes ss-spin { to { --ss-angle: 360deg; } }
 
+.marquee { animation: ss-marquee 32s linear infinite; }
+@keyframes ss-marquee { to { transform: translateX(-50%); } }
 .ss-fade { animation: ss-fade .4s ease-out both; }
 @keyframes ss-fade { from { opacity: 0; transform: translateY(6px); } }
 .ss-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ss-draw 1.2s ease-in-out forwards; }
@@ -74,7 +76,7 @@ body {
 @keyframes ss-march { to { stroke-dashoffset: -12; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .text-gradient, .aurora span, .ring-gradient::before, .ss-march { animation: none !important; }
+  .text-gradient, .aurora span, .ring-gradient::before, .ss-march, .marquee { animation: none !important; }
   .ss-draw { stroke-dashoffset: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

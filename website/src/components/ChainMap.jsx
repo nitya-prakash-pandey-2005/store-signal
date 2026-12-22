@@ -102,6 +102,20 @@ export default function ChainMap() {
         <Label x={wv[0]} y={wv[1]} text="Wrigleyville" show={s >= 3} dx={-16} anchor="end" />
       </svg>
 
+      <div className="pointer-events-none absolute left-3 top-10 flex w-[min(250px,48%)] flex-col gap-2">
+        <AnimatePresence>
+          {s >= 1 && (
+            <Card key="ticket" tone="red" label="Critical · Food safety" title="Beef, batch BE-203" meta="Lincoln Park · solve within 1 hour" />
+          )}
+          {s >= 3 && (
+            <Card key="incident" tone="amber" label="SIG-11 · Chain-wide" title="Lincoln Park, Wrigleyville" meta={`BE-203 held at ${HELD_COUNT} stores · alert ready`} />
+          )}
+          {s >= 4 && (
+            <Card key="transfer" tone="green" label="SIG-9 · Approved" title="Lincoln Park needs 6 lb of beef" meta="From Old Town, 1.1 miles away" />
+          )}
+        </AnimatePresence>
+      </div>
+
       <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-xl border border-white/10 bg-ink/80 px-4 py-3 backdrop-blur">
         <span className="relative flex size-2.5 shrink-0">
           {!paused && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-70" />}
@@ -115,6 +129,25 @@ export default function ChainMap() {
         </button>
       </div>
     </div>
+  );
+}
+
+const TONES = {
+  red: 'border-red-500/40 [&_b]:text-red-300',
+  amber: 'border-amber-400/40 [&_b]:text-amber-200',
+  green: 'border-green-500/40 [&_b]:text-green-300',
+};
+
+/** A small Jira-style ticket card that floats over the map. */
+function Card({ tone, label, title, meta }) {
+  return (
+    <motion.div layout initial={{ opacity: 0, x: -14, scale: 0.97 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: -10 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      className={`rounded-xl border bg-zinc-950/85 px-3.5 py-2.5 shadow-xl shadow-black/40 backdrop-blur ${TONES[tone]}`}>
+      <b className="block text-[10.5px] font-semibold uppercase tracking-wider">{label}</b>
+      <span className="mt-0.5 block text-[13px] font-semibold text-white">{title}</span>
+      <span className="block text-[11.5px] text-zinc-400">{meta}</span>
+    </motion.div>
   );
 }
 
