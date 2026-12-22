@@ -15,6 +15,7 @@ const FILM = 'https://www.youtube-nocookie.com/embed/R57NNSx2iaM?rel=0&modestbra
 const NAV = [
   ['How it works', '#loop'],
   ['The rules', '#rules'],
+  ['Measured', '#measured'],
   ['Rovo agent', '#agent'],
   ['Trust', '#trust'],
   ['Why we built it', '#why'],
@@ -36,6 +37,7 @@ export default function App() {
         <WhoFor />
         <Loop />
         <Rules />
+        <Measured />
         <HeadOffice />
         <Agent />
         <Compare />
@@ -138,7 +140,7 @@ function Hero() {
           </Reveal>
           <Reveal delay={0.24}>
             <div className="mt-10 flex flex-wrap gap-2">
-              {['Atlassian Forge', 'Jira Service Management', 'Rovo agent · 24 actions', 'MCP · 8 tools', 'Confluence · 15 guides', 'Jira workflow validator'].map((t) => (
+              {['Atlassian Forge', 'Jira Service Management', 'Rovo agent · 24 actions', 'MCP · 8 tools', 'Confluence · 15 guides', 'Jira workflow validator', 'JQL search'].map((t) => (
                 <span key={t} className="chip">{t}</span>
               ))}
             </div>
@@ -158,9 +160,9 @@ function Numbers() {
   const items = [
     { n: 120, label: 'stores in the demo chain', sub: 'Brightfork Burgers, around Chicago' },
     { n: HELD_COUNT, label: 'stores with batch BE-203 put on hold', sub: 'the moment one store reports it' },
-    { n: 1.1, d: 1, suffix: ' mi', label: 'to the nearest safe store', sub: 'Old Town, 6 lb of beef' },
+    { n: 0, label: 'harmful picks in 1,000 requests', sub: '642 for a nearest-store rule' },
     { n: 0, label: 'of 90 attack runs got through', sub: 'prompt injection red team' },
-    { n: 258, label: 'automated tests', sub: 'run on every push' },
+    { n: 270, label: 'automated tests', sub: 'run on every push' },
   ];
   return (
     <section className="border-y border-white/5 bg-ink-2/60 px-5 py-12 sm:px-8">
@@ -304,7 +306,7 @@ function Faq() {
     ['Does AI make the decisions?', 'No. AI only reads a photo or a voice note. Rules in code set the severity, the safety hold, the incident and the store to ask, and a person sends every alert and accepts every transfer.'],
     ['What data leaves our Atlassian site?', 'Nothing, until you add a Gemini API key for photo and voice reading. Then only that ticket\u2019s text, up to 3 photos and 3 voice notes are sent, after phone numbers, emails, card numbers and photo GPS are removed. Google Calendar is separate and optional.'],
     ['Does it work with our POS?', 'Not yet. Stock comes from counts the stores enter. A live stock feed from the POS is the next step, starting with Quinckle\u2019s POS.'],
-    ['How long does setup take?', 'About 3 minutes with the sample chain: choose the service project, load the sample stores, and report sour beef at two stores. Confluence guides are optional and take one more click.'],
+    ['How long does setup take?', 'A few minutes. As a Jira admin, open Apps > Store Signal and click Create demo project: it makes a service project, adds the food safety rule to its workflow, loads the 120 sample stores and makes you head office. Confluence guides are optional and take one more click.'],
   ];
   return (
     <Section id="faq" kicker="FAQ" title="Questions operators ask first.">
@@ -414,6 +416,70 @@ function Rules() {
   );
 }
 
+function Measured() {
+  const rows = [
+    ['Any harm', 672, 642, 0],
+    ['Sends food from a batch on a safety hold', 125, 132, 0],
+    ['Asks a store that is closed', 63, 64, 0],
+    ['Asks a store that already said no', 284, 261, 0],
+    ['Leaves the other store below its own minimum', 441, 401, 0],
+    ['Asks for more than the store has', 76, 0, 0],
+  ];
+  const max = 700;
+  const Bar = ({ v, tone }) => (
+    <div className="flex items-center gap-3">
+      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/5">
+        <motion.div className={`h-full rounded-full ${tone}`} initial={{ width: 0 }} whileInView={{ width: `${(v / max) * 100}%` }}
+          viewport={{ once: true }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} />
+      </div>
+      <span className="w-10 text-right text-sm font-medium tabular-nums text-zinc-300">{v}</span>
+    </div>
+  );
+  return (
+    <Section id="measured" kicker="Measured" title={<>A phone call reaches the nearest store. <span className="text-brand">Not the safest one.</span></>}
+      lead="1,000 requests to the 120 sample stores: half with a bad batch on a safety hold, some stores closed, some stock already promised, sometimes a store that already said no. Every pick is checked by five harm tests written apart from the app's rules.">
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <Reveal className="frame p-6 sm:p-8">
+          <div className="mb-5 flex flex-wrap gap-x-6 gap-y-2 text-xs text-zinc-400">
+            <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-zinc-500" /> Simple rule A: nearest store with any</span>
+            <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-zinc-300" /> Simple rule B: nearest with enough</span>
+            <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-brand" /> Store Signal</span>
+          </div>
+          <div className="space-y-6">
+            {rows.map(([label, a, b, c], i) => (
+              <div key={label} className={i === 0 ? 'border-b border-white/10 pb-6' : ''}>
+                <p className={`mb-2 text-sm ${i === 0 ? 'font-semibold text-white' : 'text-zinc-300'}`}>{label}</p>
+                <div className="space-y-1.5">
+                  <Bar v={a} tone="bg-zinc-500" />
+                  <Bar v={b} tone="bg-zinc-300" />
+                  <div className="flex items-center gap-3">
+                    <div className="h-2.5 flex-1 rounded-full bg-white/5" />
+                    <span className="w-10 text-right text-sm font-bold tabular-nums text-brand">{c}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-zinc-500">Harmful picks out of 1,000 requests. Run it with <code className="text-zinc-400">npm run benchmark</code>; a test checks these numbers on every push.</p>
+        </Reveal>
+        <div className="space-y-5">
+          <Reveal delay={0.06} className="frame p-6">
+            <p className="kicker">Reading messages</p>
+            <p className="display text-gradient mt-3 text-6xl">18 of 20</p>
+            <p className="mt-2 text-zinc-300">fresh manager messages read with every detail right, with Gemini. 48 of 50 on the first set.</p>
+            <p className="mt-4 flex items-center gap-2 text-sm text-zinc-300"><CheckCircle2 className="size-4 text-brand" /> Every food safety message caught: 11 of 11 and 4 of 4</p>
+            <p className="mt-2 text-xs text-zinc-500">The answers were written before the app ran on them; the 20 fresh ones after the last rule change.</p>
+          </Reveal>
+          <Reveal delay={0.1} className="frame p-6">
+            <p className="kicker">Without AI</p>
+            <p className="mt-3 text-zinc-300">The text rules alone read 45 of 50 messages right, so a clear message like <span className="text-white">"Lincoln Park needs 5 lb beef"</span> needs no AI at all.</p>
+          </Reveal>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 function HeadOffice() {
   return (
     <Section id="head-office" kicker="Head office" title="The whole chain on one page."
@@ -518,6 +584,7 @@ function Platform() {
     ['Atlassian Forge', 'The whole app: triggers for new tickets and replies, a queue for photos and voice notes, a 5-minute scheduled check, the custom entity store.'],
     ['Jira Service Management', 'Every store problem is a ticket. The app fills it in, sets priority and due time, links tickets into one incident and closes them when solved.'],
     ['Jira workflow validator', 'Jira itself refuses to close a food safety incident until every store has confirmed the alert.'],
+    ['JQL search', 'Every ticket\u2019s severity, store, item, batch and incident are searchable in Jira, e.g. storeSignalBatch = "BE-203".'],
     ['Jira pages', 'A head office page, a dashboard gadget and a ticket panel to accept, send and receive.'],
     ['Rovo', 'One agent with 24 actions; each action checks who is asking and which store they run.'],
     ['MCP', '8 of the actions shared with any MCP client, with the same checks.'],
@@ -528,7 +595,7 @@ function Platform() {
       <Reveal className="mb-8 grid gap-4 md:grid-cols-3">
         {[
           ['1', 'Install', 'Add Store Signal to Jira from the install link, and to Confluence if you want the guides.'],
-          ['2', 'Set up', 'Open Apps > Store Signal, choose your service project, and load the sample chain or add your stores.'],
+          ['2', 'Create demo project', 'One click in Apps > Store Signal makes a service project, adds the food safety rule to its workflow and loads the 120 sample stores.'],
           ['3', 'Report', 'Report sour beef at two stores from a phone, then ask the Rovo agent what to do now.'],
         ].map(([n, t, b]) => (
           <div key={n} className="flex gap-4 rounded-2xl border border-brand/25 bg-brand/[0.05] p-5">
