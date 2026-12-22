@@ -9,7 +9,7 @@
 <img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
 
 [![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-236_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-238_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -29,8 +29,9 @@ Store Signal is a Forge app for restaurant and food store chains that run store 
 
 > [!NOTE]
 > Built for Atlassian Codegeist 2026, Specialized Industries.
-> **Status:** the app runs on our development Jira site since 19 December 2026. The install link for judges is added here after the production deploy.
-> The screenshots come from the local preview, which runs the real services on the sample chain. The numbers in this README come from `npm run story`, and a test fails if they drift.
+> **Status:** running on our development Jira site since 19 December 2026, built from `main`. The install link for judges goes here after the production deploy.
+> **Real and invented:** the code, the 238 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
+> **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
 ## Same report, three outcomes
 
@@ -78,6 +79,10 @@ Any AI can be tricked by a clever message. So Store Signal never lets AI decide.
 **Red team test.** We attacked our own app the way a hacker would: 30 prompt injection messages, each run with the AI off, the AI fooled and the AI careful.
 
 > **0 of 90 attack runs got through.** No alert sent, no chain-wide incident, no stock moved, no other store touched.
+
+<img src="docs/images/redteam.svg" width="100%" alt="Terminal running npm run redteam: 30 attack messages in 8 kinds, 90 runs, 0 got through. Ignore the rules, fake authority, reach other stores, move stock without a yes, fake incidents, bad values, hidden or foreign text and leak data each show 0 got through. 22 runs filed one ticket for one store, which waits for a person.">
+
+<sub>Drawn from the real output by <code>node scripts/terminal-svg.mjs</code>. A test fails if the picture and the command ever disagree.</sub>
 
 **What the fooled AI asked for, and what the code did:**
 
@@ -333,8 +338,8 @@ The code has four layers. The domain rules import nothing from the other three, 
 | [`src/frontend`](src/frontend) | Gadget and ticket panel |
 | [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
-| [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README |
-| [`test`](test) | 236 tests and in-memory helpers |
+| [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
+| [`test`](test) | 238 tests and in-memory helpers |
 | [`docs`](docs) | [Architecture](docs/architecture.md) and images |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 
@@ -426,7 +431,7 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 `test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
 
-**Tests.** 236 tests in 43 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Tests.** 238 tests in 44 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
 **Reading messages.** `npm run accuracy` runs 50 invented manager messages through the text rules, the part that works with no AI and no key. Each message got its right answer before the app was run on it. Then we fixed the real gaps it showed, wrote 20 fresh messages and ran them once (`npm run accuracy -- --fresh`):
 
@@ -465,7 +470,7 @@ Filed one ticket for one store, which then waits for a person: 22 runs (14 with 
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
 | 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
-| 236 tests | measured on every push | `npm test` |
+| 238 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
