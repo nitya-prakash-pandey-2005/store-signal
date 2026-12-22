@@ -61,3 +61,11 @@ python docs/film/typewriter.py
 python docs/film/privacy.py privacy.mp4
 ffmpeg -i privacy.mp4 -vf "fps=12,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/images/privacy.gif
 ```
+
+## The LIVE banner
+
+`docs/images/live.svg` is the green LIVE banner at the top of the README. It links to the install page.
+
+```sh
+python docs/film/live.py
+```
