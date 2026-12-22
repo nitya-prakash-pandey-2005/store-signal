@@ -1,4 +1,4 @@
-# The README film
+# The README films
 
 `docs/images/hero.gif` is drawn frame by frame from the real screenshots in `docs/images` and the logo in `static/icons/store-signal.svg`. No stock footage, no video clips.
 
@@ -12,3 +12,12 @@ ffmpeg -i film.mp4 -vf "fps=15,scale=752:-1:flags=lanczos,split[a][b];[a]palette
 
 `python docs/film/hero.py stills 1.2 4.3 6.6` saves single frames (still-1.20.png and so on) to check a change before a full render.
 
+
+## The phone film
+
+`docs/images/phone.gif` plays the real phone screens from `docs/images/quick-report.png` and `docs/images/mobile.png` inside a drawn phone.
+
+```sh
+python docs/film/phone.py phone.mp4
+ffmpeg -i phone.mp4 -vf "fps=15,scale=820:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/images/phone.gif
+```
