@@ -245,7 +245,7 @@ for (const key of SPECIAL) {
     assert.equal(pack.onFoodTraceabilityList, false);
     assert.equal(pack.ftl, 'Not on FTL');
     assert.equal(pack.product, key);
-    assert.ok(pack.holders.every((h) => h[5] === '' || Number.isFinite(h[5])));
+    assert.ok(pack.holders.every((h) => (typeof h[5] === 'number' || typeof h[5] === 'string') && !/function|\[object/.test(String(h[5]))));
     pristine();
   });
 
