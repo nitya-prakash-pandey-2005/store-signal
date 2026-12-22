@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HELD_COUNT } from './chain.js';
 import ChainMap from './components/ChainMap.jsx';
 import Headline from './components/Headline.jsx';
+import SignalField from './components/SignalField.jsx';
 import ModeToggle, { useSpotlight } from './components/Theme.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 
@@ -114,10 +115,16 @@ function Nav() {
 }
 
 function Hero() {
+  const hero = useRef(null);
   return (
-    <section id="top" className="grain relative overflow-hidden px-5 pb-20 pt-32 sm:px-8 md:pt-40">
+    <section ref={hero} id="top" className="grain relative overflow-hidden px-5 pb-20 pt-32 sm:px-8 md:pt-40">
       <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_40%,transparent_75%)]" />
       <div className="aurora" aria-hidden="true"><span /><span /><span /></div>
+      <SignalField hostRef={hero} />
+      <p className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-xs text-zinc-500 md:flex">
+        <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" /><span className="relative inline-flex size-2 rounded-full bg-brand" /></span>
+        Click anywhere on the background to send a signal
+      </p>
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <Reveal>
