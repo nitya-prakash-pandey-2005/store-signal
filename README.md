@@ -22,7 +22,7 @@
 ![Red team test](https://img.shields.io/badge/red_team_test-0_of_90_attacks_got_through-2E7D32)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist_2026-Specialized_Industries-F5A524)
 
-**[Website and live demo](https://store-signal-app.vercel.app)** · **[Film, 4:36](https://youtu.be/X0C_fM_btms)** · **[How to try it, 1:52](https://youtu.be/yhqi9jydybA)**
+**[Website and live demo](https://store-signal-app.vercel.app)** · **[Film, 4:50](https://youtu.be/YbCF7-q7XMQ)** · **[How to try it, 1:52](https://youtu.be/yhqi9jydybA)**
 
 **Judging?** [JUDGES.md](JUDGES.md) · [Why we built it](#why-we-built-it) · [Security](#security-ai-can-be-fooled-the-app-cannot) · [Try it in 3 minutes](#try-it-in-3-minutes) · [Install](#install) · [Measured](#measured) · [Check every number](#check-every-number)
 

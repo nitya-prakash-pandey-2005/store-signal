@@ -1,17 +1,17 @@
 import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const KEY = 'ss-mode';
+const KEY = 'ss-mode-v2';
 
 const initial = () => {
   try {
     const saved = localStorage.getItem(KEY);
     if (saved === 'light' || saved === 'dark') return saved;
   } catch { /* private mode */ }
-  return 'dark';
+  return 'light';
 };
 
-/** Dark / light mode toggle. Dark by default; remembers the choice. Store Signal orange stays the accent in both. */
+/** Light / dark mode toggle. Light by default; remembers the choice. Store Signal orange stays the accent in both. */
 export default function ModeToggle() {
   const [mode, setMode] = useState(initial);
   useEffect(() => {

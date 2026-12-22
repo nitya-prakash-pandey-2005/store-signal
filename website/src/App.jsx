@@ -14,8 +14,8 @@ import ModeToggle, { useSpotlight } from './components/Theme.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 
 const DEMO = '/demo/';
-const FILM = 'https://www.youtube-nocookie.com/embed/X0C_fM_btms?rel=0&modestbranding=1';
-const FILM_LINK = 'https://youtu.be/X0C_fM_btms';
+const FILM = 'https://www.youtube-nocookie.com/embed/YbCF7-q7XMQ?rel=0&modestbranding=1';
+const FILM_LINK = 'https://youtu.be/YbCF7-q7XMQ';
 const GUIDE = 'https://youtu.be/yhqi9jydybA';
 // Production install link for Jira and Confluence, the same one as in the README.
 const INSTALL = 'https://developer.atlassian.com/console/install/422f3b60-a2d9-4a55-9fab-0a8e4567d95f?signature=AYABeA7yNJYcXs9krf%2BFClpmTxEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJ0ogwdQczuHHWTLdd%2BECH%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK66buX8kb%2FbcNavaJJvh6TwXpR62ru8Mc1X1jUdN6EXgJfspFUlt15%2F748%2B%2FDQ0ju0Mhp%2F9IreX9y1pBjC%2Bod35nE%3D&product=jira&product=confluence';
@@ -154,7 +154,7 @@ function Hero() {
                 Open the live demo <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
               </a>
               <a href="#film" className="magnetic inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
-                <Play className="size-4 fill-white" /> Watch the film (4:36)
+                <Play className="size-4 fill-white" /> Watch the film (4:50)
               </a>
             </div>
             <p className="mt-4 text-sm text-zinc-500">The demo runs the real rules on an invented 120-store chain, in your browser. No sign-in.</p>
@@ -240,7 +240,7 @@ function Film() {
               <span className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand shadow-2xl transition group-hover:scale-105">
                 <Play className="ml-1 size-8 fill-onbrand text-onbrand" />
               </span>
-              <span className="absolute bottom-5 left-6 text-left text-sm text-zinc-300">4:36 · with captions and chapters</span>
+              <span className="absolute bottom-5 left-6 text-left text-sm text-zinc-300">4:50 · with captions</span>
             </button>
           )}
         </div>
@@ -833,14 +833,14 @@ function Why() {
           <Reveal className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
             <p className="text-lg leading-relaxed text-zinc-100">
               “When they run out of a specific ingredient, what they have to do is they have to call other restaurant in order to find that.
-              And oftentimes what happens is that the customer just leaves and they just lose the money.”
+              And oftentimes what happens is that the customers leave and they just lose the money.”
             </p>
             <div className="mt-4 flex items-center gap-3">
               <img src="/media/founder.jpg" alt="" className="size-10 rounded-full object-cover ring-1 ring-white/15" loading="lazy" />
               <p className="text-sm text-zinc-400">Founder and CEO of Quinckle, on what restaurant owners told him</p>
             </div>
-            <a href={`${FILM_LINK}?t=178`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-soft hover:text-brand-soft">
-              <Play className="size-3.5 fill-current" /> Hear it in his words (2:58)
+            <a href={`${FILM_LINK}?t=188`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-soft hover:text-brand-soft">
+              <Play className="size-3.5 fill-current" /> Hear it in his words (3:08)
             </a>
           </Reveal>
           {[
