@@ -47,7 +47,7 @@ python docs/film/tree.py
 
 ## The typewriter
 
-`docs/images/rovo-typing.svg` types three real chats with the agent, shortened from the recordings in `rovo-live.gif`. It is plain SVG with CSS animation, so GitHub plays it without JavaScript.
+`docs/images/rovo-heading.svg` types the heading "The agent in Rovo" letter by letter, with a blinking cursor. It is plain SVG with CSS animation, so GitHub plays it without JavaScript, and its background is clear for light and dark pages.
 
 ```sh
 python docs/film/typewriter.py
