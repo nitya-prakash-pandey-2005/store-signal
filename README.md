@@ -2,6 +2,8 @@
 
 <img src="docs/images/hero.gif" alt="Store Signal. Quick cuts of the app: the store map, a Critical sour beef report at Lincoln Park, the one tap report, and Old Town found with 6 lb, 1.1 miles away. A wall of screens folds into the three dots of the Store Signal logo, a signal pulses out, and the name appears with screens moving above and below it." width="752">
 
+<img src="docs/images/privacy.gif" alt="The privacy layer. On the left, a report in Jira: Beef smells sour at Lincoln Park, batch BE-203, a tagged person, a phone number, an email and a photo with GPS, camera and time. It passes through the privacy layer. On the right, what is sent to Gemini: the same report with [mention], [phone] and [email] in their place, and the photo with no GPS, no camera and no time. Below: never sent to Gemini: phone numbers, emails, card numbers, people tagged in Jira, photo GPS, camera and time, and the Hiring page." width="680">
+
 # Store Signal
 
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.

@@ -52,3 +52,12 @@ python docs/film/tree.py
 ```sh
 python docs/film/typewriter.py
 ```
+
+## The privacy film
+
+`docs/images/privacy.gif` shows a report going through the privacy layer before it reaches Gemini. The cleaned text in the film is not typed by hand: the script runs `redactText` from `src/domain/privacy.js` with node when it draws the film.
+
+```sh
+python docs/film/privacy.py privacy.mp4
+ffmpeg -i privacy.mp4 -vf "fps=12,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/images/privacy.gif
+```
