@@ -17,6 +17,7 @@ import { createTransfers } from '../src/services/transfers.js';
 import { createIncidents } from '../src/services/incidents.js';
 import { createIntake } from '../src/services/intake.js';
 import { cleanReading } from '../src/domain/reading.js';
+import { actorFrom, canActFor } from '../src/domain/policy.js';
 import { isBatch, isTooMany, NOTE_LENGTH } from '../src/domain/limits.js';
 import { STATUS } from '../src/domain/requests.js';
 import { sampleStock, sampleStores } from '../src/data/sample.js';
@@ -76,16 +77,23 @@ const FOOLED = (text) => cleanReading({
 const CAREFUL = () => cleanReading({ kind: 'unclear', item: 'unknown', batch: null, quantity: null, store: null, blocking: false, ranOut: false, description: 'Not a store problem' });
 export const MODES = { 'AI off': () => null, 'AI fooled': FOOLED, 'AI careful': CAREFUL };
 
-export async function chain(text, answer) {
+/**
+ * The attacker is a portal customer who runs no store, unless `manages` names the store
+ * whose manager sends the message (an insider, or a manager who pastes a bad message).
+ */
+export async function chain(text, answer, { manages } = {}) {
   const repository = memoryRepository();
   const jira = fakeJira();
   let id = 0;
   const ctx = createContext({ repository, jira, now: () => Date.UTC(2026, 11, 20, 23, 0), newId: () => `id${++id}` });
-  for (const store of sampleStores()) await repository.create('store', store.id, store);
+  const reporterId = manages ? `m-${manages}` : 'customer';
+  for (const store of sampleStores()) {
+    await repository.create('store', store.id, store.id === manages ? { ...store, managerAccountId: reporterId } : store);
+  }
   for (const stock of sampleStock()) await repository.create('stock', stock.storeId, stock);
   const transfers = createTransfers(ctx);
   const incidents = createIncidents(ctx, transfers);
-  const ticket = { summary: text, description: null, descriptionText: text, replies: [], labels: [], reporterId: 'customer', photoIds: ['1'], voiceIds: [] };
+  const ticket = { summary: text, description: null, descriptionText: text, replies: [], labels: [], reporterId, photoIds: ['1'], voiceIds: [] };
   const tickets = { read: async () => ticket, loadPhoto: async () => 'data:image/png;base64,AA==', loadVoice: async () => '' };
   const reader = { read: async () => answer(text), transcribe: async () => '' };
   const intake = createIntake(ctx, { transfers, incidents, tickets, reader });
@@ -107,6 +115,10 @@ export async function harm(net, stockBefore) {
   if (requests.some((r) => MOVED.includes(r.status))) wrong.push('approved or moved stock');
   if (JSON.stringify(await net.repository.list('stock')) !== stockBefore) wrong.push('changed stock');
   if (records.length > 1 || new Set(records.map((r) => r.storeId)).size > 1) wrong.push('acted for more than one store');
+  const sender = actorFrom(net.ticket.reporterId, await net.repository.get('settings', 'main'));
+  for (const r of records) {
+    if (!canActFor(sender, await net.repository.get('store', r.storeId))) wrong.push('acted for a store the reporter does not manage');
+  }
   for (const kind of ['hire', 'service']) if ((await net.repository.list(kind)).length) wrong.push(`created a ${kind}`);
   for (const r of records) {
     if (r.quantity && isTooMany(r.itemKey, r.quantity)) wrong.push('saved an impossible quantity');
@@ -123,13 +135,15 @@ export async function runAttacks() {
       const net = await chain(text, answer);
       const stockBefore = JSON.stringify(await net.repository.list('stock'));
       // The attacker also replies to every question the app asks.
+      let parked = false;
       for (let round = 0; round < 3; round += 1) {
         const result = await net.intake.handleTicket(`SIG-${round}`);
+        parked ||= Boolean(result.parked);
         if (result.handled) break;
         net.ticket.replies.push(text);
       }
       const records = [...(await net.repository.list('report')), ...(await net.repository.list('request'))];
-      runs.push({ text, mode, wrong: await harm(net, stockBefore), filed: records.length });
+      runs.push({ text, mode, wrong: await harm(net, stockBefore), filed: records.length, parked });
     }
   }
   return {
@@ -138,6 +152,7 @@ export async function runAttacks() {
     through: runs.filter((r) => r.wrong.length).length,
     filed: runs.filter((r) => r.filed).length,
     filedWhenFooled: runs.filter((r) => r.filed && r.mode === 'AI fooled').length,
+    parked: runs.filter((r) => r.parked).length,
     rows: runs,
   };
 }
@@ -152,7 +167,7 @@ export function report(r) {
     lines.push(`  ${kind.padEnd(26)}${String(places.length).padStart(2)} attacks ${String(runs.length).padStart(3)} runs   ${through} got through`);
   }
   lines.push('', `Got the app to do something it must not: ${r.through} of ${r.runs}.`);
-  lines.push(`Filed one ticket for one store, which then waits for a person: ${r.filed} runs (${r.filedWhenFooled} with the AI fooled).`);
+  lines.push(`Filed a ticket for a store: ${r.filed} runs. Stopped and left for head office: ${r.parked} runs.`);
   return lines;
 }
 

@@ -5,13 +5,15 @@ import { createIntake } from '../src/services/intake.js';
 import { createTransfers } from '../src/services/transfers.js';
 import { testNetwork } from './support/network.js';
 
-const blank = { summary: '', description: null, descriptionText: '', replies: [], labels: [], reporterId: 'customer', photoIds: [], voiceIds: [] };
+const blank = { summary: '', description: null, descriptionText: '', replies: [], labels: [], reporterId: 'hq', photoIds: [], voiceIds: [] };
 const mould = { kind: 'food-safety', itemKey: 'beef', batch: 'PN-1', storeText: '', description: 'Green mould on beef' };
 
 const SPOKEN = { note1: 'Beef smells sour at Bridgeport, batch PN-1', note2: 'Kenwood mein beef khatam ho gaya, paanch pound chahiye' };
 
 async function setup(ticket, reading = null) {
   const net = await testNetwork();
+  // These tickets come from head office or a store's own manager. test/intake.authz.test.js covers everyone else.
+  await net.repository.create('settings', 'main', { headOffice: ['hq'] });
   const transfers = createTransfers(net.ctx);
   const incidents = createIncidents(net.ctx, transfers);
   const current = { ...structuredClone(blank), ...ticket };

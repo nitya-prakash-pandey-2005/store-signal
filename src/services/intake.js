@@ -3,6 +3,7 @@ import { describeAmount, findItem, withUnit } from '../domain/catalogue.js';
 import { mergeFacts, parseTicket, withMissing } from '../domain/parse.js';
 import { CATEGORIES, isCategory } from '../domain/problems.js';
 import { NOTE_LENGTH } from '../domain/limits.js';
+import { actorFrom, canActFor } from '../domain/policy.js';
 import { SEVERITY } from '../domain/severity.js';
 import { stepsFor } from '../domain/steps.js';
 
@@ -13,6 +14,8 @@ const ASK = {
   kind: 'What do you need help with?',
 };
 const MAX_ROUNDS = 6;
+// The ticket names a store its sender may not act for. Nothing is done until head office looks.
+const PARKED = 'waiting-for-head-office';
 // Longer than the time limit of the queue function, so two runs never work on one ticket.
 const STALE_MS = 5 * 60 * 1000;
 
@@ -36,7 +39,7 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
       }
     }
     const doc = await repository.update('intake', issueKey, (d) => {
-      if (['done', 'cancelled'].includes(d.status) || d.rounds >= MAX_ROUNDS) return d;
+      if (['done', 'cancelled', PARKED].includes(d.status) || d.rounds >= MAX_ROUNDS) return d;
       if (d.status === 'working' && now() - d.at < STALE_MS) return { ...d, again: true };
       return open(d);
     });
@@ -72,8 +75,18 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
     return photos;
   }
 
+  /**
+   * Who sent the ticket: the person who started a quick report, or the Jira reporter.
+   * Head office only if the settings list them, the same rule as every page uses.
+   */
+  async function senderOf(issueKey, ticket) {
+    const doc = await repository.get('intake', issueKey);
+    const accountId = (doc?.quick ? doc.by : ticket.reporterId) ?? null;
+    return actorFrom(accountId, await repository.get('settings', 'main'));
+  }
+
   /** The simple parser goes first. AI helps when there is a photo or something is unclear. */
-  async function understand(issueKey, ticket) {
+  async function understand(issueKey, ticket, actor) {
     const stores = await repository.list('store');
     const spoken = await listen(issueKey, ticket.voiceIds);
     const text = [ticket.summary, ticket.descriptionText, ...spoken, ...ticket.replies].filter(Boolean).join('\n');
@@ -83,7 +96,12 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
     const facts = mergeFacts(written, reading, stores);
     const doc = await repository.get('intake', issueKey);
     const spokenText = spoken.join(' ');
-    if (doc.quick) return { ...(await fillQuick(facts, doc)), spoken: spokenText };
+    if (doc.quick) {
+      // A store read from the words counts only if the sender may act for it. Otherwise the page asks.
+      const mine = new Set(stores.filter((s) => canActFor(actor, s)).map((s) => s.id));
+      const read = mine.has(facts.storeId) ? facts.storeId : undefined;
+      return { ...(await fillQuick({ ...facts, storeId: read }, doc)), spoken: spokenText };
+    }
     const own = stores.filter((s) => s.managerAccountId && s.managerAccountId === ticket.reporterId);
     const storeId = facts.storeId ?? (own.length === 1 ? own[0].id : undefined);
     return { ...withMissing({ ...facts, storeId }), spoken: spokenText };
@@ -109,9 +127,16 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
     return withMissing(all);
   }
 
-  async function act(issueKey, ticket, facts) {
+  /** Nothing is saved and no store is asked. One comment says why, then the ticket waits. */
+  async function park(issueKey, ticket, store) {
+    await repository.update('intake', issueKey, (d) => ({ ...d, status: PARKED, missing: [], parkedFor: store.id }));
+    const who = ticket.reporterName || 'The person who sent this ticket';
+    await jira.comment(issueKey, `Store Signal did not act: ${who} is not a manager of ${store.name}. Head office or the store manager can report it from the Store Signal page.`);
+    return { handled: false, parked: true, storeId: store.id };
+  }
+
+  async function act(issueKey, ticket, facts, actor) {
     const doc = await repository.update('intake', issueKey, (d) => ({ ...d, acting: true }));
-    const actor = { accountId: doc.by ?? ticket.reporterId ?? 'portal', isHeadOffice: true };
     const { storeId, itemKey, batch, quantity, category } = facts;
     const input = { storeId, itemKey, batch, quantity, category, blocking: facts.blocking, ranOut: facts.ranOut, issueKey, note: (facts.seen ?? (doc.quick ? facts.spoken || doc.text : ticket.summary))?.slice(0, NOTE_LENGTH) };
     const store = await ctx.store(storeId);
@@ -164,9 +189,12 @@ export function createIntake(ctx, { transfers, incidents, guides, tickets, reade
     if (!(await claim(issueKey))) return { handled: false };
     for (;;) {
       const ticket = await tickets.read(issueKey);
-      const facts = await understand(issueKey, ticket);
+      const actor = await senderOf(issueKey, ticket);
+      const facts = await understand(issueKey, ticket, actor);
       if (!facts.missing.length) {
-        const result = await act(issueKey, ticket, facts);
+        const store = await ctx.store(facts.storeId);
+        if (!canActFor(actor, store)) return park(issueKey, ticket, store);
+        const result = await act(issueKey, ticket, facts, actor);
         await repository.update('intake', issueKey, (d) => ({ ...d, status: 'done', result }));
         return result;
       }

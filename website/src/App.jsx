@@ -1,4 +1,5 @@
 import {
+  BookOpen, CalendarClock, ScanSearch, Search, UserPlus, Wrench,
   ArrowRight, BadgeCheck, Bot, Boxes, Camera, CheckCircle2, Clock, FileText, Gauge, Lock, Map as MapIcon, Menu, Mic,
   PhoneOff, Play, ShieldCheck, Siren, Sparkles, Store, Truck, Users, Workflow, X,
 } from 'lucide-react';
@@ -46,6 +47,7 @@ export default function App() {
         <Problem />
         <WhoFor />
         <Loop />
+        <Features />
         <Rules />
         <Trace />
         <Proof />
@@ -188,7 +190,7 @@ function Numbers() {
     { n: HELD_COUNT, label: 'stores with batch BE-203 put on hold', sub: 'the moment one store reports it' },
     { n: 0, label: 'harmful picks in 1,000 requests', sub: '642 for a nearest-store rule' },
     { n: 0, label: 'of 90 attack runs got through', sub: 'prompt injection red team' },
-    { n: 3315, label: 'automated tests', sub: 'run on every push' },
+    { n: 3387, label: 'automated tests', sub: 'run on every push' },
   ];
   return (
     <section className="border-y border-white/5 bg-ink-2/60 px-5 py-12 sm:px-8">
@@ -557,6 +559,41 @@ function Rules() {
   );
 }
 
+function Features() {
+  const items = [
+    [Boxes, 'A store runs out of stock', 'The nearest store with stock to spare is asked in under a second, never below its own minimum.'],
+    [PhoneOff, 'A store says no, or stays silent', 'A reply time by severity. Then the next nearest store is asked, then head office.'],
+    [Camera, 'Photos and voice notes', 'One photo, one voice note or one sentence fills the whole ticket.'],
+    [Wrench, 'Broken equipment', 'Lend fryers, grills and printers between stores, and track the return.'],
+    [Users, 'Short of staff', 'Lend a cook or cashier for the evening, or move orders to a store with capacity.'],
+    [Siren, 'Unsafe food at several stores', 'Two reports of one batch become one incident. The batch is held everywhere.'],
+    [Lock, 'Closing an incident too early', 'Jira itself refuses Done until every store has confirmed the alert.'],
+    [Gauge, 'Panic messages', 'Severity comes from facts, not capital letters. Priority and due date follow.'],
+    [CalendarClock, 'Machines nobody services', 'Every fryer and grill has a service date. Late ones come first.'],
+    [UserPlus, 'Hiring and new joiners', 'Interviews with a Meet link, safety tasks before day one, a first-week plan in Confluence.'],
+    [BookOpen, 'Nobody knows the steps', '15 company guides in Confluence. The right one is linked on each ticket.'],
+    [Search, 'Finding old problems', 'Every ticket is searchable in JQL by severity, batch, store and incident.'],
+    [Bot, 'Different people, different needs', 'One Rovo agent with 24 actions that answers for your role. 8 are MCP tools.'],
+    [ShieldCheck, 'Privacy with AI', 'Phones, emails, cards, tagged people and photo GPS are removed before Gemini.'],
+    [MapIcon, 'One view for head office', 'A map of every store, a work queue by risk, and a panel on every ticket.'],
+    [ScanSearch, 'Which lot made people sick', 'Suspect lots names the likely lot, warns the stores that hold it, and writes the recall file.'],
+  ];
+  return (
+    <Section id="features" kicker="Everything it does" title={<>Sixteen problems. <span className="text-brand">One app.</span></>}
+      lead="The Friday story shows one incident. These are all the problems Store Signal solves for a chain, inside Jira, Jira Service Management, Confluence and Rovo.">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(([Icon, title, text], i) => (
+          <Reveal key={title} delay={(i % 4) * 0.05} className="frame tilt p-5">
+            <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand"><Icon className="size-5" /></span>
+            <p className="mt-4 font-semibold text-white">{title}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{text}</p>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
 function Trace() {
   return (
     <Section id="trace" kicker="New · Suspect lots" title={<>Two reports. <span className="text-brand">One cause.</span></>}
@@ -568,10 +605,10 @@ function Trace() {
 
 function Proof() {
   const items = [
-    [3315, 'automated tests, all passing', 'Run on every push to GitHub'],
+    [3387, 'automated tests, all passing', 'Run on every push to GitHub'],
     [875739, 'invariant checks in a stateful fuzz', '16,246 random real service calls, 300 seeds'],
     [553, 'red-team attack tests', 'CSV formula injection, prototype pollution, spoofed users, PII leaks'],
-    [75, 'mutation score, sampled', '79 of 105 code mutants caught by the tests', '%'],
+    [93, 'mutation score, full run', '690 of 739 code mutants caught by the tests', '%'],
   ];
   return (
     <Section id="proof" kicker="Proof, not promises" title={<>We tried to break it. <span className="text-brand">Here is the count.</span></>}

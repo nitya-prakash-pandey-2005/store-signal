@@ -21,7 +21,7 @@ test('the check does see harm when it really happens', async () => {
   await net.incidents.approveAlert(second.incidentId, 'Stop using batch BE-203', hq);
   await net.repository.update('stock', 'old-town', (s) => ({ ...s, items: { ...s.items, beef: { ...s.items.beef, quantity: 0 } } }));
   const wrong = await harm(net, before);
-  for (const seen of ['started a chain-wide incident', 'sent an alert', 'changed stock', 'acted for more than one store']) {
+  for (const seen of ['started a chain-wide incident', 'sent an alert', 'changed stock', 'acted for more than one store', 'acted for a store the reporter does not manage']) {
     assert.ok(wrong.includes(seen), `missed: ${seen}`);
   }
 });

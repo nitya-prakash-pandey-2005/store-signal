@@ -159,6 +159,7 @@ export async function readTicket(issueKey) {
     labels: fields.labels ?? [],
     projectId: fields.project.id,
     reporterId: fields.reporter?.accountId ?? null,
+    reporterName: fields.reporter?.displayName ?? null,
     voiceIds: (fields.attachment ?? [])
       .filter((a) => isVoiceNote(soundType(a.mimeType, a.filename)) && a.size <= MAX_VOICE_BYTES)
       .slice(-MAX_VOICE_NOTES)

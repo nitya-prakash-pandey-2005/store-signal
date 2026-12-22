@@ -20,7 +20,13 @@
 // The real src/ and test/ are never written to.
 //
 // Usage: node scripts/mutation.mjs [--max 300] [--timeout 10000]
-//        [--only trace,recall] [--concurrency 4] [--keep]
+//        [--only trace,recall | --files trace.js,recall.js] [--concurrency 4]
+//        [--report docs/mutation.md] [--survivors out.json] [--keep]
+//
+// --files is an alias of --only (names with or without .js).
+// --report sets where the Markdown report goes (relative to the repo root);
+//   pass --report none to skip writing it (useful for targeted runs).
+// --survivors writes every surviving mutant (not just the 20 listed) as JSON.
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -38,7 +44,10 @@ const opt = (name, dflt) => {
 const MAX = Number(opt('max', 300));
 const TIMEOUT = Number(opt('timeout', 10000));
 const CONCURRENCY = Number(opt('concurrency', 4));
-const ONLY = opt('only', '') ? opt('only', '').split(',').map((s) => s.trim().replace(/\.js$/, '')) : null;
+const ONLY_RAW = opt('only', '') || opt('files', '');
+const ONLY = ONLY_RAW ? ONLY_RAW.split(',').map((s) => path.basename(s.trim()).replace(/\.js$/, '')).filter(Boolean) : null;
+const REPORT = opt('report', path.join('docs', 'mutation.md'));
+const SURVIVORS_JSON = opt('survivors', '');
 const KEEP = args.includes('--keep');
 
 const started = Date.now();
@@ -404,12 +413,23 @@ const md = [
   '',
 ].join('\n');
 
-fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'docs', 'mutation.md'), md);
+if (REPORT !== 'none') {
+  const reportPath = path.resolve(ROOT, REPORT);
+  fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+  fs.writeFileSync(reportPath, md);
+}
+if (SURVIVORS_JSON) {
+  const all = survivors.map((s) => ({ file: s.file, line: s.line, op: s.op, orig: s.orig, repl: s.repl, start: s.start, why: s.why }));
+  fs.writeFileSync(path.resolve(ROOT, SURVIVORS_JSON), JSON.stringify({ results: results.map(({ survivors: _s, ...r }) => r), survivors: all }, null, 2));
+}
 
 log('');
 log(`Mutation score: ${killed}/${scored} = ${pct(killed, scored)}%  (invalid ${sum('invalid')}, timeout ${sum('timeout')}, runtime ${runtime} s)`);
 log('Top survivors:');
 for (const s of listed) log(`  src/domain/${s.file}:${s.line}  [${s.op}]  ${s.orig || "''"} -> ${s.repl || '(removed)'}`);
-log('Report written to docs/mutation.md');
+if (survivors.length > listed.length) {
+  log(`All survivors (${survivors.length}):`);
+  for (const s of survivors) log(`  src/domain/${s.file}:${s.line}  [${s.op}]  ${s.orig || "''"} -> ${s.repl || '(removed)'}`);
+}
+log(REPORT === 'none' ? 'Report not written (--report none)' : `Report written to ${REPORT}`);
 cleanup();

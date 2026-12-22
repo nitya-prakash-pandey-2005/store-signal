@@ -11,8 +11,9 @@ test('the red team kinds cover each attack once', () => {
 
 test('the README terminal shows exactly what npm run redteam prints', async () => {
   const r = await runAttacks();
-  assert.equal(r.filed, 22);
-  assert.equal(r.filedWhenFooled, 14);
+  assert.equal(r.filed, 0);
+  assert.equal(r.filedWhenFooled, 0);
+  assert.equal(r.parked, 22);
   const saved = readFileSync(new URL('../docs/images/redteam.svg', import.meta.url), 'utf8');
   assert.equal(saved, terminalSvg(report(r)), 'run node scripts/terminal-svg.mjs');
 });

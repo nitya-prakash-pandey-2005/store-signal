@@ -7,6 +7,7 @@ import { readLater } from './adapters/queue.js';
 import { createReader } from './adapters/reader.js';
 import { createRepository } from './adapters/repository.js';
 import { invalid } from './domain/errors.js';
+import { actorFrom } from './domain/policy.js';
 import { createAssistant } from './services/assistant.js';
 import { createDirectory } from './services/directory.js';
 import { createGuides } from './services/guides.js';
@@ -50,6 +51,5 @@ export const assistant = createAssistant(ctx, { transfers, incidents, directory,
 
 /** Identity always comes from Forge, never from chat or page input. */
 export async function actorFor(accountId) {
-  const settings = await requireSettings();
-  return { accountId, isHeadOffice: Boolean(accountId) && settings.headOffice.includes(accountId) };
+  return actorFrom(accountId, await requireSettings());
 }
