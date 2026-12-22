@@ -7,7 +7,7 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-246_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-247_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -28,7 +28,7 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > [!NOTE]
 > Built for Atlassian Codegeist 2026, Specialized Industries.
 > **Status:** running on our development Jira site since 19 December 2026, built from `main`. The install link for judges goes here after the production deploy.
-> **Real and invented:** the code, the 246 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
+> **Real and invented:** the code, the 247 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
 ## Why we built it
@@ -185,6 +185,10 @@ One agent, **Store Signal**, with 24 actions. It asks before it acts, answers fr
 
 <sub>Recorded on our Jira demo site on 22 December 2026. Rovo shows a confirmation card before every action, and the answers to "what do I have to do" depend on who is asking: a store manager hears only about their own store.</sub>
 
+<img src="docs/images/agent-tree.svg" width="100%" alt="The Store Signal agent as a tree: one agent, six jobs, 24 actions. What to do now: Get my work, Get network status, Explain a ticket, Check a store, Find a company guide. A store needs something: Find nearby help, Report a shortage, Reply to a request, Update stock, Settle an escalated request (head office). Something is wrong: Report a problem, Ask for a replacement, Close a problem (head office). Alerts and reports: Send a chain-wide alert (head office), Confirm an alert, Find patterns (head office), Publish a report (head office). Machines and calendar: Get the calendar, Book maintenance, Finish maintenance, Add to Google Calendar. Hiring: Start hiring, Plan an interview, Finish an onboarding task. 8 actions only read and 16 change something; 8 are also MCP tools.">
+
+<sub>The tree is drawn from <code>manifest.yml</code> by <code>python docs/film/tree.py</code>, and a test fails if an action is missing or drawn twice.</sub>
+
 <details>
 <summary><b>All six jobs and what the agent can do</b></summary>
 <br>
@@ -251,7 +255,7 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 `test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
 
-**Tests.** 246 tests in 45 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Tests.** 247 tests in 46 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
 **Reading messages.** 70 invented manager messages through the text rules, with no AI. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --fresh`):
 
@@ -282,7 +286,7 @@ The fresh 20 is the fairer number. Most misses end with a question to the manage
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
 | 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
-| 246 tests | measured on every push | `npm test` |
+| 247 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
@@ -477,7 +481,7 @@ If this model is busy or its free limit is reached, the app tries `gemini-3.5-fl
 | [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
 | [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
-| [`test`](test) | 246 tests and in-memory helpers |
+| [`test`](test) | 247 tests and in-memory helpers |
 | [`docs`](docs) | [Architecture](docs/architecture.md), images, and [the README film](docs/film/README.md) |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 

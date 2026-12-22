@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1144" viewBox="0 0 1200 1144" role="img" aria-label="The Store Signal agent and its 24 actions. What to do now: Get my work, Get network status, Explain a ticket, Check a store, Find a company guide. A store needs something: Find nearby help, Report a shortage, Reply to a request, Update stock, Settle an escalated request. Something is wrong: Report a problem, Ask for a replacement, Close a problem. Alerts and reports: Send a chain-wide alert, Confirm an alert, Find patterns, Publish a report. Machines and calendar: Get the calendar, Book maintenance, Finish maintenance, Add to Google Calendar. Hiring: Start hiring, Plan an interview, Finish an onboarding task.">
+<style>text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}</style>
+<rect width="1200" height="1144" rx="16" fill="#FBF8F3"/>
+<text x="40" y="52" font-size="15" font-weight="700" letter-spacing="1.2" fill="#6B635C">ONE AGENT, SIX JOBS, 24 ACTIONS</text>
+<rect x="40" y="70" width="18" height="18" rx="5" fill="#fff" stroke="#D9D1C5"/>
+<text x="66" y="84" font-size="13.5" fill="#6B635C">reads only</text>
+<rect x="166.0" y="70" width="18" height="18" rx="5" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="192.0" y="84" font-size="13.5" fill="#C2410C">changes something: you confirm first</text>
+<rect x="484.40000000000003" y="71" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="503.40000000000003" y="83.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<text x="530.4000000000001" y="84" font-size="13.5" fill="#6B635C">also a tool for other AI assistants</text>
+<rect x="780.4000000000001" y="71" width="86" height="16" rx="8" fill="#F1ECE4"/><text x="823.4000000000001" y="83.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1C1917">HEAD OFFICE</text>
+<text x="874.4000000000001" y="84" font-size="13.5" fill="#6B635C">only head office</text>
+<rect x="40" y="555.0" width="200" height="92" rx="16" fill="#1C1917"/>
+<text x="140" y="591.0" font-size="20" font-weight="800" text-anchor="middle" fill="#fff">Store Signal</text>
+<text x="140" y="615.0" font-size="13" text-anchor="middle" fill="#E7E1D8">one agent in Rovo</text>
+<text x="140" y="634.0" font-size="13" text-anchor="middle" fill="#E7E1D8">for every role</text>
+<path d="M240,601.0 C290,601.0 250,196.0 300,196.0" fill="none" stroke="#D9D1C5" stroke-width="2"/>
+<rect x="300" y="170.0" width="250" height="52" rx="12" fill="#fff" stroke="#C2410C" stroke-width="1.6"/>
+<text x="318" y="193.0" font-size="16.5" font-weight="700" fill="#1C1917">What to do now</text>
+<text x="318" y="212.0" font-size="12.5" fill="#6B635C">Answers for your role · 5 actions</text>
+<path d="M550,196.0 C600,196.0 600,128 640,128" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="115" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="133" font-size="14" font-weight="600" fill="#1C1917">Get my work</text>
+<rect x="952" y="120" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="132.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,196.0 C600,196.0 600,162 640,162" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="149" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="167" font-size="14" font-weight="600" fill="#1C1917">Get network status</text>
+<rect x="952" y="154" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="166.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,196.0 C600,196.0 600,196 640,196" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="183" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="201" font-size="14" font-weight="600" fill="#1C1917">Explain a ticket</text>
+<rect x="952" y="188" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="200.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,196.0 C600,196.0 600,230 640,230" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="217" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="235" font-size="14" font-weight="600" fill="#1C1917">Check a store</text>
+<path d="M550,196.0 C600,196.0 600,264 640,264" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="251" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="269" font-size="14" font-weight="600" fill="#1C1917">Find a company guide</text>
+<rect x="952" y="256" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="268.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M240,601.0 C290,601.0 250,392.0 300,392.0" fill="none" stroke="#D9D1C5" stroke-width="2"/>
+<rect x="300" y="366.0" width="250" height="52" rx="12" fill="#fff" stroke="#C2410C" stroke-width="1.6"/>
+<text x="318" y="389.0" font-size="16.5" font-weight="700" fill="#1C1917">A store needs something</text>
+<text x="318" y="408.0" font-size="12.5" fill="#6B635C">Stock, staff, equipment · 5 actions</text>
+<path d="M550,392.0 C600,392.0 600,324 640,324" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="311" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="329" font-size="14" font-weight="600" fill="#1C1917">Find nearby help</text>
+<rect x="952" y="316" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="328.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,392.0 C600,392.0 600,358 640,358" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="345" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="363" font-size="14" font-weight="600" fill="#C2410C">Report a shortage</text>
+<rect x="952" y="350" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="362.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,392.0 C600,392.0 600,392 640,392" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="379" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="397" font-size="14" font-weight="600" fill="#C2410C">Reply to a request</text>
+<path d="M550,392.0 C600,392.0 600,426 640,426" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="413" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="431" font-size="14" font-weight="600" fill="#C2410C">Update stock</text>
+<path d="M550,392.0 C600,392.0 600,460 640,460" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="447" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="465" font-size="14" font-weight="600" fill="#C2410C">Settle an escalated request</text>
+<rect x="952" y="452" width="86" height="16" rx="8" fill="#F1ECE4"/><text x="995" y="464.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1C1917">HEAD OFFICE</text>
+<path d="M240,601.0 C290,601.0 250,554.0 300,554.0" fill="none" stroke="#D9D1C5" stroke-width="2"/>
+<rect x="300" y="528.0" width="250" height="52" rx="12" fill="#fff" stroke="#C2410C" stroke-width="1.6"/>
+<text x="318" y="551.0" font-size="16.5" font-weight="700" fill="#1C1917">Something is wrong</text>
+<text x="318" y="570.0" font-size="12.5" fill="#6B635C">Unsafe food, broken things · 3 actions</text>
+<path d="M550,554.0 C600,554.0 600,520 640,520" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="507" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="525" font-size="14" font-weight="600" fill="#C2410C">Report a problem</text>
+<rect x="952" y="512" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="524.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,554.0 C600,554.0 600,554 640,554" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="541" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="559" font-size="14" font-weight="600" fill="#C2410C">Ask for a replacement</text>
+<path d="M550,554.0 C600,554.0 600,588 640,588" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="575" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="593" font-size="14" font-weight="600" fill="#C2410C">Close a problem</text>
+<rect x="952" y="580" width="86" height="16" rx="8" fill="#F1ECE4"/><text x="995" y="592.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1C1917">HEAD OFFICE</text>
+<path d="M240,601.0 C290,601.0 250,699.0 300,699.0" fill="none" stroke="#D9D1C5" stroke-width="2"/>
+<rect x="300" y="673.0" width="250" height="52" rx="12" fill="#fff" stroke="#C2410C" stroke-width="1.6"/>
+<text x="318" y="696.0" font-size="16.5" font-weight="700" fill="#1C1917">Alerts and reports</text>
+<text x="318" y="715.0" font-size="12.5" fill="#6B635C">For the whole chain · 4 actions</text>
+<path d="M550,699.0 C600,699.0 600,648 640,648" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="635" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="653" font-size="14" font-weight="600" fill="#C2410C">Send a chain-wide alert</text>
+<rect x="952" y="640" width="86" height="16" rx="8" fill="#F1ECE4"/><text x="995" y="652.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1C1917">HEAD OFFICE</text>
+<path d="M550,699.0 C600,699.0 600,682 640,682" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="669" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="687" font-size="14" font-weight="600" fill="#C2410C">Confirm an alert</text>
+<path d="M550,699.0 C600,699.0 600,716 640,716" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="703" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="721" font-size="14" font-weight="600" fill="#1C1917">Find patterns</text>
+<rect x="952" y="708" width="86" height="16" rx="8" fill="#F1ECE4"/><text x="995" y="720.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1C1917">HEAD OFFICE</text>
+<path d="M550,699.0 C600,699.0 600,750 640,750" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="737" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="755" font-size="14" font-weight="600" fill="#C2410C">Publish a report</text>
+<rect x="952" y="742" width="86" height="16" rx="8" fill="#F1ECE4"/><text x="995" y="754.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1C1917">HEAD OFFICE</text>
+<path d="M240,601.0 C290,601.0 250,861.0 300,861.0" fill="none" stroke="#D9D1C5" stroke-width="2"/>
+<rect x="300" y="835.0" width="250" height="52" rx="12" fill="#fff" stroke="#C2410C" stroke-width="1.6"/>
+<text x="318" y="858.0" font-size="16.5" font-weight="700" fill="#1C1917">Machines and calendar</text>
+<text x="318" y="877.0" font-size="12.5" fill="#6B635C">Services and visits · 4 actions</text>
+<path d="M550,861.0 C600,861.0 600,810 640,810" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="797" width="300" height="26" rx="7" fill="#fff" stroke="#D9D1C5"/>
+<text x="652" y="815" font-size="14" font-weight="600" fill="#1C1917">Get the calendar</text>
+<rect x="952" y="802" width="38" height="16" rx="8" fill="#E8EEFC"/><text x="971" y="814.5" font-size="10.5" font-weight="700" text-anchor="middle" fill="#1D4ED8">MCP</text>
+<path d="M550,861.0 C600,861.0 600,844 640,844" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="831" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="849" font-size="14" font-weight="600" fill="#C2410C">Book maintenance</text>
+<path d="M550,861.0 C600,861.0 600,878 640,878" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="865" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="883" font-size="14" font-weight="600" fill="#C2410C">Finish maintenance</text>
+<path d="M550,861.0 C600,861.0 600,912 640,912" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="899" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="917" font-size="14" font-weight="600" fill="#C2410C">Add to Google Calendar</text>
+<path d="M240,601.0 C290,601.0 250,1006.0 300,1006.0" fill="none" stroke="#D9D1C5" stroke-width="2"/>
+<rect x="300" y="980.0" width="250" height="52" rx="12" fill="#fff" stroke="#C2410C" stroke-width="1.6"/>
+<text x="318" y="1003.0" font-size="16.5" font-weight="700" fill="#1C1917">Hiring</text>
+<text x="318" y="1022.0" font-size="12.5" fill="#6B635C">Candidate to first week · 3 actions</text>
+<path d="M550,1006.0 C600,1006.0 600,972 640,972" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="959" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="977" font-size="14" font-weight="600" fill="#C2410C">Start hiring</text>
+<path d="M550,1006.0 C600,1006.0 600,1006 640,1006" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="993" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="1011" font-size="14" font-weight="600" fill="#C2410C">Plan an interview</text>
+<path d="M550,1006.0 C600,1006.0 600,1040 640,1040" fill="none" stroke="#D9D1C5" stroke-width="1.5"/>
+<rect x="640" y="1027" width="300" height="26" rx="7" fill="#FCEBE2" stroke="#F2C4AE"/>
+<text x="652" y="1045" font-size="14" font-weight="600" fill="#C2410C">Finish an onboarding task</text>
+<text x="40" y="1116" font-size="13" fill="#6B635C">Drawn from manifest.yml: 8 actions only read, 16 change something and show a "Please review" card first, 8 are also MCP tools.</text>
+</svg>

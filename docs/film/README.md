@@ -36,3 +36,11 @@ python docs/film/laptop.py capture /tmp/lap                 # set CHROME to a Ch
 python docs/film/laptop.py render /tmp/lap laptop.mp4
 ffmpeg -i laptop.mp4 -vf "fps=10,scale=840:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/images/laptop.gif
 ```
+
+## The agent tree
+
+`docs/images/agent-tree.svg` shows the agent, its six jobs and all 24 actions. It reads the names from `manifest.yml`, and `test/agent-tree.test.js` fails if an action is missing or drawn twice.
+
+```sh
+python docs/film/tree.py
+```
