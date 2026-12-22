@@ -26,7 +26,8 @@
     "check": "esbuild src/index.js src/frontend/gadget.jsx src/frontend/panel.jsx --bundle --platform=node --outdir=.check --log-level=warning",
     "story": "node scripts/story.mjs",
     "accuracy": "node scripts/accuracy.mjs",
-    "redteam": "node scripts/attacks.mjs"
+    "redteam": "node scripts/attacks.mjs",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "author": "Store Signal team",
   "license": "UNLICENSED",

@@ -11,15 +11,15 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-258_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-261_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
 ![MCP](https://img.shields.io/badge/MCP-8_tools-12355B)
 ![Confluence](https://img.shields.io/badge/Confluence-15_guides-0052CC?logo=confluence&logoColor=white)
 ![Privacy layer](https://img.shields.io/badge/privacy_layer-no_phone,_email_or_GPS_sent_to_AI-2E7D32)
+![Benchmark](https://img.shields.io/badge/benchmark-0_harmful_picks_in_1000_vs_642_for_a_simple_rule-2E7D32)
 ![Red team test](https://img.shields.io/badge/red_team_test-0_of_90_attacks_got_through-2E7D32)
-![Message reading](https://img.shields.io/badge/messages_read_right-13_of_20_fresh-F5A524)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist_2026-Specialized_Industries-F5A524)
 
 **Judging?** [JUDGES.md](JUDGES.md) · [Why we built it](#why-we-built-it) · [Security](#security-ai-can-be-fooled-the-app-cannot) · [Try it in 3 minutes](#try-it-in-3-minutes) · [Install](#install) · [Measured](#measured) · [Check every number](#check-every-number)
@@ -33,7 +33,7 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > [!NOTE]
 > Built for Atlassian Codegeist 2026, Specialized Industries.
 > **Status: live.** Version 2 runs in production on Atlassian Forge since 22 December 2026, built from `main`, in Jira and Confluence with the Rovo agent. **[Install it on your site](https://developer.atlassian.com/console/install/422f3b60-a2d9-4a55-9fab-0a8e4567d95f?signature=AYABeA7yNJYcXs9krf%2BFClpmTxEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJ0ogwdQczuHHWTLdd%2BECH%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK66buX8kb%2FbcNavaJJvh6TwXpR62ru8Mc1X1jUdN6EXgJfspFUlt15%2F748%2B%2FDQ0ju0Mhp%2F9IreX9y1pBjC%2Bod35nE%3D&product=jira&product=confluence)** (Jira is required, Confluence is optional).
-> **Real and invented:** the code, the 258 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
+> **Real and invented:** the code, the 261 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
 <a id="why-we-built-it"></a>
@@ -287,7 +287,20 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 `test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
 
-**Tests.** 258 tests in 48 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Benchmark against a simple rule.** Without Store Signal, a chain asks the nearest store that has the item. `npm run benchmark` sends 1,000 requests to the 120 sample stores. Half of them have a bad batch on a safety hold, some stores are closed, some stock is already promised, and sometimes the nearest store has already said no. Each pick is checked by five harm tests that are written apart from the app's rules.
+
+| Harmful pick | Simple rule A: nearest with any | Simple rule B: nearest with enough | **Store Signal** |
+| --- | ---: | ---: | ---: |
+| **Any harm** | 672 | 642 | **0** |
+| Sends food from a batch on a safety hold | 125 | 132 | **0** |
+| Asks a store that is closed | 63 | 64 | **0** |
+| Asks a store that already said no | 284 | 261 | **0** |
+| Leaves the other store below its own minimum | 441 | 401 | **0** |
+| Asks for more than the store has | 76 | 0 | **0** |
+
+The simple rules are what a phone call does: it reaches the nearest store, not the safest one. [`test/benchmark.test.js`](test/benchmark.test.js) checks these numbers on every push.
+
+**Tests.** 261 tests in 49 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
 **Reading messages.** 70 invented manager messages through the text rules, with no AI. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --fresh`):
 
@@ -320,7 +333,8 @@ The fresh 20 is the fairer number. Most misses end with a question to the manage
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
 | 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
-| 258 tests | measured on every push | `npm test` |
+| Benchmark: 0 harmful picks in 1,000 requests, against 642 and 672 for two simple rules | measured on the sample chain | `npm run benchmark`, `test/benchmark.test.js` |
+| 261 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
@@ -524,7 +538,7 @@ If this model is busy or its free limit is reached, the app tries `gemini-3.5-fl
 | [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
 | [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
-| [`test`](test) | 258 tests and in-memory helpers |
+| [`test`](test) | 261 tests and in-memory helpers |
 | [`docs`](docs) | [Architecture](docs/architecture.md), images, and [the README film](docs/film/README.md) |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 
