@@ -12,6 +12,8 @@ import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 const DEMO = '/demo/';
 const FILM = 'https://www.youtube-nocookie.com/embed/X0C_fM_btms?rel=0&modestbranding=1';
 const FILM_LINK = 'https://youtu.be/X0C_fM_btms';
+// Production install link for Jira and Confluence, the same one as in the README.
+const INSTALL = 'https://developer.atlassian.com/console/install/422f3b60-a2d9-4a55-9fab-0a8e4567d95f?signature=AYABeA7yNJYcXs9krf%2BFClpmTxEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJ0ogwdQczuHHWTLdd%2BECH%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK66buX8kb%2FbcNavaJJvh6TwXpR62ru8Mc1X1jUdN6EXgJfspFUlt15%2F748%2B%2FDQ0ju0Mhp%2F9IreX9y1pBjC%2Bod35nE%3D&product=jira&product=confluence';
 
 const NAV = [
   ['How it works', '#loop'],
@@ -77,6 +79,9 @@ function Nav() {
           {NAV.map(([label, href]) => <a key={href} href={href} className="transition hover:text-white">{label}</a>)}
         </nav>
         <div className="flex items-center gap-2">
+          <a href={INSTALL} target="_blank" rel="noreferrer" className="hidden items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/40 lg:inline-flex">
+            Install in Jira
+          </a>
           <a href={DEMO} className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:bg-orange-400 sm:inline-flex">
             Try the live demo <ArrowRight className="size-4" />
           </a>
@@ -95,6 +100,7 @@ function Nav() {
                 <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-zinc-300 hover:bg-white/5">{label}</a>
               ))}
               <a href={DEMO} className="mt-2 rounded-lg bg-brand px-3 py-2.5 text-center font-semibold text-ink">Try the live demo</a>
+              <a href={INSTALL} target="_blank" rel="noreferrer" className="rounded-lg border border-white/15 px-3 py-2.5 text-center font-semibold text-white">Install in Jira</a>
             </div>
           </motion.nav>
         )}
@@ -654,7 +660,7 @@ function Platform() {
     <Section id="platform" kicker="Built on Atlassian" title="Your work already lives in Jira. Now your stores do too.">
       <Reveal className="mb-8 grid gap-4 md:grid-cols-3">
         {[
-          ['1', 'Install', 'Add Store Signal to Jira from the install link, and to Confluence if you want the guides.'],
+          ['1', 'Install', 'Use the Install in Jira button: pick your site, tick Jira (and Confluence for the guides), and install.'],
           ['2', 'Create demo project', 'One click in Apps > Store Signal makes a service project, adds the food safety rule to its workflow and loads the 120 sample stores.'],
           ['3', 'Report', 'Report sour beef at two stores from a phone, then ask the Rovo agent what to do now.'],
         ].map(([n, t, b]) => (
@@ -739,7 +745,10 @@ function Cta() {
               <Play className="size-4 fill-white" /> Watch the film
             </a>
           </div>
-          <p className="mt-6 text-sm text-zinc-400">Judges: the install link for Jira and Confluence is on our Devpost page.</p>
+          <a href={INSTALL} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-300 hover:text-orange-200">
+            Install Store Signal in Jira and Confluence <ArrowRight className="size-4" />
+          </a>
+          <p className="mt-2 text-sm text-zinc-400">Jira is required, Confluence is optional, and Rovo is needed for the agent.</p>
         </div>
       </Reveal>
     </section>
