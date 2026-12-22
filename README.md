@@ -17,7 +17,7 @@
 ![Message reading](https://img.shields.io/badge/messages_read_right-13_of_20_fresh-F5A524)
 ![Codegeist 2026](https://img.shields.io/badge/Codegeist_2026-Specialized_Industries-F5A524)
 
-**Judging?** [JUDGES.md](JUDGES.md) · [Security](#security-ai-can-be-fooled-the-app-cannot) · [Try it in 3 minutes](#try-it-in-3-minutes) · [Install](#install) · [Measured](#measured) · [Check every number](#check-every-number)
+**Judging?** [JUDGES.md](JUDGES.md) · [Why we built it](#why-we-built-it) · [Security](#security-ai-can-be-fooled-the-app-cannot) · [Try it in 3 minutes](#try-it-in-3-minutes) · [Install](#install) · [Measured](#measured) · [Check every number](#check-every-number)
 
 </div>
 
@@ -30,6 +30,30 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > **Status:** running on our development Jira site since 19 December 2026, built from `main`. The install link for judges goes here after the production deploy.
 > **Real and invented:** the code, the 238 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
+
+## Why we built it
+
+We run Quinckle, a restaurant POS used by more than 100 restaurants in Kolkata and Pune. Talking to their managers, we kept hearing about problems that sit between stores, not inside one, such as:
+
+- **One store runs out while a store nearby has spare.** Nobody knows, so the first store calls around or goes without.
+- **The same bad batch reaches several outlets.** Each one reports it alone, and the pattern is seen late.
+- **Every problem starts as a phone call.** Nothing tracks who was asked, who said yes and when it arrived.
+
+Then we checked whether this is only an Indian problem. It is not. Restaurants in the United States show the same gaps:
+
+<img src="docs/images/problem.svg" width="100%" alt="The same gaps in the United States. 68% of US food outbreaks with one known place of preparation came from restaurant food (CDC, 2018). 96% of US restaurant operators had supply delays or shortages of key food or drink items, and 8 in 10 waited on equipment (National Restaurant Association, November 2021). 4 to 10% of the food US restaurants buy is thrown away before it reaches a customer (USDA estimate, via FoodPrint). Under each number, what Store Signal does about it.">
+
+So the demo uses an invented US chain, Brightfork Burgers, with 120 stores around Chicago: the problems are real, the chain is made up.
+
+<details>
+<summary><b>Sources</b></summary>
+<br>
+
+- CDC, [Surveillance for Foodborne Disease Outbreaks, United States, 2018](https://www.cdc.gov/nors/reports/foodborne-outbreaks-2018.html): restaurants were the place of preparation in 631 outbreaks, 68% of those with a single known location.
+- National Restaurant Association, [operator survey, November 2021](https://restaurant.org/research-and-media/research/economists-notebook/analysis-commentary/restaurants-are-being-challenged-by-rising-food-costs-and-supply-chain-issues/): 96% had supply delays or shortages of key food or beverage items, 8 in 10 of equipment or service items.
+- FoodPrint, [How restaurants are tackling waste](https://foodprint.org/blog/restaurants-food-waste/), citing USDA: 4 to 10% of food purchased by restaurants never reaches customers. ReFED puts US restaurant and foodservice surplus food at 12.7 million tons in 2019.
+- The chart is drawn by `python docs/film/problem.py`.
+</details>
 
 ## What it looks like
 
