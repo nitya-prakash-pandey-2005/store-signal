@@ -106,7 +106,7 @@ test('formula 9: the due time is the report time plus the target for its level',
 
 test('the README thresholds and targets match the code', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  const part = readme.slice(readme.indexOf('## The maths behind each answer'), readme.indexOf('## The agent in Rovo'));
+  const part = readme.slice(readme.indexOf('# The maths behind each answer'), readme.indexOf('# The agent in Rovo'));
   assert.ok(part.length > 100);
   assert.match(part, /\\theta = 2/);
   assert.match(part, /\\theta = 3/);

@@ -44,3 +44,11 @@ ffmpeg -i laptop.mp4 -vf "fps=10,scale=840:-1:flags=lanczos,split[a][b];[a]palet
 ```sh
 python docs/film/tree.py
 ```
+
+## The typewriter
+
+`docs/images/rovo-typing.svg` types three real chats with the agent, shortened from the recordings in `rovo-live.gif`. It is plain SVG with CSS animation, so GitHub plays it without JavaScript.
+
+```sh
+python docs/film/typewriter.py
+```
