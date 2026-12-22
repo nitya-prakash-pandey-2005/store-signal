@@ -33,11 +33,15 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 
 ## Why we built it
 
-We run Quinckle, a restaurant POS used by more than 100 restaurants in Kolkata and Pune. Talking to their managers, we kept hearing about problems that sit between stores, not inside one, such as:
+We run Quinckle, a private limited company in India. Our restaurant POS is used by more than 100 restaurants in Kolkata and Pune. Talking to their managers, we kept hearing about problems that sit between stores, not inside one, such as:
 
 - **One store runs out while a store nearby has spare.** Nobody knows, so the first store calls around or goes without.
 - **The same bad batch reaches several outlets.** Each one reports it alone, and the pattern is seen late.
 - **Every problem starts as a phone call.** Nothing tracks who was asked, who said yes and when it arrived.
+
+**The phone call is where the money goes.** Owners told us one stock request by phone takes **35 minutes to an hour**, because calls go unanswered and have to be made again. While they wait, customers walk out, some leave a bad review, and for a big restaurant the loss can run into **lakhs of rupees**. Store Signal picks the store to ask in **under a second**.
+
+<img src="docs/images/old-way.svg" width="100%" alt="One store runs out: the old way and Store Signal. The old way: 35 to 60 minutes to get stock from another store by phone, as restaurant owners on Quinckle told us. With Store Signal: under 1 second to read the report and pick the store to ask, about 0.5 ms for a written report across all 120 stores, measured on our 50 test messages; a photo read by AI adds a few seconds, then that store says yes in Jira. What it costs: shops lose 4% of sales to empty shelves (GMA, FMI and CIES study, 2002); for a big restaurant, owners told us the loss can run into lakhs of rupees.">
 
 Then we checked whether this is only an Indian problem. It is not. Restaurants in the United States show the same gaps:
 
@@ -52,7 +56,9 @@ So the demo uses an invented US chain, Brightfork Burgers, with 120 stores aroun
 - CDC, [Surveillance for Foodborne Disease Outbreaks, United States, 2018](https://www.cdc.gov/nors/reports/foodborne-outbreaks-2018.html): restaurants were the place of preparation in 631 outbreaks, 68% of those with a single known location.
 - National Restaurant Association, [operator survey, November 2021](https://restaurant.org/research-and-media/research/economists-notebook/analysis-commentary/restaurants-are-being-challenged-by-rising-food-costs-and-supply-chain-issues/): 96% had supply delays or shortages of key food or beverage items, 8 in 10 of equipment or service items.
 - FoodPrint, [How restaurants are tackling waste](https://foodprint.org/blog/restaurants-food-waste/), citing USDA: 4 to 10% of food purchased by restaurants never reaches customers. ReFED puts US restaurant and foodservice surplus food at 12.7 million tons in 2019.
-- The chart is drawn by `python docs/film/problem.py`.
+- GMA, FMI and CIES, [global out-of-stock study, October 2002](https://fmi.org/newsroom/news-archive/view/2002/10/14/new-industry-study-explores-root-causes-of-global-out-of-stock-dilemma): shops lose an average of 4% of sales when shoppers cannot find a product, and 31% go to another store. This is a figure for shops, not restaurants.
+- The 35 to 60 minutes and the lakhs of rupees come from Quinckle restaurant owners, not from a study. The under-a-second time is measured: reading each of the 50 test messages and ranking all 120 stores takes about 0.5 ms with the text rules.
+- The charts are drawn by `python docs/film/problem.py` and `python docs/film/oldway.py`.
 </details>
 
 ## What it looks like
