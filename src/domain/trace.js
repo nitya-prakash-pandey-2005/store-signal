@@ -112,6 +112,7 @@ export function suspectLots({ reports, stock, requests = [], now, windowMs = WIN
         missing: reportingStores.filter((s) => !lot.stores.has(s)),
         coverage: explains.length / reportingStores.length,
         hints: named(lot.itemKey) + namedBatch(lot.itemKey, lot.batch),
+        namedBy: named(lot.itemKey),
         storesHolding: lot.stores.size,
         spread: lot.stores.size / chainSize,
         exposed,
@@ -134,7 +135,7 @@ export function suspectLots({ reports, stock, requests = [], now, windowMs = WIN
 
 function explain(s, reporting) {
   const parts = [`Held by ${s.explains.length} of ${reporting} reporting stores`];
-  if (s.hints) parts.push(`named in ${s.hints} report${s.hints === 1 ? '' : 's'}`);
+  if (s.namedBy) parts.push(`named by ${s.namedBy} reporting store${s.namedBy === 1 ? '' : 's'}`);
   parts.push(`at ${s.storesHolding} store${s.storesHolding === 1 ? '' : 's'} in the chain`);
   if (s.transfers.length) parts.push(`moved by ${s.transfers.length} transfer${s.transfers.length === 1 ? '' : 's'}`);
   if (s.exposed.length) parts.push(`${s.exposed.length} more store${s.exposed.length === 1 ? '' : 's'} should check it`);
