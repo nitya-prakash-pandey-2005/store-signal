@@ -798,7 +798,7 @@ Nothing is sent to Google until you add a Gemini API key. After that, a ticket w
 | Sent to Gemini | Removed first |
 | --- | --- |
 | The words of the report: store, item, amount, batch, what is wrong | Phone numbers, emails, card numbers and Jira mentions of people, replaced by `[phone]`, `[email]`, `[card]`, `[mention]` |
-| The picture of each photo | Hidden photo data: GPS position, camera and the time it was taken (JPEG and PNG) |
+| The picture of each photo | Hidden photo data: GPS position, camera and the time it was taken (JPEG, PNG and WebP) |
 
 [`test/privacy.test.js`](test/privacy.test.js) checks the request that really goes to Gemini: no phone number, no email and no GPS in it. The data is not encrypted for Gemini, because the AI must read it to help. It travels over HTTPS, and the layer keeps out what the AI does not need. Voice notes are sent as recorded, because a sound file cannot be cleaned this way; their written text is cleaned before it is read.
 
