@@ -25,3 +25,14 @@ ffmpeg -i phone.mp4 -vf "fps=15,scale=820:-1:flags=lanczos,split[a][b];[a]palett
 ## The problem chart
 
 `docs/images/problem.svg` is drawn by `python docs/film/problem.py`. Its three numbers and their sources are listed in the README under "Why we built it".
+
+## The laptop film
+
+`docs/images/laptop.gif` shows the head office page on a laptop: it scrolls the home page, then clicks each tab with a ripple. The screens are full-page captures of the local preview.
+
+```sh
+npm --prefix static/dashboard run dev                       # in another terminal
+python docs/film/laptop.py capture /tmp/lap                 # set CHROME to a Chrome path if Playwright has none
+python docs/film/laptop.py render /tmp/lap laptop.mp4
+ffmpeg -i laptop.mp4 -vf "fps=10,scale=840:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/images/laptop.gif
+```
