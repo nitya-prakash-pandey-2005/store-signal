@@ -2,8 +2,8 @@
 
 /** Jira service templates, most common first. Sites differ, so the first one Jira accepts is used. */
 export const DEMO_TEMPLATES = [
-  'com.atlassian.servicedesk:simplified-general-service-desk-it',
   'com.atlassian.servicedesk:simplified-it-service-management',
+  'com.atlassian.servicedesk:simplified-general-service-desk-it',
   'com.atlassian.servicedesk:simplified-general-service-desk-business',
 ];
 
