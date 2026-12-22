@@ -168,7 +168,7 @@ i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i < Q\,],\;\; d(o,i),\;\; -s_i,\;\; \tex
 **5. When no single store has enough.** The app fills the request greedily from the nearest store outward. Store $`k`$ in distance order sends
 
 ```math
-x_k = \min\Big(s_k,\; Q - \sum_{j<k} x_j\Big)
+x_k = \min\Big(s_k,\; Q - \sum_{j \lt k} x_j\Big)
 ```
 
 until $`\sum x_k = Q`$. If $`\sum_{i \in E} s_i < Q`$, the chain cannot cover it and the request goes to head office instead. [`planSplit`](src/domain/matching.js)
