@@ -7,6 +7,7 @@ import { openTicket } from './api.js';
 import { ago } from './format.js';
 import { Icon } from './icons.jsx';
 import { StoreMap, mapHint } from './map/StoreMap.jsx';
+import { SuspectLots } from './SuspectLots.jsx';
 
 function Today({ network, queue, onQueue, onStores }) {
   const now = Date.now();
@@ -51,6 +52,7 @@ export function Home({ network, queue, storeLevels, onQueue, onCritical, onStore
         </div>
       )}
       <Today network={network} queue={queue} onQueue={onQueue} onStores={onStores} />
+      {network.isHeadOffice && <SuspectLots network={network} />}
       <section aria-labelledby="operations">
         <h2 id="operations" className="block-title">Operations</h2>
         <ul className="operations">
