@@ -219,3 +219,6 @@ dialog label:not(.check), .setup label:not(.check) { display: grid; gap: 4px; fo
 .hint { color: var(--text-2); font-weight: 400; font-size: 12px; }
 @media (max-width: 480px) { .event-actions { justify-content: flex-start; } }
 .interview label.check { display: flex; align-items: center; gap: 8px; } .interview label.check input { width: auto; min-height: 0; }
+.setup .demo-start { border: 1px solid var(--line, #E7E1D8); border-radius: 12px; padding: 16px 18px; background: #FFF7F2; display: grid; gap: 8px; }
+.setup .demo-start h2 { margin: 0; font-size: 17px; }
+.setup .demo-start p, .setup .or { margin: 0; color: #6B635C; }

@@ -33,13 +33,23 @@ export function Setup({ setup, onReady }) {
     onReady();
   });
 
+  const demo = () => attempt(async () => {
+    await call('createDemo');
+    onReady();
+  });
+
   if (!setup.isAdmin) {
     return <main className="setup"><h1>Store Signal is not set up yet</h1><p>Ask a Jira admin to open this page and choose a project.</p></main>;
   }
   return (
     <main className="setup">
       <h1>Set up Store Signal</h1>
-      <p>Choose where tickets go. You will become the first head office user.</p>
+      <section className="demo-start">
+        <h2>Try it in one click</h2>
+        <p>Creates a new service project, adds the food safety rule to its workflow so Jira itself refuses to close an unsafe incident, and loads the 120 sample stores.</p>
+        <button type="button" className="primary" disabled={busy} onClick={demo}>{busy ? 'Creating the demo...' : 'Create demo project'}</button>
+      </section>
+      <p className="or">Or use a project you already have. You will become the first head office user.</p>
       <form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <label>Project
           <select required value={project?.id ?? ''} disabled={busy} onChange={(e) => choose(e.target.value)}>

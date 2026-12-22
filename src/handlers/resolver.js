@@ -4,9 +4,10 @@ import { actorFor, directory, findSettings, guides, hiring, incidents, maintenan
 import { DomainError, forbidden, invalid } from '../domain/errors.js';
 import { requireHeadOffice } from '../domain/policy.js';
 import { createSetup } from '../services/setup.js';
+import { addCloseCheck, createDemoProject } from '../adapters/demo.js';
 
 const resolver = new Resolver();
-const setup = createSetup({ repository, isJiraAdmin });
+const setup = createSetup({ repository, isJiraAdmin, createDemoProject, addCloseCheck });
 
 const define = (name, run) =>
   resolver.define(name, async ({ payload = {}, context }) => {
@@ -32,6 +33,7 @@ define('getIssueTypes', async ({ projectId }) => {
 });
 define('saveSetup', (choice, { accountId }) => setup.save(choice, accountId));
 define('loadSample', () => setup.loadSample());
+define('createDemo', (_, { accountId }) => setup.createDemo(accountId));
 
 /** Defines an endpoint that needs to know who is calling. */
 const defineFor = (name, run) =>
