@@ -70,3 +70,11 @@ test('builds a file upload for Jira', () => {
   assert.match(type, /^multipart\/form-data; boundary=store-signal-/);
   assert.match(body.toString(), /filename="photo\.jpg"\r\nContent-Type: image\/jpeg\r\n\r\nimage\r\n--/);
 });
+
+test('a key pasted with spaces, a line break or quotes still works', async () => {
+  const { fetch, sent } = fakeFetch(reply(JSON.stringify(reading)));
+  await createReader({ fetch, env: { GEMINI_API_KEY: '  "test-key"\r\n' } }).read(ask);
+  assert.equal(sent[0].headers['x-goog-api-key'], 'test-key');
+  const never = async () => assert.fail('should not be called');
+  assert.equal(await createReader({ fetch: never, env: { GEMINI_API_KEY: '   ' } }).read(ask), null);
+});

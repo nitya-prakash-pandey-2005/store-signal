@@ -44,11 +44,14 @@ const photoPart = (url) => {
 
 /** Reads photos, messages and voice notes with Gemini. Without a key, only a simple text parser is used. */
 export function createReader({ fetch, env = process.env }) {
+  /** A key pasted with a space, a line break or quotes around it would be refused before it leaves the server. */
+  const apiKey = () => String(env.GEMINI_API_KEY ?? '').trim().replace(/^["']|["']$/g, '');
+
   async function askModel(model, request) {
     const response = await withTimeLimit(
       fetch(ENDPOINT, {
         method: 'POST',
-        headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' },
+        headers: { 'x-goog-api-key': apiKey(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ model, store: false, ...request }),
       }),
     );
@@ -68,7 +71,7 @@ export function createReader({ fetch, env = process.env }) {
   }
 
   async function read({ text, photos }) {
-    if (!env.GEMINI_API_KEY || (!photos.length && !text.trim())) return null;
+    if (!apiKey() || (!photos.length && !text.trim())) return null;
     try {
       const answer = await ask({
         input: [
@@ -89,7 +92,7 @@ export function createReader({ fetch, env = process.env }) {
 
   /** Turns a voice note into text. Returns an empty text when that fails. */
   async function transcribe({ type, bytes }) {
-    if (!env.GEMINI_API_KEY || !isVoiceNote(type)) return '';
+    if (!apiKey() || !isVoiceNote(type)) return '';
     try {
       const answer = await ask({
         input: [
