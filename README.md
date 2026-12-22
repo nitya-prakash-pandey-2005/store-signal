@@ -304,22 +304,21 @@ The simple rules are what a phone call does: it reaches the nearest store, not t
 
 **Tests.** 270 tests in 51 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
-**Reading messages.** 70 invented manager messages through the text rules, with no AI. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --fresh`):
+**Reading messages.** 70 invented manager messages, read first by the text rules alone and then by the full path the app uses: the text rules, and Gemini when something is missing. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --gemini`, add `--fresh` for the 20):
 
-| | First 50 messages | 20 fresh messages |
-| --- | --- | --- |
-| Every detail right | **45 of 50** (90%) | **13 of 20** (65%) |
-| Food safety caught | 10 of 11 | 2 of 4 |
-| Not a store problem, nothing done | 4 of 4 | 2 of 2 |
-| Acted with a wrong detail | 0 | 2 |
+| | First 50, rules only | First 50, **with Gemini** | 20 fresh, rules only | 20 fresh, **with Gemini** |
+| --- | --- | --- | --- | --- |
+| Every detail right | 45 of 50 (90%) | **48 of 50 (96%)** | 13 of 20 (65%) | **18 of 20 (90%)** |
+| Food safety caught | 10 of 11 | **11 of 11** | 2 of 4 | **4 of 4** |
+| Not a store problem, nothing done | 4 of 4 | 4 of 4 | 2 of 2 | 2 of 2 |
+| Acted with a wrong detail | 0 | 1 | 2 | 2 |
 
-The fresh 20 is the fairer number. Most misses end with a question to the manager, and in the real app those messages also go to Gemini, which reads any language. The Gemini number is not published yet (`npm run accuracy -- --gemini` with your own key).
+Gemini run on 22 December 2026 with a free key. Gemini also read the Spanish messages the rules miss. The free tier was busy during the run (some calls got "high demand", a 5-per-minute limit or a time-out), and those messages fell back to the text rules, so these numbers are a floor, not a ceiling. Every food safety message was caught in both sets. The misses that acted on a wrong detail still wait for a person before anything reaches another store.
 
 **Red team test.** 0 of 90 attack runs got through. The terminal, the kinds of attack and what counts as getting through are under [Security](#security-ai-can-be-fooled-the-app-cannot).
 
 **Not measured yet.** How well AI reads real photos and voice notes from stores. The sample data and the chain are invented.
 
-<a id="check-every-number"></a>
 <a id="check-every-number"></a>
 
 <details>
@@ -333,7 +332,7 @@ The fresh 20 is the fairer number. Most misses end with a question to the manage
 | 2 stores within 2 hours for food safety, 3 for other problems | a rule | `src/domain/problems.js`, `src/domain/incidents.js` |
 | 37 stores not asked, 33 on hold and 4 with nothing spare | calculated on the sample chain | `npm run story` |
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
-| 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
+| 45 of 50 and 13 of 20 messages read right by the rules alone, 48 of 50 and 18 of 20 with Gemini | measured on invented messages; the Gemini run needs your own key | `npm run accuracy`, `npm run accuracy -- --gemini`, add `--fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
 | Benchmark: 0 harmful picks in 1,000 requests, against 642 and 672 for two simple rules | measured on the sample chain | `npm run benchmark`, `test/benchmark.test.js` |
 | 270 tests | measured on every push | `npm test` |
