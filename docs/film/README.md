@@ -21,3 +21,7 @@ ffmpeg -i film.mp4 -vf "fps=15,scale=752:-1:flags=lanczos,split[a][b];[a]palette
 python docs/film/phone.py phone.mp4
 ffmpeg -i phone.mp4 -vf "fps=15,scale=820:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/images/phone.gif
 ```
+
+## The problem chart
+
+`docs/images/problem.svg` is drawn by `python docs/film/problem.py`. Its three numbers and their sources are listed in the README under "Why we built it".
