@@ -1,6 +1,7 @@
 export { handler as resolver } from './handlers/resolver.js';
 export { onIssueCreated, onTicketUpdated, readQueuedTicket } from './handlers/events.js';
 export { runChecks } from './handlers/schedule.js';
+export { validateClose } from './handlers/workflow.js';
 export {
   addToCalendar,
   bookMaintenance,

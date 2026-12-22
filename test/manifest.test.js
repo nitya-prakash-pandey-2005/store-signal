@@ -9,7 +9,7 @@ const part = (name) => manifest.split(new RegExp(`\\n {2}${name}:\\n`))[1].split
 test('every function in the manifest is exported', () => {
   const index = read('src/index.js');
   const handlers = [...manifest.matchAll(/handler: index\.(\w+)/g)].map((m) => m[1]);
-  assert.equal(handlers.length, 29);
+  assert.equal(handlers.length, 30);
   for (const name of handlers) assert.match(index, new RegExp(`\\b${name}\\b`));
 });
 

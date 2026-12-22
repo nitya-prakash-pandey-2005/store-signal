@@ -153,6 +153,11 @@ modules:
     - key: ticket-reader
       queue: tickets-to-read
       function: read-ticket
+  jira:workflowValidator:
+    - key: food-safety-close-check
+      name: 'Store Signal: food safety alert confirmed'
+      description: Stops a food safety incident, or a store report inside it, from moving to Done until head office sent the alert and every store confirmed it.
+      function: validate-close
   scheduledTrigger:
     - key: five-minute-checks
       function: run-checks
@@ -621,6 +626,8 @@ modules:
     - key: read-ticket
       handler: index.readQueuedTicket
       timeoutSeconds: 240
+    - key: validate-close
+      handler: index.validateClose
     - key: run-checks
       handler: index.runChecks
       timeoutSeconds: 55

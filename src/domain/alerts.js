@@ -50,3 +50,22 @@ export function suggestedAlert(incident, itemName) {
   const batch = incident.batch ? ` from batch ${incident.batch}` : '';
   return `Stop using ${itemName.toLowerCase()}${batch}. Keep it apart, label it "Do not use" and wait for head office.`;
 }
+
+/**
+ * The rule Jira itself enforces through the workflow validator: a food safety incident, and every store
+ * report inside it, can only be moved to Done once the alert was sent and every store confirmed it.
+ * The app's own close is allowed, because it saves the incident as RESOLVED only after this same check.
+ */
+export function canCloseInJira(incident, storeName = (id) => id) {
+  if (!incident || incident.category !== 'food-safety' || incident.status === 'RESOLVED') return { result: true };
+  if (!incident.alert) {
+    return { result: false, errorMessage: 'Store Signal: this is a food safety incident. Head office must send the chain-wide alert before it can be closed.' };
+  }
+  const pending = storesPending(incident);
+  if (pending.length) {
+    const names = pending.slice(0, 5).map(storeName).join(', ');
+    const more = pending.length > 5 ? ` and ${pending.length - 5} more` : '';
+    return { result: false, errorMessage: `Store Signal: ${pending.length} store(s) have not confirmed the food safety alert yet: ${names}${more}.` };
+  }
+  return { result: true };
+}
