@@ -6,6 +6,7 @@
   --color-brand: #f97316;
   --color-brand-deep: #c2410c;
   --color-brand-soft: #fdba74;
+  --color-onbrand: #0f0f12;
   --color-ink: #0f0f12;
   --color-ink-2: #18181b;
   --color-cream: #fff7ed;
@@ -14,28 +15,31 @@
   --color-safe: #22c55e;
 }
 
-/* Colour themes. The accent, its gradient and the aurora change; severity colours (red, amber, green) never do. */
-:root, [data-theme="ember"] {
-  --color-brand: #f97316; --color-brand-deep: #c2410c; --color-brand-soft: #fdba74;
+/* Store Signal orange is the only accent. Dark is the default; light mode swaps the neutral palette. */
+:root {
   --g1: #fb923c; --g2: #fde68a; --g3: #f97316; --g4: #ea580c; --g5: #fdba74;
-  --a1: #f97316; --a2: #ef4444; --a3: #f59e0b; --tint: 18 12 8;
+  --a1: #f97316; --a2: #ef4444; --a3: #f59e0b;
+  --surface: #121216; --line: rgba(255,255,255,.09); --aurora-blend: screen; --aurora-opacity: .55;
 }
-[data-theme="ocean"] {
-  --color-brand: #22d3ee; --color-brand-deep: #0891b2; --color-brand-soft: #a5f3fc;
-  --g1: #67e8f9; --g2: #e0f2fe; --g3: #22d3ee; --g4: #3b82f6; --g5: #a5f3fc;
-  --a1: #06b6d4; --a2: #3b82f6; --a3: #14b8a6; --tint: 6 14 22;
+html[data-mode="light"] {
+  color-scheme: light;
+  --color-ink: #faf7f2; --color-ink-2: #f1ece4;
+  --color-white: #111114;
+  --color-zinc-100: #1c1917; --color-zinc-200: #292524; --color-zinc-300: #3f3a36; --color-zinc-400: #57534e;
+  --color-zinc-500: #78716c; --color-zinc-600: #a8a29e; --color-zinc-900: #f5f3ef; --color-zinc-950: #ffffff;
+  --color-brand-soft: #c2410c;
+  --g1: #ea580c; --g2: #f97316; --g3: #c2410c; --g4: #f97316; --g5: #ea580c;
+  --surface: #ffffff; --line: rgba(17,17,20,.09); --aurora-blend: multiply; --aurora-opacity: .28;
 }
-[data-theme="violet"] {
-  --color-brand: #a78bfa; --color-brand-deep: #7c3aed; --color-brand-soft: #ddd6fe;
-  --g1: #c4b5fd; --g2: #fbcfe8; --g3: #a78bfa; --g4: #ec4899; --g5: #ddd6fe;
-  --a1: #8b5cf6; --a2: #ec4899; --a3: #6366f1; --tint: 14 8 22;
+html[data-mode="light"] .frame { box-shadow: 0 1px 2px rgba(17,17,20,.04), 0 12px 40px -18px rgba(17,17,20,.18); }
+/* Product screens (the hero map, the films) stay dark in both modes. */
+.keep-dark {
+  --color-ink: #0f0f12; --color-ink-2: #18181b; --color-white: #ffffff;
+  --color-zinc-100: #f4f4f5; --color-zinc-200: #e4e4e7; --color-zinc-300: #d4d4d8; --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #71717a; --color-zinc-600: #52525b; --color-zinc-900: #18181b; --color-zinc-950: #09090b;
+  --surface: #121216; --line: rgba(255,255,255,.09); color: #f4f4f5;
 }
-[data-theme="lime"] {
-  --color-brand: #a3e635; --color-brand-deep: #65a30d; --color-brand-soft: #d9f99d;
-  --g1: #bef264; --g2: #fef9c3; --g3: #a3e635; --g4: #22c55e; --g5: #d9f99d;
-  --a1: #84cc16; --a2: #22c55e; --a3: #eab308; --tint: 10 16 8;
-}
-body, .frame, .chip, a, button { transition: background-color .5s ease, border-color .5s ease, color .35s ease, box-shadow .5s ease; }
+body, .frame, .chip, header, section { transition: background-color .45s ease, border-color .45s ease, color .3s ease, box-shadow .45s ease; }
 
 html { scroll-behavior: smooth; }
 body {
@@ -51,12 +55,12 @@ body {
 }
 .grid-bg {
   background-image:
-    linear-gradient(to right, rgba(255,255,255,.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,.045) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in oklab, var(--color-white) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-white) 5%, transparent) 1px, transparent 1px);
   background-size: 56px 56px;
 }
 .glow { box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-brand) 35%, transparent), 0 20px 60px -20px color-mix(in oklab, var(--color-brand) 45%, transparent); }
-.frame { position: relative; border-radius: 18px; border: 1px solid rgba(255,255,255,.09); background: color-mix(in oklab, #121216 95%, var(--color-brand)); overflow: hidden; }
+.frame { position: relative; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 96%, var(--color-brand)); overflow: hidden; }
 /* Cursor spotlight: a soft accent glow follows the pointer over cards (positions set by Spotlight.jsx). */
 .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--color-brand) 14%, transparent), transparent 60%); }
@@ -74,8 +78,8 @@ body {
 @keyframes ss-shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
 
 /* Soft aurora behind the hero: three blurred blobs drifting slowly. */
-.aurora { position: absolute; inset: -20% -10% auto; height: 760px; pointer-events: none; filter: blur(90px); opacity: .55; }
-.aurora span { position: absolute; border-radius: 9999px; mix-blend-mode: screen; }
+.aurora { position: absolute; inset: -20% -10% auto; height: 760px; pointer-events: none; filter: blur(90px); opacity: var(--aurora-opacity); }
+.aurora span { position: absolute; border-radius: 9999px; mix-blend-mode: var(--aurora-blend); }
 .aurora span:nth-child(1) { width: 520px; height: 520px; left: 8%; top: 4%; background: radial-gradient(circle, var(--a1) 0%, transparent 65%); animation: ss-drift-a 18s ease-in-out infinite alternate; }
 .aurora span:nth-child(2) { width: 460px; height: 460px; left: 48%; top: 0%; background: radial-gradient(circle, var(--a2) 0%, transparent 65%); opacity: .7; animation: ss-drift-b 22s ease-in-out infinite alternate; }
 .aurora span:nth-child(3) { width: 600px; height: 600px; left: 62%; top: 18%; background: radial-gradient(circle, var(--a3) 0%, transparent 65%); opacity: .55; animation: ss-drift-c 26s ease-in-out infinite alternate; }

@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { HELD_COUNT } from './chain.js';
 import ChainMap from './components/ChainMap.jsx';
 import Headline from './components/Headline.jsx';
-import ThemeSwitcher, { useSpotlight } from './components/Theme.jsx';
+import ModeToggle, { useSpotlight } from './components/Theme.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 
 const DEMO = '/demo/';
@@ -82,11 +82,11 @@ function Nav() {
           {NAV.map(([label, href]) => <a key={href} href={href} className="transition hover:text-white">{label}</a>)}
         </nav>
         <div className="flex items-center gap-2">
-          <ThemeSwitcher />
+          <ModeToggle />
           <a href={INSTALL} target="_blank" rel="noreferrer" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/40 xl:inline-flex">
             Install in Jira
           </a>
-          <a href={DEMO} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:brightness-110 sm:inline-flex">
+          <a href={DEMO} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-onbrand transition hover:brightness-110 sm:inline-flex">
             Try the live demo <ArrowRight className="size-4" />
           </a>
           <button type="button" className="rounded-lg p-2 text-zinc-300 lg:hidden" onClick={() => setOpen((o) => !o)}
@@ -103,7 +103,7 @@ function Nav() {
               {NAV.map(([label, href]) => (
                 <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-zinc-300 hover:bg-white/5">{label}</a>
               ))}
-              <a href={DEMO} className="mt-2 rounded-lg bg-brand px-3 py-2.5 text-center font-semibold text-ink">Try the live demo</a>
+              <a href={DEMO} className="mt-2 rounded-lg bg-brand px-3 py-2.5 text-center font-semibold text-onbrand">Try the live demo</a>
               <a href={INSTALL} target="_blank" rel="noreferrer" className="rounded-lg border border-white/15 px-3 py-2.5 text-center font-semibold text-white">Install in Jira</a>
             </div>
           </motion.nav>
@@ -137,7 +137,7 @@ function Hero() {
           </Reveal>
           <Reveal delay={0.18}>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href={DEMO} className="ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:brightness-110">
+              <a href={DEMO} className="ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-onbrand transition hover:brightness-110">
                 Open the live demo <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
               </a>
               <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
@@ -159,7 +159,7 @@ function Hero() {
         </div>
         <Reveal delay={0.1}>
           <Parallax>
-            <div className="frame relative p-2 shadow-2xl shadow-black/60">
+            <div className="keep-dark frame relative p-2 shadow-2xl shadow-black/60">
               <ChainMap />
             </div>
           </Parallax>
@@ -216,7 +216,7 @@ function Film() {
   return (
     <Section id="film" kicker="The film" title="Friday, 5:45 PM. The beef goes bad." lead="One bad batch, 120 stores, and what happens when every store hears the same signal. At the end, a restaurant POS founder explains why it matters.">
       <Reveal>
-        <div className="frame glow relative aspect-video">
+        <div className="keep-dark frame glow relative aspect-video">
           {play ? (
             <iframe className="absolute inset-0 size-full" src={`${FILM}&autoplay=1`} title="Store Signal film"
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
@@ -225,7 +225,7 @@ function Film() {
               <img src="/media/hero.jpg" alt="" className="size-full object-cover opacity-80 transition group-hover:opacity-95" />
               <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
               <span className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand shadow-2xl transition group-hover:scale-105">
-                <Play className="ml-1 size-8 fill-ink text-ink" />
+                <Play className="ml-1 size-8 fill-onbrand text-onbrand" />
               </span>
               <span className="absolute bottom-5 left-6 text-left text-sm text-zinc-300">4:36 · with captions and chapters</span>
             </button>
@@ -355,12 +355,12 @@ function Guide() {
     <Section id="try" kicker="Try it yourself" title={<>Nine steps. <span className="text-gradient">About ten minutes.</span></>}
       lead="Install it on your own Atlassian site, load the demo chain and follow along. Pick a step to jump straight to it.">
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Reveal className="frame glow relative aspect-video">
+        <Reveal className="keep-dark frame glow relative aspect-video">
           {start === null ? (
             <button type="button" onClick={() => setStart(0)} className="group absolute inset-0" aria-label="Play the how-to-try guide">
               <img src="/media/guide.jpg" alt="" className="size-full object-cover transition duration-500 group-hover:scale-[1.02]" />
-              <span className="absolute bottom-5 left-5 inline-flex items-center gap-3 rounded-full bg-brand py-2 pl-2 pr-5 font-semibold text-ink shadow-2xl transition group-hover:scale-105">
-                <span className="grid size-9 place-items-center rounded-full bg-ink/15"><Play className="ml-0.5 size-4 fill-ink text-ink" /></span>
+              <span className="absolute bottom-5 left-5 inline-flex items-center gap-3 rounded-full bg-brand py-2 pl-2 pr-5 font-semibold text-onbrand shadow-2xl transition group-hover:scale-105">
+                <span className="grid size-9 place-items-center rounded-full bg-onbrand/15"><Play className="ml-0.5 size-4 fill-onbrand text-onbrand" /></span>
                 Play the guide · 1:52
               </span>
             </button>
@@ -376,7 +376,7 @@ function Guide() {
               <li key={t}>
                 <button type="button" onClick={() => setStart(t)}
                   className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${start === t ? 'bg-brand/15' : 'hover:bg-white/5'}`}>
-                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${start === t ? 'bg-brand text-ink' : 'bg-white/10 text-zinc-300 group-hover:bg-brand/30'}`}>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${start === t ? 'bg-brand text-onbrand' : 'bg-white/10 text-zinc-300 group-hover:bg-brand/30'}`}>
                     {i < 8 ? i + 1 : '★'}
                   </span>
                   <span className="flex-1 text-sm text-zinc-200">{label}</span>
@@ -386,7 +386,7 @@ function Guide() {
             ))}
           </ol>
           <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 px-3 pt-3">
-            <a href={INSTALL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:brightness-110">
+            <a href={INSTALL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-onbrand transition hover:brightness-110">
               Install in Jira <ArrowRight className="size-4" />
             </a>
             <a href={DEMO} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-white/40">
@@ -441,7 +441,7 @@ function StepBar({ steps }) {
         <motion.span aria-hidden="true" className="absolute bottom-0 left-0 h-0.5 bg-brand" animate={{ width: `${((active + 1) / steps.length) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
         {steps.map((s, i) => (
           <a key={s.n} href={`#step-${s.n}`}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${active === i ? 'bg-brand text-ink' : 'text-zinc-400 hover:text-white'}`}>
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${active === i ? 'bg-brand text-onbrand' : 'text-zinc-400 hover:text-white'}`}>
             <s.icon className="size-4" /> {s.title}
           </a>
         ))}
@@ -613,7 +613,7 @@ function Tile({ className = '', icon: Icon, title, text, img, alt, tall = false 
       <div className="flex items-center gap-2"><Icon className="size-5 text-brand" /><p className="font-semibold text-white">{title}</p></div>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-zinc-400">{text}</p>
       {img && (
-        <div className={`relative mt-5 overflow-hidden rounded-xl border border-white/10 bg-white ${tall ? "h-[26rem]" : "h-44"}`}>
+        <div className={`relative mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#fff] ${tall ? "h-[26rem]" : "h-44"}`}>
           <img src={img} alt={alt} loading="lazy" className="h-full w-full object-cover object-left-top transition duration-700 group-hover:scale-[1.03]" />
         </div>
       )}
@@ -819,7 +819,7 @@ function Cta() {
           <h2 className="display text-5xl text-white sm:text-6xl">When one store has a problem, the whole chain helps.</h2>
           <p className="mt-5 text-lg text-zinc-300">Open the head office page with 120 stores and open work at every level. Report sour beef at two stores and watch the chain respond.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={DEMO} className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:brightness-110">
+            <a href={DEMO} className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-onbrand transition hover:brightness-110">
               Open the live demo <ArrowRight className="size-4" />
             </a>
             <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 font-semibold text-white hover:border-white/50">
