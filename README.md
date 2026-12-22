@@ -800,7 +800,7 @@ Google Calendar is separate and optional. When a person connects it, the app sen
 
 <h1 align="center"><b>Team</b></h1>
 
-| | GitHub |
-| --- | --- |
-| Shivam Singh | [@shivamait29-dot](https://github.com/shivamait29-dot) |
-| Nitya Prakash Pandey | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
+| | About | GitHub |
+| --- | --- | --- |
+| Shivam Singh | 6x hackathon winner · Co-founder and CTO of Quinckle | [@shivamait29-dot](https://github.com/shivamait29-dot) |
+| Nitya Prakash Pandey | IIT Madras | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
