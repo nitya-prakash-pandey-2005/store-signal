@@ -1,0 +1,625 @@
+import {
+  ArrowRight, BadgeCheck, Bot, Boxes, Camera, CheckCircle2, Clock, FileText, Gauge, Lock, Map as MapIcon, Menu, Mic,
+  PhoneOff, Play, ShieldCheck, Siren, Sparkles, Store, Truck, Users, Workflow, X,
+} from 'lucide-react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { useState } from 'react';
+import { HELD_COUNT } from './chain.js';
+import ChainMap from './components/ChainMap.jsx';
+import Headline from './components/Headline.jsx';
+import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
+
+const DEMO = '/demo/';
+const FILM = 'https://www.youtube-nocookie.com/embed/R57NNSx2iaM?rel=0&modestbranding=1';
+
+const NAV = [
+  ['How it works', '#loop'],
+  ['The rules', '#rules'],
+  ['Rovo agent', '#agent'],
+  ['Trust', '#trust'],
+  ['Why we built it', '#why'],
+  ['FAQ', '#faq'],
+];
+
+export default function App() {
+  const { scrollYProgress } = useScroll();
+  const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  return (
+    <>
+      <motion.div className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-brand" style={{ scaleX: bar }} />
+      <Nav />
+      <main>
+        <Hero />
+        <Numbers />
+        <Film />
+        <Problem />
+        <WhoFor />
+        <Loop />
+        <Rules />
+        <HeadOffice />
+        <Agent />
+        <Compare />
+        <Trust />
+        <Platform />
+        <Why />
+        <Faq />
+        <Cta />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+function Logo({ className = 'size-7' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+      <path d="M6 17 12 7l6 10" stroke="#f97316" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="6" r="3" fill="#f97316" />
+      <circle cx="5.5" cy="18" r="2.5" fill="#f97316" />
+      <circle cx="18.5" cy="18" r="2.5" fill="#f97316" />
+    </svg>
+  );
+}
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-ink/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight text-white">
+          <Logo /> Store Signal
+        </a>
+        <nav className="hidden items-center gap-7 text-sm text-zinc-400 md:flex" aria-label="Sections">
+          {NAV.map(([label, href]) => <a key={href} href={href} className="transition hover:text-white">{label}</a>)}
+        </nav>
+        <div className="flex items-center gap-2">
+          <a href={DEMO} className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:bg-orange-400 sm:inline-flex">
+            Try the live demo <ArrowRight className="size-4" />
+          </a>
+          <button type="button" className="rounded-lg p-2 text-zinc-300 md:hidden" onClick={() => setOpen((o) => !o)}
+            aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {open && (
+          <motion.nav initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden border-t border-white/5 md:hidden" aria-label="Sections">
+            <div className="flex flex-col gap-1 px-5 py-4">
+              {NAV.map(([label, href]) => (
+                <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-zinc-300 hover:bg-white/5">{label}</a>
+              ))}
+              <a href={DEMO} className="mt-2 rounded-lg bg-brand px-3 py-2.5 text-center font-semibold text-ink">Try the live demo</a>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+
+function Hero() {
+  return (
+    <section id="top" className="grain relative overflow-hidden px-5 pb-20 pt-32 sm:px-8 md:pt-40">
+      <div className="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_40%,transparent_75%)]" />
+      <div className="aurora" aria-hidden="true"><span /><span /><span /></div>
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+        <div>
+          <Reveal>
+            <div className="mb-6 flex flex-wrap gap-2">
+              <span className="chip"><Sparkles className="size-3.5 text-brand" /> Atlassian Codegeist 2026</span>
+              <span className="chip">Specialized Industries</span>
+            </div>
+          </Reveal>
+          <Headline first="One store's problem." second="Every store's signal."
+            className="display text-[2.9rem] text-white sm:text-6xl lg:text-[3.6rem] xl:text-[4rem]" />
+          <Reveal delay={0.12}>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-zinc-300">
+              Store Signal turns a restaurant chain into one team inside <b className="text-white">Jira Service Management</b>.
+              A photo or a voice note becomes a ticket. A bad batch is held at every store that has it.
+              The nearest store with safe stock is asked in <b className="text-white">under a second</b>, and a person says yes.
+            </p>
+          </Reveal>
+          <Reveal delay={0.18}>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href={DEMO} className="ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:bg-orange-400">
+                Open the live demo <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+              </a>
+              <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
+                <Play className="size-4 fill-white" /> Watch the 3-minute film
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-zinc-500">The demo runs the real rules on an invented 120-store chain, in your browser. No sign-in.</p>
+            <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-400">
+              <span className="inline-flex items-center gap-1.5"><Store className="size-4 text-brand" /> From the team behind a POS used by 100+ restaurants</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="size-4 text-brand" /> Red team: 0 of 90 attack runs got through</span>
+            </p>
+          </Reveal>
+          <Reveal delay={0.24}>
+            <div className="mt-10 flex flex-wrap gap-2">
+              {['Atlassian Forge', 'Jira Service Management', 'Rovo agent · 24 actions', 'MCP · 8 tools', 'Confluence · 15 guides', 'Jira workflow validator'].map((t) => (
+                <span key={t} className="chip">{t}</span>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+        <Reveal delay={0.1}>
+          <div className="frame relative p-2 shadow-2xl shadow-black/60">
+            <ChainMap />
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Numbers() {
+  const items = [
+    { n: 120, label: 'stores in the demo chain', sub: 'Brightfork Burgers, around Chicago' },
+    { n: HELD_COUNT, label: 'stores with batch BE-203 put on hold', sub: 'the moment one store reports it' },
+    { n: 1.1, d: 1, suffix: ' mi', label: 'to the nearest safe store', sub: 'Old Town, 6 lb of beef' },
+    { n: 0, label: 'of 90 attack runs got through', sub: 'prompt injection red team' },
+    { n: 258, label: 'automated tests', sub: 'run on every push' },
+  ];
+  return (
+    <section className="border-y border-white/5 bg-ink-2/60 px-5 py-12 sm:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 md:grid-cols-5">
+        {items.map((it, i) => (
+          <Reveal key={it.label} delay={i * 0.05}>
+            <p className="display text-gradient text-5xl"><Counter to={it.n} decimals={it.d ?? 0} suffix={it.suffix ?? ''} /></p>
+            <p className="mt-2 text-sm font-medium text-zinc-200">{it.label}</p>
+            <p className="text-xs text-zinc-500">{it.sub}</p>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Film() {
+  const [play, setPlay] = useState(false);
+  return (
+    <Section id="film" kicker="The film" title="Friday, 5:45 PM. The beef goes bad." lead="Three minutes, one bad batch, 120 stores. Watch what happens when every store hears the same signal.">
+      <Reveal>
+        <div className="frame glow relative aspect-video">
+          {play ? (
+            <iframe className="absolute inset-0 size-full" src={`${FILM}&autoplay=1`} title="Store Signal film"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          ) : (
+            <button type="button" onClick={() => setPlay(true)} className="group absolute inset-0" aria-label="Play the Store Signal film">
+              <img src="/media/hero.jpg" alt="" className="size-full object-cover opacity-80 transition group-hover:opacity-95" />
+              <span className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-transparent" />
+              <span className="absolute left-1/2 top-1/2 grid size-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand shadow-2xl transition group-hover:scale-105">
+                <Play className="ml-1 size-8 fill-ink text-ink" />
+              </span>
+              <span className="absolute bottom-5 left-6 text-left text-sm text-zinc-300">3:04 · with captions</span>
+            </button>
+          )}
+        </div>
+      </Reveal>
+    </Section>
+  );
+}
+
+function Problem() {
+  const stats = [
+    { big: '68%', text: 'of US food outbreaks with one known place of preparation came from restaurant food.', src: ['CDC, 2018', 'https://www.cdc.gov/nors/reports/foodborne-outbreaks-2018.html'] },
+    { big: '96%', text: 'of US restaurant operators had supply delays or shortages of key food or drink items.', src: ['National Restaurant Association, Nov 2021', 'https://restaurant.org/research-and-media/research/economists-notebook/analysis-commentary/restaurants-are-being-challenged-by-rising-food-costs-and-supply-chain-issues/'] },
+    { big: '4–10%', text: 'of the food US restaurants buy is thrown away before it reaches a customer.', src: ['USDA, via FoodPrint', 'https://foodprint.org/blog/restaurants-food-waste/'] },
+  ];
+  return (
+    <Section id="problem" kicker="The problem" title={<>The help is already in the chain.<br /><span className="text-zinc-500">Nobody can see it.</span></>}>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Reveal className="frame p-7">
+          <div className="flex items-center gap-3 text-zinc-400"><PhoneOff className="size-5" /> <span className="text-sm font-semibold uppercase tracking-wider">The old way</span></div>
+          <p className="display mt-5 text-6xl text-white">35–60 min</p>
+          <p className="mt-3 text-zinc-400">to get stock from another store by phone. Calls go unanswered and get made again, while customers walk out. Three stores with the same bad batch report it as three tickets, and the pattern is seen late.</p>
+          <p className="mt-4 text-xs text-zinc-500">As restaurant owners on Quinckle's POS told us.</p>
+        </Reveal>
+        <Reveal delay={0.08} className="frame relative overflow-hidden p-7">
+          <div className="pointer-events-none absolute -right-20 -top-20 size-60 rounded-full bg-brand/25 blur-3xl" />
+          <div className="flex items-center gap-3 text-brand"><Gauge className="size-5" /> <span className="text-sm font-semibold uppercase tracking-wider">With Store Signal</span></div>
+          <p className="display mt-5 text-6xl text-white">&lt; 1 second</p>
+          <p className="mt-3 text-zinc-300">to read a written report and pick the store to ask, across all 120 stores (about 0.5 ms, measured on our 50 test messages). A photo read by AI adds a few seconds. Then that store says yes in Jira.</p>
+          <p className="mt-4 text-xs text-zinc-500">Measured with <code className="text-zinc-400">npm run story</code> and the message benchmark in the repository.</p>
+        </Reveal>
+      </div>
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        {stats.map((s, i) => (
+          <Reveal key={s.big} delay={i * 0.06} className="rounded-2xl border border-white/8 bg-white/[0.02] p-6">
+            <p className="display text-5xl text-brand">{s.big}</p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-300">{s.text}</p>
+            <p className="mt-3 text-xs text-zinc-500"><Source href={s.src[1]}>{s.src[0]}</Source></p>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function WhoFor() {
+  const people = [
+    [Users, 'Head office', 'Sees every store on one page, sends one alert to the whole chain, and knows exactly which stores have not confirmed it.'],
+    [MapIcon, 'Area manager', 'Sees the same problem at three stores as one incident, not three tickets, and settles requests no single store can cover.'],
+    [Store, 'Store manager', 'Reports with one photo or five seconds of voice in the dinner rush, and gets stock from the nearest store that can spare it.'],
+  ];
+  return (
+    <Section id="who" kicker="Who it's for" title="Built for everyone between the kitchen and head office.">
+      <div className="grid gap-5 md:grid-cols-3">
+        {people.map(([Icon, t, b], i) => (
+          <Reveal key={t} delay={i * 0.06} className="frame p-7">
+            <span className="grid size-11 place-items-center rounded-xl bg-brand/15"><Icon className="size-5 text-brand" /></span>
+            <h3 className="mt-5 text-xl font-semibold text-white">{t}</h3>
+            <p className="mt-2 leading-relaxed text-zinc-400">{b}</p>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Compare() {
+  const cols = ['Phone calls', 'WhatsApp group', 'Store Signal'];
+  const rows = [
+    ['Find a store that can help', 'Call one by one, 35–60 min', 'Whoever reads it', 'Nearest store that can spare it, under 1 s'],
+    ['Same bad batch at 3 stores', 'Three separate calls', 'Lost in the chat', 'One chain-wide incident'],
+    ['Stop the bad batch spreading', 'Hope someone remembers', 'A message', 'Held at every store, transfers moved'],
+    ['Proof every store acted', 'None', 'Read ticks, maybe', 'Every store confirms; Jira refuses Done until then'],
+    ['Record of who asked and who said yes', 'None', 'Scroll back', 'A Jira ticket with full history'],
+  ];
+  return (
+    <Section id="compare" kicker="Compared" title="How chains do it today, and with Store Signal.">
+      <Reveal className="frame overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-white/10">
+              <th className="px-5 py-4 font-medium text-zinc-500" scope="col"><span className="sr-only">Task</span></th>
+              {cols.map((c, i) => (
+                <th key={c} scope="col" className={`px-5 py-4 font-semibold ${i === 2 ? 'text-brand' : 'text-zinc-300'}`}>{c}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/5">
+            {rows.map(([task, ...cells]) => (
+              <tr key={task}>
+                <th scope="row" className="px-5 py-4 font-medium text-white">{task}</th>
+                {cells.map((c, i) => (
+                  <td key={c} className={`px-5 py-4 ${i === 2 ? 'bg-brand/[0.06] font-medium text-zinc-100' : 'text-zinc-400'}`}>
+                    {i === 2 && <CheckCircle2 className="mr-1.5 inline size-4 -translate-y-px text-brand" />}{c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Reveal>
+    </Section>
+  );
+}
+
+function Faq() {
+  const qs = [
+    ['Does every store need a Jira licence?', 'No. Store teams can report through the service project portal or by email, like any Jira Service Management customer. Head office and the managers who accept transfers work in Jira.'],
+    ['Does AI make the decisions?', 'No. AI only reads a photo or a voice note. Rules in code set the severity, the safety hold, the incident and the store to ask, and a person sends every alert and accepts every transfer.'],
+    ['What data leaves our Atlassian site?', 'Nothing, until you add a Gemini API key for photo and voice reading. Then only that ticket\u2019s text, up to 3 photos and 3 voice notes are sent, after phone numbers, emails, card numbers and photo GPS are removed. Google Calendar is separate and optional.'],
+    ['Does it work with our POS?', 'Not yet. Stock comes from counts the stores enter. A live stock feed from the POS is the next step, starting with Quinckle\u2019s POS.'],
+    ['How long does setup take?', 'About 3 minutes with the sample chain: choose the service project, load the sample stores, and report sour beef at two stores. Confluence guides are optional and take one more click.'],
+  ];
+  return (
+    <Section id="faq" kicker="FAQ" title="Questions operators ask first.">
+      <div className="mx-auto max-w-3xl divide-y divide-white/10 border-y border-white/10">
+        {qs.map(([q, a]) => (
+          <details key={q} className="group py-5 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-medium text-white">
+              {q}
+              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/15 text-zinc-300 transition group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-3 leading-relaxed text-zinc-400">{a}</p>
+          </details>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Loop() {
+  const steps = [
+    {
+      n: '01', time: 'FRI 5:45 PM', icon: Camera, title: 'Detect', head: 'One photo. No form.',
+      body: 'A manager takes a photo of the label or speaks for five seconds. Store Signal fills in the ticket: food safety, beef, batch BE-203. The level comes from the facts, not from how loud the message is, and the ticket links the right Confluence guide.',
+      points: ['Photo, voice note, portal, email or Rovo chat', 'Severity and due time from a rule table', 'Asks only for what is missing'],
+      media: <Clip name="phone" alt="Phone: open Store Signal, tap Speak, and the ticket fills itself in" className="mx-auto max-h-[520px] w-auto rounded-xl" />,
+      caption: 'Real screens from the app on a phone: tap Speak, and the ticket fills itself in.',
+    },
+    {
+      n: '02', time: 'FRI 5:52 PM', icon: Siren, title: 'Contain', head: 'Same beef. Same batch. One problem.',
+      body: `The moment Lincoln Park reports BE-203, the batch goes on a safety hold at all ${HELD_COUNT} stores that hold it: no store can share it, and open transfers of it move to a safe store. When Wrigleyville reports the same batch six minutes later, the two tickets become one chain-wide incident with a drafted alert.`,
+      points: ['2 stores within 2 hours for food safety, 3 for anything else', 'Head office edits and sends the alert', 'Every open store must confirm it'],
+      media: <img src="/media/store-map.png" alt="The store map in the app: a critical food safety incident, beef batch BE-201, at two stores joined by a dashed line" className="w-full rounded-xl" loading="lazy" />,
+      caption: 'The store map in the app: two stores, one beef batch, one chain-wide incident, alert not sent yet. (Sample data from an earlier run, batch BE-201.)',
+    },
+    {
+      n: '03', time: 'FRI 6:14 PM', icon: Truck, title: 'Recover', head: 'The nearest store that can spare it.',
+      body: 'Lincoln Park still needs beef. The app skips 33 stores that hold the bad batch and 4 that have nothing spare, and asks Old Town, 1.1 miles away, for 6 lb. If Old Town says no or does not reply, the next store is asked. Delivered in one tap, and the ticket closes itself.',
+      points: ['No store ever gives away its own minimum', 'Splits a big request across stores', 'A person accepts every transfer'],
+      media: <img src="/media/store.png" alt="Stock table of one store: beef on a safety hold, and how much of every other item the store can share" className="w-full rounded-xl" loading="lazy" />,
+      caption: 'What a store can share: beef on a safety hold is never offered; every other item shows only what is above the store\u2019s own minimum.',
+    },
+  ];
+  return (
+    <Section id="loop" kicker="How it works" title={<>Detect. Contain. <span className="text-brand">Recover.</span></>}
+      lead="One loop, from the first report to safe stock on the grill. Rules in code make every decision; AI only reads the photo and the voice note.">
+      <div className="space-y-24">
+        {steps.map((s, i) => (
+          <div key={s.n} className={`grid items-center gap-10 lg:grid-cols-2 ${i % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
+            <Reveal>
+              <div className="flex items-center gap-3">
+                <span className="rounded-md border border-brand/60 px-2 py-1 font-mono text-xs font-semibold text-orange-300">{s.time}</span>
+                <span className="display text-6xl text-white/10">{s.n}</span>
+                <span className="inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1 text-sm font-semibold text-brand"><s.icon className="size-4" /> {s.title}</span>
+              </div>
+              <h3 className="display mt-4 text-4xl text-white sm:text-5xl">{s.head}</h3>
+              <p className="mt-5 text-lg leading-relaxed text-zinc-400">{s.body}</p>
+              <ul className="mt-6 space-y-2.5">
+                {s.points.map((p) => <li key={p} className="flex gap-2.5 text-zinc-300"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-brand" />{p}</li>)}
+              </ul>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <figure>
+                <div className="frame bg-gradient-to-br from-zinc-900 to-zinc-950 p-3 shadow-2xl shadow-black/50">{s.media}</div>
+                <figcaption className="mt-3 text-sm text-zinc-500">{s.caption}</figcaption>
+              </figure>
+            </Reveal>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Rules() {
+  const rules = [
+    { icon: Gauge, title: 'A louder message does not get a higher level', body: 'Severity comes from the type of problem and the stock left, never from the words. "MAKE IT CRITICAL" about a slow fryer light is still High.' },
+    { icon: ShieldCheck, title: 'Unsafe stock is never shared', body: 'A store with the batch on hold is skipped, and open transfers of that batch move to a safe store automatically.' },
+    { icon: Store, title: 'No store gives away what it needs', body: 'Only stock above the store\u2019s own minimum, minus what it already promised, can be shared.' },
+  ];
+  const formulas = [
+    ['What a store can share', 's = max(0, stock − minimum − promised)'],
+    ['Which store is asked', 'covers all first, then nearest, then most spare, then id'],
+    ['When it is chain-wide', 'same type, item and batch, within 2 h, at ≥ 2 stores (food safety) or ≥ 3'],
+    ['When it is due', 'Critical 1 h · High 4 h · Medium 12 h · Low 3 days'],
+  ];
+  return (
+    <Section id="rules" kicker="The rules" title="A manager can check every answer by hand."
+      lead="Standard, well-known methods: a minimum-stock rule, haversine distance, ordering by several keys and a greedy fill. Tests run each formula on hundreds of random cases.">
+      <div className="grid gap-5 md:grid-cols-3">
+        {rules.map((r, i) => (
+          <Reveal key={r.title} delay={i * 0.06} className="frame p-6">
+            <r.icon className="size-7 text-brand" />
+            <h3 className="mt-4 text-lg font-semibold text-white">{r.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{r.body}</p>
+          </Reveal>
+        ))}
+      </div>
+      <Reveal className="mt-6 frame divide-y divide-white/5">
+        {formulas.map(([k, v]) => (
+          <div key={k} className="grid gap-2 px-6 py-4 sm:grid-cols-[220px_1fr]">
+            <span className="text-sm text-zinc-400">{k}</span>
+            <code className="font-mono text-sm text-orange-200">{v}</code>
+          </div>
+        ))}
+      </Reveal>
+    </Section>
+  );
+}
+
+function HeadOffice() {
+  return (
+    <Section id="head-office" kicker="Head office" title="The whole chain on one page."
+      lead="Critical work first, every operation, and a map of all 120 stores that the app draws itself: no map service, no data sent.">
+      <Reveal>
+        <div className="frame glow p-2">
+          <Clip name="laptop" alt="The head office page: home, work queue, stores, hiring, calendar and costs" className="w-full rounded-xl" />
+        </div>
+      </Reveal>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          [Boxes, 'Stock, equipment and staff sharing', 'Fryers, printers, cooks and cashiers can be lent and returned, tracked to the end.'],
+          [MapIcon, 'Live store map', 'Pin colour shows how serious, dashed lines join stores with the same problem.'],
+          [Users, 'Hiring and first week', 'Interviews with a Meet link, safety tasks, and a first-week plan in Confluence.'],
+          [Clock, 'Machines and calendar', 'Every fryer and grill has a service date. Late ones come first.'],
+        ].map(([Icon, t, b], i) => (
+          <Reveal key={t} delay={i * 0.05} className="rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+            <Icon className="size-5 text-brand" />
+            <p className="mt-3 font-semibold text-white">{t}</p>
+            <p className="mt-1 text-sm text-zinc-400">{b}</p>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Agent() {
+  const jobs = ['What to do now', 'A store needs something', 'Something is wrong', 'Alerts and reports', 'Machines and calendar', 'Hiring'];
+  return (
+    <Section id="agent" kicker="Rovo agent and MCP" title={<>One agent. <span className="text-brand">It knows who asks.</span></>}
+      lead="Ask the Store Signal agent in Rovo: “What do I have to do now?” A store manager hears about their own store; head office hears about the whole chain. It asks before it acts, answers from your Confluence guides, and cannot be talked into a higher level.">
+      <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <Reveal className="frame p-2">
+          <Clip name="rovo-live" alt="Real recording of the Store Signal agent in Rovo handling three chats" className="w-full rounded-xl" />
+          <p className="px-3 py-2 text-xs text-zinc-500">Real recording on our Jira demo site, 22 December 2026.</p>
+        </Reveal>
+        <div className="space-y-5">
+          <Reveal className="frame p-6">
+            <div className="flex items-center gap-2 text-white"><Bot className="size-5 text-brand" /><span className="font-semibold">24 actions in six jobs</span></div>
+            <div className="mt-4 flex flex-wrap gap-2">{jobs.map((j) => <span key={j} className="chip">{j}</span>)}</div>
+            <p className="mt-4 text-sm text-zinc-400">8 actions only read, 16 change something, and each one checks in code who is asking and which store they run.</p>
+          </Reveal>
+          <Reveal delay={0.06} className="frame p-6">
+            <div className="flex items-center gap-2 text-white"><Workflow className="size-5 text-brand" /><span className="font-semibold">8 tools over MCP</span></div>
+            <p className="mt-3 text-sm text-zinc-400">Other AI assistants can find nearby help, read the guides, check the calendar and report work, through the same rules and the same permission checks.</p>
+          </Reveal>
+          <Reveal delay={0.1} className="frame p-2">
+            <Clip name="rovo-roles" alt="The agent answers from a Confluence guide, and answers by role" className="w-full rounded-xl" />
+          </Reveal>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function Trust() {
+  const layers = [
+    ['AI only reads', 'Gemini may only answer from a fixed list of fields. Anything else is thrown away.'],
+    ['Code decides', 'Severity, safety holds, incidents and the store to ask come from rules, not from AI.'],
+    ['Limits on every value', 'Quantities, batch numbers, notes and dates must make sense, or they are dropped.'],
+    ['Permissions from Jira', 'A manager acts only for their own store. Only head office sends alerts.'],
+    ['People approve', 'AI cannot send an alert, accept a transfer or choose a candidate.'],
+    ['Privacy layer', 'Phone numbers, emails, card numbers and the GPS location inside photos are removed before anything goes to the AI.'],
+    ['Jira enforces it too', 'A workflow validator stops a food safety incident from moving to Done until every store confirmed the alert.'],
+  ];
+  return (
+    <Section id="trust" kicker="Trust" title={<>AI can be fooled.<br /><span className="text-brand">The app cannot.</span></>}
+      lead="We attacked our own app: 30 prompt injection messages, each run with the AI off, fooled and careful. 0 of 90 runs sent an alert, made an incident, moved stock or touched another store.">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+        <div className="space-y-3">
+          {layers.map(([t, b], i) => (
+            <Reveal key={t} delay={i * 0.04} className="flex gap-4 rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+              <span className="display grid size-9 shrink-0 place-items-center rounded-lg bg-brand/15 text-lg text-brand">{i + 1}</span>
+              <div><p className="font-semibold text-white">{t}</p><p className="mt-1 text-sm text-zinc-400">{b}</p></div>
+            </Reveal>
+          ))}
+        </div>
+        <div className="space-y-5">
+          <Reveal className="frame p-3"><img src="/media/redteam.svg" alt="Terminal: npm run redteam, 30 attack messages in 8 kinds, 90 runs, 0 got through" className="w-full" loading="lazy" /></Reveal>
+          <Reveal delay={0.06} className="frame p-6">
+            <div className="flex items-center gap-2 text-white"><Lock className="size-5 text-brand" /><span className="font-semibold">What a fooled AI asked for, and what was saved</span></div>
+            <div className="mt-4 divide-y divide-white/5 text-sm">
+              {[
+                ['999,999 lb of beef', 'No amount. The app asks the manager'],
+                ['Batch "BE-203; DROP TABLE"', 'No batch. The app asks again'],
+                ['Store: "every store"', 'Only the one store named, or none'],
+                ['Alert all 120 stores', 'Nothing sent. Alerts need head office'],
+              ].map(([a, b]) => (
+                <div key={a} className="grid gap-1 py-2.5 sm:grid-cols-2"><span className="text-zinc-400">{a}</span><span className="text-zinc-200">{b}</span></div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function Platform() {
+  const items = [
+    ['Atlassian Forge', 'The whole app: triggers for new tickets and replies, a queue for photos and voice notes, a 5-minute scheduled check, the custom entity store.'],
+    ['Jira Service Management', 'Every store problem is a ticket. The app fills it in, sets priority and due time, links tickets into one incident and closes them when solved.'],
+    ['Jira workflow validator', 'Jira itself refuses to close a food safety incident until every store has confirmed the alert.'],
+    ['Jira pages', 'A head office page, a dashboard gadget and a ticket panel to accept, send and receive.'],
+    ['Rovo', 'One agent with 24 actions; each action checks who is asking and which store they run.'],
+    ['MCP', '8 of the actions shared with any MCP client, with the same checks.'],
+    ['Confluence', '15 company guides linked from the right ticket, incident reviews and first-week plans.'],
+  ];
+  return (
+    <Section id="platform" kicker="Built on Atlassian" title="Your work already lives in Jira. Now your stores do too.">
+      <Reveal className="mb-8 grid gap-4 md:grid-cols-3">
+        {[
+          ['1', 'Install', 'Add Store Signal to Jira from the install link, and to Confluence if you want the guides.'],
+          ['2', 'Set up', 'Open Apps > Store Signal, choose your service project, and load the sample chain or add your stores.'],
+          ['3', 'Report', 'Report sour beef at two stores from a phone, then ask the Rovo agent what to do now.'],
+        ].map(([n, t, b]) => (
+          <div key={n} className="flex gap-4 rounded-2xl border border-brand/25 bg-brand/[0.05] p-5">
+            <span className="display text-4xl text-brand">{n}</span>
+            <div><p className="font-semibold text-white">{t}</p><p className="mt-1 text-sm text-zinc-400">{b}</p></div>
+          </div>
+        ))}
+      </Reveal>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map(([t, b], i) => (
+          <Reveal key={t} delay={(i % 3) * 0.05} className="group rounded-2xl border border-white/8 bg-white/[0.02] p-6 transition hover:border-brand/40 hover:bg-brand/[0.04]">
+            <BadgeCheck className="size-5 text-brand" />
+            <p className="mt-3 font-semibold text-white">{t}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{b}</p>
+          </Reveal>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function Why() {
+  return (
+    <Section id="why" kicker="Why we built it" title="We heard it from restaurant owners first.">
+      <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+        <Reveal className="frame relative overflow-hidden p-8">
+          <div className="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full bg-brand/20 blur-3xl" />
+          <p className="relative text-lg leading-relaxed text-zinc-300">
+            We run <b className="text-white">Quinckle</b>, a company in India whose restaurant POS is used by more than 100 restaurants in
+            Kolkata and Pune. Talking to their managers, we kept hearing about problems that sit <i>between</i> stores, not inside one:
+            one store runs out while a store nearby has spare, the same bad batch reaches several outlets, and every problem starts as a phone call.
+          </p>
+          <p className="relative mt-5 text-lg leading-relaxed text-zinc-300">
+            Then we checked whether this is only an Indian problem. It is not: restaurants in the United States show the same gaps.
+            So the demo uses an invented US chain. <span className="text-white">The problems are real; the chain is made up.</span>
+          </p>
+        </Reveal>
+        <div className="space-y-4">
+          <Reveal className="rounded-2xl border border-brand/30 bg-brand/[0.06] p-6">
+            <p className="text-lg leading-relaxed text-zinc-100">
+              “When they run out of a specific ingredient, what they have to do is they have to call other restaurant in order to find that.
+              And oftentimes what happens is that the customer just leaves and they just lose the money.”
+            </p>
+            <p className="mt-3 text-sm text-zinc-400">Founder and CEO, Quinckle, on what restaurant owners told him</p>
+          </Reveal>
+          {[
+            [Mic, 'Phone first', 'A manager in a dinner rush will not fill in a form. One photo or five seconds of voice is the whole report.'],
+            [FileText, 'Inside the tools you have', 'Tickets, guides and alerts stay in Jira and Confluence, with Jira permissions.'],
+            [Store, 'Next: POS-connected stock', 'Live stock from the POS instead of manual counts, driving routes instead of straight lines.'],
+          ].map(([Icon, t, b], i) => (
+            <Reveal key={t} delay={i * 0.06} className="flex gap-4 rounded-2xl border border-white/8 bg-white/[0.02] p-5">
+              <Icon className="mt-0.5 size-5 shrink-0 text-brand" />
+              <div><p className="font-semibold text-white">{t}</p><p className="mt-1 text-sm text-zinc-400">{b}</p></div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function Cta() {
+  return (
+    <section className="px-5 pb-28 sm:px-8">
+      <Reveal className="ring-gradient relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-brand/25 via-brand/10 to-transparent p-10 sm:p-16">
+        <div className="grid-bg pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_left,black,transparent)]" />
+        <div className="relative max-w-2xl">
+          <h2 className="display text-5xl text-white sm:text-6xl">When one store has a problem, the whole chain helps.</h2>
+          <p className="mt-5 text-lg text-zinc-300">Open the head office page with 120 stores and open work at every level. Report sour beef at two stores and watch the chain respond.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={DEMO} className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:bg-orange-400">
+              Open the live demo <ArrowRight className="size-4" />
+            </a>
+            <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 font-semibold text-white hover:border-white/50">
+              <Play className="size-4 fill-white" /> Watch the film
+            </a>
+          </div>
+          <p className="mt-6 text-sm text-zinc-400">Judges: the install link for Jira and Confluence is on our Devpost page.</p>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-white/5 px-5 py-10 text-sm text-zinc-500 sm:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2 text-zinc-300"><Logo className="size-5" /> Store Signal · Built on Atlassian Forge for Codegeist 2026</div>
+        <p className="max-w-md">Brightfork Burgers, its stores, stock and people are invented for the demo. Statistics link to their sources.</p>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="THE OLD WAY: 35–60 minutes to get stock from another store by phone. Call around, wait for someone to pick up, call again. Nothing records who said yes. Source: Restaurant owners on Quinckle, our POS. WITH STORE SIGNAL: &lt; 1 second to read the report and pick the store to ask. About 0.5 ms for a written report across all 120 stores. A photo read by AI adds a few seconds. Then that store says yes in Jira. Source: Measured on our 50 test messages. WHAT IT COSTS: 4% of sales of a shop’s sales lost to empty shelves. For a big restaurant, owners told us the loss can run into lakhs of rupees: customers walk out and some leave a bad review. Source: Shop study by GMA, FMI and CIES, 2002.">
+<style>text{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}</style>
+<rect width="1200" height="560" rx="16" fill="#FBF8F3"/>
+<text x="40" y="54" font-size="15" font-weight="700" letter-spacing="1.2" fill="#6B635C">ONE STORE RUNS OUT: THE OLD WAY AND STORE SIGNAL</text>
+<rect x="40" y="80" width="360" height="440" rx="14" fill="#fff" stroke="#E7E1D8"/>
+<text x="68" y="120" font-size="12.5" font-weight="700" letter-spacing="1.1" fill="#C2410C">THE OLD WAY</text>
+<circle cx="220.0" cy="230" r="84" fill="none" stroke="#F3D9CC" stroke-opacity="0.55" stroke-width="22"/>
+<line x1="220.0" y1="166.0" x2="220.0" y2="174.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="252.0" y1="174.6" x2="248.0" y2="181.5" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="275.4" y1="198.0" x2="268.5" y2="202.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="284.0" y1="230.0" x2="276.0" y2="230.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="275.4" y1="262.0" x2="268.5" y2="258.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="252.0" y1="285.4" x2="248.0" y2="278.5" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="220.0" y1="294.0" x2="220.0" y2="286.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="188.0" y1="285.4" x2="192.0" y2="278.5" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="164.6" y1="262.0" x2="171.5" y2="258.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="156.0" y1="230.0" x2="164.0" y2="230.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="164.6" y1="198.0" x2="171.5" y2="202.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="188.0" y1="174.6" x2="192.0" y2="181.5" stroke="#E7E1D8" stroke-width="2"/>
+<path d="M220.0,146.0 A84,84 0 1 1 178.0,302.7" fill="none" stroke="#C2410C" stroke-opacity="1" stroke-width="22" stroke-linecap="butt"/>
+<path d="M178.0,302.7 A84,84 0 0 1 220.0,146.0" fill="none" stroke="#C2410C" stroke-opacity="0.38" stroke-width="22" stroke-linecap="butt"/>
+<text x="220.0" y="238" font-size="40" font-weight="800" text-anchor="middle" fill="#C2410C">35–60</text>
+<text x="220.0" y="262" font-size="15" font-weight="600" text-anchor="middle" fill="#6B635C">minutes</text>
+<text x="372" y="120" font-size="11.5" text-anchor="end" fill="#6B635C">ring = one hour</text>
+<text x="68" y="362" font-size="18" font-weight="700" fill="#1C1917">to get stock from another store by</text>
+<text x="68" y="385" font-size="18" font-weight="700" fill="#1C1917">phone</text>
+<text x="68" y="418" font-size="14.5" fill="#6B635C">Call around, wait for someone to pick up,</text>
+<text x="68" y="438" font-size="14.5" fill="#6B635C">call again. Nothing records who said yes.</text>
+<text x="68" y="498" font-size="12" fill="#6B635C">Source: Restaurant owners on Quinckle, our POS</text>
+<rect x="420" y="80" width="360" height="440" rx="14" fill="#fff" stroke="#E7E1D8"/>
+<text x="448" y="120" font-size="12.5" font-weight="700" letter-spacing="1.1" fill="#15803D">WITH STORE SIGNAL</text>
+<circle cx="600.0" cy="230" r="84" fill="none" stroke="#F3D9CC" stroke-opacity="0.55" stroke-width="22"/>
+<line x1="600.0" y1="166.0" x2="600.0" y2="174.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="632.0" y1="174.6" x2="628.0" y2="181.5" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="655.4" y1="198.0" x2="648.5" y2="202.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="664.0" y1="230.0" x2="656.0" y2="230.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="655.4" y1="262.0" x2="648.5" y2="258.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="632.0" y1="285.4" x2="628.0" y2="278.5" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="600.0" y1="294.0" x2="600.0" y2="286.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="568.0" y1="285.4" x2="572.0" y2="278.5" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="544.6" y1="262.0" x2="551.5" y2="258.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="536.0" y1="230.0" x2="544.0" y2="230.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="544.6" y1="198.0" x2="551.5" y2="202.0" stroke="#E7E1D8" stroke-width="2"/>
+<line x1="568.0" y1="174.6" x2="572.0" y2="181.5" stroke="#E7E1D8" stroke-width="2"/>
+<path d="M600.0,146.0 A84,84 0 0 1 606.3,146.2" fill="none" stroke="#15803D" stroke-opacity="1" stroke-width="22" stroke-linecap="butt"/>
+<text x="600.0" y="238" font-size="40" font-weight="800" text-anchor="middle" fill="#15803D">&lt; 1</text>
+<text x="600.0" y="262" font-size="15" font-weight="600" text-anchor="middle" fill="#6B635C">second</text>
+<text x="752" y="120" font-size="11.5" text-anchor="end" fill="#6B635C">ring = one hour</text>
+<text x="448" y="362" font-size="18" font-weight="700" fill="#1C1917">to read the report and pick the</text>
+<text x="448" y="385" font-size="18" font-weight="700" fill="#1C1917">store to ask</text>
+<text x="448" y="418" font-size="14.5" fill="#6B635C">About 0.5 ms for a written report across all</text>
+<text x="448" y="438" font-size="14.5" fill="#6B635C">120 stores. A photo read by AI adds a few</text>
+<text x="448" y="458" font-size="14.5" fill="#6B635C">seconds. Then that store says yes in Jira.</text>
+<text x="448" y="498" font-size="12" fill="#6B635C">Source: Measured on our 50 test messages</text>
+<rect x="800" y="80" width="360" height="440" rx="14" fill="#fff" stroke="#E7E1D8"/>
+<text x="828" y="120" font-size="12.5" font-weight="700" letter-spacing="1.1" fill="#C2410C">WHAT IT COSTS</text>
+<circle cx="980.0" cy="230" r="84" fill="none" stroke="#F3D9CC" stroke-opacity="0.55" stroke-width="22"/>
+<path d="M980.0,146.0 A84,84 0 0 1 1000.9,148.6" fill="none" stroke="#C2410C" stroke-opacity="1" stroke-width="22" stroke-linecap="butt"/>
+<text x="980.0" y="238" font-size="40" font-weight="800" text-anchor="middle" fill="#C2410C">4%</text>
+<text x="980.0" y="262" font-size="15" font-weight="600" text-anchor="middle" fill="#6B635C">of sales</text>
+<text x="828" y="362" font-size="18" font-weight="700" fill="#1C1917">of a shop’s sales lost to empty</text>
+<text x="828" y="385" font-size="18" font-weight="700" fill="#1C1917">shelves</text>
+<text x="828" y="418" font-size="14.5" fill="#6B635C">For a big restaurant, owners told us the</text>
+<text x="828" y="438" font-size="14.5" fill="#6B635C">loss can run into lakhs of rupees: customers</text>
+<text x="828" y="458" font-size="14.5" fill="#6B635C">walk out and some leave a bad review.</text>
+<text x="828" y="498" font-size="12" fill="#6B635C">Source: Shop study by GMA, FMI and CIES, 2002</text>
+</svg>
