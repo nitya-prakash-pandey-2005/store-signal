@@ -15,7 +15,7 @@ ffmpeg -i film.mp4 -vf "fps=15,scale=752:-1:flags=lanczos,split[a][b];[a]palette
 
 ## The phone film
 
-`docs/images/phone.gif` plays the real phone screens from `docs/images/quick-report.png` and `docs/images/mobile.png` inside a drawn phone.
+`docs/images/phone.gif` plays the real phone screens from `docs/images/quick-report.png` and `docs/images/mobile.png` inside a drawn phone. Each tap shows an orange ripple, as in the laptop film.
 
 ```sh
 python docs/film/phone.py phone.mp4

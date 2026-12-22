@@ -33,7 +33,7 @@ def pad(img):
     out = np.full((SH, SW, 3), 248, np.uint8); out[:img.shape[0]] = img; return out
 SCREENS = [pad(fit(quick[:, 0:780])), pad(fit(quick[:, 840:1620])), pad(fit(quick[:, 1680:2460])), pad(fit(mobile[:, 618:1230]))]
 S = SW/780                             # scale from quick-report panel pixels to the phone screen
-TAPS = {0: (558*S, 651*S), 2: (632*S, 1515*S)}   # Speak; Open critical work
+TAPS = {0: (558*S, 651*S), 2: (214*S, 1515*S)}   # Speak; Open critical work
 
 # timeline: (start, screen, step text)
 STEPS = [
@@ -96,11 +96,20 @@ def overlay(t, cur):
     for i, s0 in enumerate(STEPS):
         nxt = STEPS[i+1][0] if i+1 < len(STEPS) else None
         if s0[1] in TAPS and nxt:
-            k = seg(t, nxt-0.7, nxt-0.05)
-            if 0 < k < 1:
-                x, y = TAPS[s0[1]]; x += sx; y += sy
-                c.set_source_rgba(*OR, 0.35*(1-k)); c.arc(x, y, 14+26*k, 0, 2*math.pi); c.fill()
-                c.set_source_rgba(0.15, 0.15, 0.15, 0.35*(1-k*0.5)); c.arc(x, y, 13, 0, 2*math.pi); c.fill()
+            ct = nxt - 0.6                     # the moment of the tap
+            x, y = TAPS[s0[1]]; x += sx; y += sy
+            if ct - 0.45 <= t <= ct + 0.12:    # a fingertip comes down, presses, lifts
+                a = seg(t, ct - 0.45, ct - 0.2) * (1 - seg(t, ct, ct + 0.12))
+                press = max(0, 1 - abs(t - ct)/0.12)
+                c.set_source_rgba(0.12, 0.12, 0.12, 0.30*a); c.arc(x, y, 20 - 4*press, 0, 2*math.pi); c.fill()
+            r = seg(t, ct, ct + 0.55)          # the ripple, as on the laptop film
+            if 0 < r < 1:
+                e = eout(r)
+                c.set_source_rgba(*OR, 0.32*(1-r)); c.arc(x, y, 12 + 46*e, 0, 2*math.pi); c.fill()
+                c.set_source_rgba(*OR, 0.85*(1-r)); c.set_line_width(2.5); c.arc(x, y, 12 + 46*e, 0, 2*math.pi); c.stroke()
+                r2 = seg(t, ct + 0.12, ct + 0.55)
+                if 0 < r2 < 1:
+                    c.set_source_rgba(*OR, 0.6*(1-r2)); c.set_line_width(1.5); c.arc(x, y, 10 + 30*eout(r2), 0, 2*math.pi); c.stroke()
     # recording pulse on screen 2
     if cur == 1:
         k = (t*1.6) % 1
