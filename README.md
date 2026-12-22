@@ -264,8 +264,8 @@ Then open <http://localhost:5173>. To see the numbers of the story above, run `n
 | **Jira pages** | A head office page (Custom UI, React 18), a dashboard gadget and a ticket panel (UI Kit) |
 | **Rovo agent** | One agent, *Store Signal*, with 24 actions. Each action checks who is asking and which store they run |
 | **MCP** | `rovo:mcp` shares 8 of the actions with MCP clients, with the same checks |
-| **Jira workflow validator** | `jira:workflowValidator`: Jira itself refuses to close a food safety incident until every store has confirmed the alert, so no one can skip the rule from Jira |
-| **JQL search** | `jira:entityProperty` indexes the facts of every ticket, so anyone can search them in Jira: `storeSignalSeverity = "critical" AND storeSignalBatch = "BE-203"` or `storeSignalIncident = "SIG-12"`. Fields: kind, severity, type, store, item, batch, incident |
+| **Jira workflow validator** | `jira:workflowValidator`: Jira itself refuses to close a food safety incident until every store has confirmed the alert, so no one can skip the rule from Jira. Tried on our live site on 22 December 2026: moving incident SIG-15 and report SIG-13 to Done was refused with *"Head office must send the chain-wide alert before it can be closed."* |
+| **JQL search** | `jira:entityProperty` indexes the facts of every ticket, so anyone can search them in Jira: `storeSignalSeverity = "critical" AND storeSignalBatch = "BE-203"` or `storeSignalIncident = "SIG-15"`. Fields: kind, severity, type, store, item, batch, incident. On our live site, `storeSignalKind = "incident" AND storeSignalBatch = "BE-203"` finds SIG-15 |
 | **Confluence** | 15 company guides, linked from the right ticket, plus incident reviews and first week plans for new staff |
 
 > [!IMPORTANT]
