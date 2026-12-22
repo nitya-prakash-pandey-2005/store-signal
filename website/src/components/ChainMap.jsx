@@ -99,7 +99,7 @@ export default function ChainMap() {
         </AnimatePresence>
 
         <Label x={lp[0]} y={lp[1]} text="Lincoln Park" show={s >= 1} dx={-16} anchor="end" />
-        <Label x={wv[0]} y={wv[1]} text="Wrigleyville" show={s >= 3} dx={-16} anchor="end" />
+        <Label x={wv[0]} y={wv[1]} text="Wrigleyville" show={s >= 3} dx={14} anchor="start" />
       </svg>
 
       <div className="pointer-events-none absolute left-3 top-10 flex w-[min(250px,48%)] flex-col gap-2">
