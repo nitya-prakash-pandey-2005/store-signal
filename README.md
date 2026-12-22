@@ -162,7 +162,7 @@ E = \lbrace\, i \ne o \;:\; \text{open}_i \,\wedge\, \neg\,\text{declined}_i \,\
 **4. Which store is asked.** The stores in $`E`$ are put in order by four keys, one after the other: first the stores that can send the whole amount, then the nearest, then the one with the most to spare, then the store id so the answer never changes between runs:
 
 ```math
-i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i < Q\,],\;\; d(o,i),\;\; -s_i,\;\; \text{id}_i \;\Big)
+i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i \lt Q\,],\;\; d(o,i),\;\; -s_i,\;\; \text{id}_i \;\Big)
 ```
 
 [`rankDonors`](src/domain/matching.js)
@@ -173,12 +173,12 @@ i^{*} = \arg\min_{i \in E} \Big(\; [\,s_i < Q\,],\;\; d(o,i),\;\; -s_i,\;\; \tex
 x_k = \min\Big(s_k,\; Q - \sum_{j \lt k} x_j\Big)
 ```
 
-until $`\sum x_k = Q`$. If $`\sum_{i \in E} s_i < Q`$, the chain cannot cover it and the request goes to head office instead. [`planSplit`](src/domain/matching.js)
+until $`\sum x_k = Q`$. If $`\sum_{i \in E} s_i \lt Q`$, the chain cannot cover it and the request goes to head office instead. [`planSplit`](src/domain/matching.js)
 
 **6. How serious a shortage is.** The level comes from what the store has left, never from how urgent the message sounds:
 
 ```math
-\text{level} = \begin{cases} \text{Critical} & \text{the store cannot serve} \\ \text{High} & q = 0 \\ \text{Medium} & 0 < q < m \\ \text{Low} & q \ge m \end{cases}
+\text{level} = \begin{cases} \text{Critical} & \text{the store cannot serve} \\ \text{High} & q = 0 \\ \text{Medium} & 0 \lt q \lt m \\ \text{Low} & q \ge m \end{cases}
 ```
 
 [`shortageSeverity`](src/domain/severity.js)
