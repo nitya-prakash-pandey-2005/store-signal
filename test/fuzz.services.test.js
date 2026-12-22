@@ -228,10 +228,8 @@ function nextOperation(rnd, state, h) {
       return { op, actor, scope: r.storeId, run, detail: r.id };
     }
     case 'assign': {
-      let pool = requests;
-      // Known bug A (see the skipped test below): assigning an APPROVED request leaks its reservation.
-      if (!KNOWN_BUGS) pool = requests.filter((r) => r.status !== 'APPROVED');
-      const r = pool.length ? pick(pool) : { id: 'missing' };
+      // APPROVED requests are included: assign must refuse them without touching the hold (was bug A).
+      const r = requests.length ? pick(requests) : { id: 'missing' };
       const actor = chance(0.8) ? headOffice : randomActor();
       const donor = storeArg();
       return { op, actor, hqOnly: true, run: () => h.transfers.assign(r.id, donor, actor), detail: [r.id, donor] };
@@ -410,17 +408,17 @@ test('fuzz totals are meaningful', { concurrency: false }, () => {
   console.log(`# fuzz: ${totalOps} operations, ${totalRejected} rejected, ${totalChecks} invariant checks`);
 });
 
-// Bug A: assign() never checks the request status. Head office assigning an APPROVED request moves it
-// back to WAITING_FOR_STORE without releasing the stock reserved at the first donor, so that stock
-// stays reserved forever (spare quantity shrinks with every repeat).
-test.skip('BUG A: assigning an APPROVED request leaks the reservation at the first donor', async () => {
+// Bug A, found by this fuzzer and now fixed: head office could reassign an APPROVED request, which
+// moved it back to WAITING_FOR_STORE and left the stock reserved at the first donor forever.
+// assign() now refuses once a store has accepted, and the reservation stays with that store.
+test('BUG A fixed: an APPROVED request cannot be reassigned, and its reservation stays intact', async () => {
   const h = await setup();
   const { id } = await h.transfers.report({ storeId: 'kenwood', itemKey: 'beef', quantity: 5 }, headOffice);
   await h.transfers.accept(id, managerOf('bridgeport'));
   assert.equal((await h.repository.get('stock', 'bridgeport')).items.beef.reserved, 5);
-  await h.transfers.assign(id, 'austin', headOffice);
+  await assert.rejects(h.transfers.assign(id, 'austin', headOffice), { code: 'CONFLICT' });
   const request = await h.repository.get('request', id);
-  assert.equal(request.status, 'WAITING_FOR_STORE');
-  // Nothing is APPROVED any more, so nothing should be reserved at bridgeport.
-  assert.equal((await h.repository.get('stock', 'bridgeport')).items.beef.reserved, 0);
+  assert.equal(request.status, 'APPROVED');
+  assert.equal(request.donorId, 'bridgeport');
+  assert.equal((await h.repository.get('stock', 'bridgeport')).items.beef.reserved, 5);
 });

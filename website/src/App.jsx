@@ -185,7 +185,7 @@ function Numbers() {
     { n: HELD_COUNT, label: 'stores with batch BE-203 put on hold', sub: 'the moment one store reports it' },
     { n: 0, label: 'harmful picks in 1,000 requests', sub: '642 for a nearest-store rule' },
     { n: 0, label: 'of 90 attack runs got through', sub: 'prompt injection red team' },
-    { n: 2417, label: 'automated tests', sub: 'run on every push' },
+    { n: 3315, label: 'automated tests', sub: 'run on every push' },
   ];
   return (
     <section className="border-y border-white/5 bg-ink-2/60 px-5 py-12 sm:px-8">

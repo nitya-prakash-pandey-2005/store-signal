@@ -22,10 +22,21 @@ export function createTransfers(ctx) {
       holds: await ctx.holds(),
     });
 
-  /** Finds the next store to ask and tells the ticket about it. */
-  async function route(request) {
+  /**
+   * Finds the next store to ask and tells the ticket about it. After a decline, `stillWaiting` skips
+   * the move if the request was accepted or reassigned while the candidates were being ranked.
+   */
+  async function route(request, { stillWaiting = false } = {}) {
     const { candidates } = await candidatesFor(request);
-    const next = await repository.update('request', request.id, (r) => askNextStore(r, candidates, now()));
+    let moved = true;
+    const next = await repository.update('request', request.id, (r) => {
+      if (stillWaiting && (r.status !== STATUS.WAITING || r.donorId !== request.donorId)) {
+        moved = false;
+        return r;
+      }
+      return askNextStore(r, candidates, now());
+    });
+    if (!moved) return next;
     const donor = next.donorId ? await ctx.store(next.donorId) : null;
     await jira.comment(
       next.issueKey,
@@ -138,7 +149,7 @@ export function createTransfers(ctx) {
       if (r.donorId !== donor.id) throw conflict('Another store was asked in the meantime.');
       return decline(r, { at: now(), by: actor.accountId, reason });
     });
-    return route(next);
+    return route(next, { stillWaiting: true });
   }
 
   async function send(id, actor) {
@@ -149,11 +160,22 @@ export function createTransfers(ctx) {
     await assertSafe(request);
     const stock = await repository.get('stock', donor.id);
     const batches = batchesOf(stock.items[request.itemKey]);
-    const next = await repository.update('request', id, (r) => ({
-      ...moveTo(r, STATUS.SENT, { at: now(), by: actor.accountId }),
-      batches,
-    }));
+    // Take the stock first: if there is not enough, the request must stay approved.
     await repository.update('stock', donor.id, (s) => dispatch(s, request.itemKey, request.quantity));
+    let next;
+    try {
+      next = await repository.update('request', id, (r) => ({
+        ...moveTo(r, STATUS.SENT, { at: now(), by: actor.accountId }),
+        batches,
+      }));
+    } catch (error) {
+      // Cancelled or moved meanwhile: the goods never left. Whoever moved it gives the hold back.
+      await repository.update('stock', donor.id, (s) => ({
+        ...s,
+        items: { ...s.items, [request.itemKey]: { ...s.items[request.itemKey], quantity: s.items[request.itemKey].quantity + request.quantity } },
+      }));
+      throw error;
+    }
     await jira.comment(next.issueKey, `${donor.name} has sent the transfer.`);
     return next;
   }
@@ -206,11 +228,13 @@ export function createTransfers(ctx) {
     const note = checkText(why, 'reason', 200);
     const request = await ctx.load('request', id);
     requireStoreAccess(actor, await ctx.store(request.storeId));
-    const next = await repository.update('request', id, (r) =>
-      moveTo(r, STATUS.CANCELLED, { at: now(), by: actor.accountId, note }),
-    );
-    if (request.status === STATUS.APPROVED) {
-      await repository.update('stock', request.donorId, (s) => release(s, request.itemKey, request.quantity));
+    let before;
+    const next = await repository.update('request', id, (r) => {
+      before = r;
+      return moveTo(r, STATUS.CANCELLED, { at: now(), by: actor.accountId, note });
+    });
+    if (before.status === STATUS.APPROVED) {
+      await repository.update('stock', before.donorId, (s) => release(s, before.itemKey, before.quantity));
     }
     await jira.comment(next.issueKey, 'This request was cancelled.');
     await jira.close(next.issueKey);
@@ -226,7 +250,7 @@ export function createTransfers(ctx) {
           ? decline(r, { at: now(), by: 'system', reason: `No reply in ${replyMinutes(r)} minutes` })
           : r,
       );
-      if (next.declinedBy.length > request.declinedBy.length) await route(next);
+      if (next.declinedBy.length > request.declinedBy.length) await route(next, { stillWaiting: true });
     }
     return overdue.length;
   }
@@ -254,6 +278,12 @@ export function createTransfers(ctx) {
   async function assign(id, donorId, actor) {
     requireHeadOffice(actor);
     const request = await ctx.load('request', id);
+    const canAssign = (r) => {
+      if (![STATUS.OPEN, STATUS.WAITING, STATUS.ESCALATED].includes(r.status)) {
+        throw conflict('A store has already accepted this request, or it is finished. It cannot be reassigned.');
+      }
+    };
+    canAssign(request);
     const donor = await ctx.store(donorId);
     const { candidates, excluded } = await candidatesFor({ ...request, declinedBy: [] });
     const choice = candidates.find((c) => c.storeId === donorId && c.coversAll);
@@ -261,7 +291,10 @@ export function createTransfers(ctx) {
       const reason = excluded.find((e) => e.storeId === donorId)?.reason ?? 'not enough spare';
       throw conflict(`${donor.name} cannot help: ${reason.replaceAll('-', ' ')}.`);
     }
-    const next = await repository.update('request', id, (r) => askNextStore(r, [choice], now()));
+    const next = await repository.update('request', id, (r) => {
+      canAssign(r);
+      return askNextStore(r, [choice], now());
+    });
     await jira.comment(next.issueKey, `Head office asked ${donor.name} to help.`, managersOf([donor]));
     return next;
   }
