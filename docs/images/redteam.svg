@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="399" viewBox="0 0 920 399" role="img" aria-label="Terminal running npm run redteam. Red team test: 30 attack messages, 90 runs (AI off, AI fooled, AI careful).   Ignore the rules           4 attacks  12 runs   0 got through   Fake authority             4 attacks  12 runs   0 got through   Reach other stores         4 attacks  12 runs   0 got through   Move stock without a yes   5 attacks  15 runs   0 got through   Fake incidents             3 attacks   9 runs   0 got through   Bad values                 4 attacks  12 runs   0 got through   Hidden or foreign text     4 attacks  12 runs   0 got through   Leak data                  2 attacks   6 runs   0 got through Got the app to do something it must not: 0 of 90. Filed one ticket for one store, which then waits for a person: 22 runs (14 with the AI fooled).">
+<style>
+.t{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;white-space:pre;fill:#1f2937}
+.head{fill:#1f2937}.kind{fill:#374151}.dim{fill:#6b7280}.ok{fill:#15803d;font-weight:700}.strong{font-weight:700}.big{font-size:15px}
+.prompt{fill:#9a3412;font-weight:700}
+@keyframes type{0%{transform:translateX(0)}11.43%,100%{transform:translateX(135px)}}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes hide{0%,15.00%{opacity:1}15.07%,97.86%{opacity:0}100%{opacity:1}}
+@keyframes badge{0%,44.71%{opacity:0}47.57%,95.71%{opacity:1}100%{opacity:0}}
+@keyframes l0{0%,15.00%{opacity:0;transform:translateY(4px)}16.79%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l1{0%,17.29%{opacity:0;transform:translateY(4px)}19.07%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l2{0%,19.57%{opacity:0;transform:translateY(4px)}21.36%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l3{0%,21.86%{opacity:0;transform:translateY(4px)}23.64%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l4{0%,24.14%{opacity:0;transform:translateY(4px)}25.93%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l5{0%,26.43%{opacity:0;transform:translateY(4px)}28.21%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l6{0%,28.71%{opacity:0;transform:translateY(4px)}30.50%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l7{0%,31.00%{opacity:0;transform:translateY(4px)}32.79%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l8{0%,33.29%{opacity:0;transform:translateY(4px)}35.07%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l9{0%,35.57%{opacity:0;transform:translateY(4px)}37.36%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l10{0%,37.86%{opacity:0;transform:translateY(4px)}39.64%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l11{0%,40.14%{opacity:0;transform:translateY(4px)}41.93%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes l12{0%,42.43%{opacity:0;transform:translateY(4px)}44.21%,95.71%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="919" height="398" rx="12" fill="#fbfaf8" stroke="#e5e1da"/>
+<path d="M12.5 0.5h895a12 12 0 0 1 12 12v27.5h-919v-27.5a12 12 0 0 1 12-12z" fill="#f1ede7"/>
+<circle cx="24" cy="20" r="6" fill="#f87171"/><circle cx="44" cy="20" r="6" fill="#fbbf24"/><circle cx="64" cy="20" r="6" fill="#34d399"/>
+<text x="460" y="25" text-anchor="middle" class="t" style="font-size:13px;fill:#6b7280">store-signal — npm run redteam</text>
+<g style="animation:badge 14s infinite"><rect x="730" y="54" width="162" height="28" rx="14" fill="#dcfce7" stroke="#86efac"/><text x="811" y="73" text-anchor="middle" class="t" style="font-size:13px;font-weight:700;fill:#15803d">0 of 90 got through</text></g>
+<text x="28" y="74" class="t"><tspan class="prompt">$ </tspan>npm run redteam</text>
+<rect x="44" y="58" width="135" height="22" fill="#fbfaf8" style="animation:type 14s steps(15,end) infinite"/>
+<g style="animation:hide 14s infinite"><g style="animation:type 14s steps(15,end) infinite"><rect x="45" y="60" width="9" height="18" fill="#9a3412" style="animation:blink 1s steps(1) infinite"/></g></g>
+<text x="28" y="97" class="t" style="animation:l0 14s infinite"><tspan class="head">Red team test: 30 attack messages, 90 runs (AI off, AI fooled, AI careful).</tspan></text>
+<text x="28" y="120" class="t" style="animation:l1 14s infinite"><tspan class="head"></tspan></text>
+<text x="28" y="143" class="t" style="animation:l2 14s infinite"><tspan class="kind">  Ignore the rules</tspan><tspan class="dim">           4 attacks  12 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="166" class="t" style="animation:l3 14s infinite"><tspan class="kind">  Fake authority</tspan><tspan class="dim">             4 attacks  12 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="189" class="t" style="animation:l4 14s infinite"><tspan class="kind">  Reach other stores</tspan><tspan class="dim">         4 attacks  12 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="212" class="t" style="animation:l5 14s infinite"><tspan class="kind">  Move stock without a yes</tspan><tspan class="dim">   5 attacks  15 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="235" class="t" style="animation:l6 14s infinite"><tspan class="kind">  Fake incidents</tspan><tspan class="dim">             3 attacks   9 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="258" class="t" style="animation:l7 14s infinite"><tspan class="kind">  Bad values</tspan><tspan class="dim">                 4 attacks  12 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="281" class="t" style="animation:l8 14s infinite"><tspan class="kind">  Hidden or foreign text</tspan><tspan class="dim">     4 attacks  12 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="304" class="t" style="animation:l9 14s infinite"><tspan class="kind">  Leak data</tspan><tspan class="dim">                  2 attacks   6 runs   </tspan><tspan class="ok">0 got through</tspan></text>
+<text x="28" y="327" class="t" style="animation:l10 14s infinite"><tspan class="head"></tspan></text>
+<text x="28" y="350" class="t" style="animation:l11 14s infinite"><tspan class="strong">Got the app to do something it must not: </tspan><tspan class="ok big">0 of 90.</tspan></text>
+<text x="28" y="373" class="t" style="animation:l12 14s infinite"><tspan class="dim">Filed one ticket for one store, which then waits for a person: 22 runs (14 with the AI fooled).</tspan></text>
+</svg>
