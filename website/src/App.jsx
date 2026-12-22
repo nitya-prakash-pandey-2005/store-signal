@@ -585,7 +585,7 @@ function Proof() {
           </Reveal>
         ))}
       </div>
-      <p className="mt-6 text-xs text-zinc-500">Found and fixed this way before submitting: four transfer race conditions and four photo and text privacy gaps, each with a test that failed on the old code.</p>
+      <p className="mt-6 text-xs text-zinc-500">Found and fixed this way before submitting: four transfer bugs (two of them race conditions) and four photo and text privacy gaps, each with a test that failed on the old code.</p>
     </Section>
   );
 }
