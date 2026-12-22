@@ -2,11 +2,12 @@ import {
   ArrowRight, BadgeCheck, Bot, Boxes, Camera, CheckCircle2, Clock, FileText, Gauge, Lock, Map as MapIcon, Menu, Mic,
   PhoneOff, Play, ShieldCheck, Siren, Sparkles, Store, Truck, Users, Workflow, X,
 } from 'lucide-react';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { HELD_COUNT } from './chain.js';
 import ChainMap from './components/ChainMap.jsx';
 import Headline from './components/Headline.jsx';
+import ThemeSwitcher, { useSpotlight } from './components/Theme.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
 
 const DEMO = '/demo/';
@@ -18,17 +19,17 @@ const INSTALL = 'https://developer.atlassian.com/console/install/422f3b60-a2d9-4
 
 const NAV = [
   ['How it works', '#loop'],
-  ['The rules', '#rules'],
   ['Measured', '#measured'],
   ['Rovo agent', '#agent'],
   ['Trust', '#trust'],
-  ['Why we built it', '#why'],
+  ['Try it', '#try'],
   ['FAQ', '#faq'],
 ];
 
 export default function App() {
   const { scrollYProgress } = useScroll();
   const bar = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  useSpotlight();
   return (
     <>
       <motion.div className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left bg-brand" style={{ scaleX: bar }} />
@@ -49,6 +50,7 @@ export default function App() {
         <Trust />
         <Platform />
         <Why />
+        <Guide />
         <Faq />
         <Cta />
       </main>
@@ -59,11 +61,11 @@ export default function App() {
 
 function Logo({ className = 'size-7' }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
-      <path d="M6 17 12 7l6 10" stroke="#f97316" strokeWidth="2" strokeLinejoin="round" />
-      <circle cx="12" cy="6" r="3" fill="#f97316" />
-      <circle cx="5.5" cy="18" r="2.5" fill="#f97316" />
-      <circle cx="18.5" cy="18" r="2.5" fill="#f97316" />
+    <svg viewBox="0 0 24 24" className={`text-brand ${className}`} fill="none" aria-hidden="true">
+      <path d="M6 17 12 7l6 10" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="6" r="3" fill="currentColor" />
+      <circle cx="5.5" cy="18" r="2.5" fill="currentColor" />
+      <circle cx="18.5" cy="18" r="2.5" fill="currentColor" />
     </svg>
   );
 }
@@ -76,17 +78,18 @@ function Nav() {
         <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight text-white">
           <Logo /> Store Signal
         </a>
-        <nav className="hidden items-center gap-7 text-sm text-zinc-400 md:flex" aria-label="Sections">
+        <nav className="hidden items-center gap-6 whitespace-nowrap text-sm text-zinc-400 lg:flex" aria-label="Sections">
           {NAV.map(([label, href]) => <a key={href} href={href} className="transition hover:text-white">{label}</a>)}
         </nav>
         <div className="flex items-center gap-2">
-          <a href={INSTALL} target="_blank" rel="noreferrer" className="hidden items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/40 lg:inline-flex">
+          <ThemeSwitcher />
+          <a href={INSTALL} target="_blank" rel="noreferrer" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/40 xl:inline-flex">
             Install in Jira
           </a>
-          <a href={DEMO} className="hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:bg-orange-400 sm:inline-flex">
+          <a href={DEMO} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:brightness-110 sm:inline-flex">
             Try the live demo <ArrowRight className="size-4" />
           </a>
-          <button type="button" className="rounded-lg p-2 text-zinc-300 md:hidden" onClick={() => setOpen((o) => !o)}
+          <button type="button" className="rounded-lg p-2 text-zinc-300 lg:hidden" onClick={() => setOpen((o) => !o)}
             aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -95,7 +98,7 @@ function Nav() {
       <AnimatePresence>
         {open && (
           <motion.nav initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-white/5 md:hidden" aria-label="Sections">
+            className="overflow-hidden border-t border-white/5 lg:hidden" aria-label="Sections">
             <div className="flex flex-col gap-1 px-5 py-4">
               {NAV.map(([label, href]) => (
                 <a key={href} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-zinc-300 hover:bg-white/5">{label}</a>
@@ -134,7 +137,7 @@ function Hero() {
           </Reveal>
           <Reveal delay={0.18}>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <a href={DEMO} className="ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:bg-orange-400">
+              <a href={DEMO} className="ring-gradient glow group inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:brightness-110">
                 Open the live demo <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
               </a>
               <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-white/40">
@@ -155,9 +158,11 @@ function Hero() {
           </Reveal>
         </div>
         <Reveal delay={0.1}>
-          <div className="frame relative p-2 shadow-2xl shadow-black/60">
-            <ChainMap />
-          </div>
+          <Parallax>
+            <div className="frame relative p-2 shadow-2xl shadow-black/60">
+              <ChainMap />
+            </div>
+          </Parallax>
         </Reveal>
       </div>
     </section>
@@ -327,6 +332,73 @@ function Compare() {
   );
 }
 
+
+/** Moves its child a little slower than the page, for depth. */
+function Parallax({ children }) {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], [40, -40]);
+  return <motion.div ref={ref} style={{ y }}>{children}</motion.div>;
+}
+
+const GUIDE_ID = 'yhqi9jydybA';
+const CHAPTERS = [
+  [0, 'Install the app'], [12, 'Load the demo chain'], [23, 'Report from a phone'], [36, 'Report a food safety problem'],
+  [46, 'Report it at a second store and send the alert'], [63, 'Ask for a replacement'], [75, 'Ask the Rovo agent'],
+  [88, 'Hiring and calendar'], [99, 'Bonus: try to close it early'],
+];
+const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+
+function Guide() {
+  const [start, setStart] = useState(null);
+  return (
+    <Section id="try" kicker="Try it yourself" title={<>Nine steps. <span className="text-gradient">About ten minutes.</span></>}
+      lead="Install it on your own Atlassian site, load the demo chain and follow along. Pick a step to jump straight to it.">
+      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <Reveal className="frame glow relative aspect-video">
+          {start === null ? (
+            <button type="button" onClick={() => setStart(0)} className="group absolute inset-0" aria-label="Play the how-to-try guide">
+              <img src="/media/guide.jpg" alt="" className="size-full object-cover transition duration-500 group-hover:scale-[1.02]" />
+              <span className="absolute bottom-5 left-5 inline-flex items-center gap-3 rounded-full bg-brand py-2 pl-2 pr-5 font-semibold text-ink shadow-2xl transition group-hover:scale-105">
+                <span className="grid size-9 place-items-center rounded-full bg-ink/15"><Play className="ml-0.5 size-4 fill-ink text-ink" /></span>
+                Play the guide · 1:52
+              </span>
+            </button>
+          ) : (
+            <iframe key={start} className="absolute inset-0 size-full" title="How to try Store Signal"
+              src={`https://www.youtube-nocookie.com/embed/${GUIDE_ID}?rel=0&modestbranding=1&autoplay=1&start=${start}`}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          )}
+        </Reveal>
+        <Reveal delay={0.06} className="frame p-3">
+          <ol className="space-y-1">
+            {CHAPTERS.map(([t, label], i) => (
+              <li key={t}>
+                <button type="button" onClick={() => setStart(t)}
+                  className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${start === t ? 'bg-brand/15' : 'hover:bg-white/5'}`}>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${start === t ? 'bg-brand text-ink' : 'bg-white/10 text-zinc-300 group-hover:bg-brand/30'}`}>
+                    {i < 8 ? i + 1 : '★'}
+                  </span>
+                  <span className="flex-1 text-sm text-zinc-200">{label}</span>
+                  <span className="font-mono text-xs text-zinc-500">{mmss(t)}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 px-3 pt-3">
+            <a href={INSTALL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-ink transition hover:brightness-110">
+              Install in Jira <ArrowRight className="size-4" />
+            </a>
+            <a href={DEMO} className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-white/40">
+              Or try the browser demo
+            </a>
+          </div>
+        </Reveal>
+      </div>
+    </Section>
+  );
+}
+
 function Faq() {
   const qs = [
     ['Does every store need a Jira licence?', 'No. Store teams can report through the service project portal or by email, like any Jira Service Management customer. Head office and the managers who accept transfers work in Jira.'],
@@ -365,7 +437,8 @@ function StepBar({ steps }) {
   }, []);
   return (
     <div className="sticky top-20 z-30 mb-14 flex justify-center">
-      <nav aria-label="Story steps" className="flex gap-1 rounded-full border border-white/10 bg-ink/80 p-1.5 shadow-xl shadow-black/40 backdrop-blur">
+      <nav aria-label="Story steps" className="relative flex gap-1 overflow-hidden rounded-full border border-white/10 bg-ink/80 p-1.5 shadow-xl shadow-black/40 backdrop-blur">
+        <motion.span aria-hidden="true" className="absolute bottom-0 left-0 h-0.5 bg-brand" animate={{ width: `${((active + 1) / steps.length) * 100}%` }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
         {steps.map((s, i) => (
           <a key={s.n} href={`#step-${s.n}`}
             className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${active === i ? 'bg-brand text-ink' : 'text-zinc-400 hover:text-white'}`}>
@@ -402,15 +475,16 @@ function Loop() {
     },
   ];
   return (
-    <Section id="loop" kicker="How it works" title={<>Detect. Contain. <span className="text-brand">Recover.</span></>}
+    <Section id="loop" className="[overflow-x:clip]" kicker="How it works" title={<>Detect. Contain. <span className="text-brand">Recover.</span></>}
       lead="One loop, from the first report to safe stock on the grill. Rules in code make every decision; AI only reads the photo and the voice note.">
+      <div className="rings" aria-hidden="true"><span /><span /><span /></div>
       <StepBar steps={steps} />
       <div className="space-y-24">
         {steps.map((s, i) => (
           <div key={s.n} id={`step-${s.n}`} data-step={i} className={`step scroll-mt-40 grid items-center gap-10 lg:grid-cols-2 ${i % 2 ? 'lg:[&>*:first-child]:order-2' : ''}`}>
             <Reveal>
               <div className="flex items-center gap-3">
-                <span className="rounded-md border border-brand/60 px-2 py-1 font-mono text-xs font-semibold text-orange-300">{s.time}</span>
+                <span className="rounded-md border border-brand/60 px-2 py-1 font-mono text-xs font-semibold text-brand-soft">{s.time}</span>
                 <span className="display text-6xl text-white/10">{s.n}</span>
                 <span className="inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1 text-sm font-semibold text-brand"><s.icon className="size-4" /> {s.title}</span>
               </div>
@@ -461,7 +535,7 @@ function Rules() {
         {formulas.map(([k, v]) => (
           <div key={k} className="grid gap-2 px-6 py-4 sm:grid-cols-[220px_1fr]">
             <span className="text-sm text-zinc-400">{k}</span>
-            <code className="font-mono text-sm text-orange-200">{v}</code>
+            <code className="font-mono text-sm text-brand-soft">{v}</code>
           </div>
         ))}
       </Reveal>
@@ -661,7 +735,7 @@ function Platform() {
     <Section id="platform" kicker="Built on Atlassian" title="Your work already lives in Jira. Now your stores do too.">
       <Reveal className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-zinc-400">Try it on your own Atlassian site in about 10 minutes.</p>
-        <a href={GUIDE} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-sm font-semibold text-orange-200 transition hover:bg-brand/20">
+        <a href={GUIDE} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand-soft transition hover:bg-brand/20">
           <Play className="size-3.5 fill-current" /> Watch the 9-step guide (1:52)
         </a>
       </Reveal>
@@ -716,7 +790,7 @@ function Why() {
               <img src="/media/founder.jpg" alt="" className="size-10 rounded-full object-cover ring-1 ring-white/15" loading="lazy" />
               <p className="text-sm text-zinc-400">Founder and CEO of Quinckle, on what restaurant owners told him</p>
             </div>
-            <a href={`${FILM_LINK}?t=178`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-orange-300 hover:text-orange-200">
+            <a href={`${FILM_LINK}?t=178`} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand-soft hover:text-brand-soft">
               <Play className="size-3.5 fill-current" /> Hear it in his words (2:58)
             </a>
           </Reveal>
@@ -745,14 +819,14 @@ function Cta() {
           <h2 className="display text-5xl text-white sm:text-6xl">When one store has a problem, the whole chain helps.</h2>
           <p className="mt-5 text-lg text-zinc-300">Open the head office page with 120 stores and open work at every level. Report sour beef at two stores and watch the chain respond.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={DEMO} className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:bg-orange-400">
+            <a href={DEMO} className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3.5 font-semibold text-ink transition hover:brightness-110">
               Open the live demo <ArrowRight className="size-4" />
             </a>
             <a href="#film" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 font-semibold text-white hover:border-white/50">
               <Play className="size-4 fill-white" /> Watch the film
             </a>
           </div>
-          <a href={INSTALL} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-300 hover:text-orange-200">
+          <a href={INSTALL} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-soft hover:text-brand-soft">
             Install Store Signal in Jira and Confluence <ArrowRight className="size-4" />
           </a>
           <p className="mt-2 text-sm text-zinc-400">Jira is required, Confluence is optional, and Rovo is needed for the agent. <a href={GUIDE} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-zinc-200">How to try it, in 1:52</a>.</p>

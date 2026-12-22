@@ -42,8 +42,8 @@ export default function ChainMap() {
         aria-label={`Map of the 120 stores of the invented Brightfork Burgers chain around Chicago. ${STEPS[s].text}`}>
         <defs>
           <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#f97316" stopOpacity="0.55" />
-            <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--color-brand)" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="var(--color-brand)" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="lake" x1="0" x2="1">
             <stop offset="0%" stopColor="#0b1a2e" />
