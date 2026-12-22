@@ -37,5 +37,6 @@ export function fakeJira() {
     note: record('note'),
     attach: record('attach'),
     setDueDate: record('setDueDate'),
+    index: record('index'),
   };
 }

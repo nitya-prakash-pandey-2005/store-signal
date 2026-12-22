@@ -8,8 +8,15 @@ import { CATEGORIES, isCategory } from '../domain/problems.js';
 import { SEVERITY } from '../domain/severity.js';
 import { managersOf } from './network.js';
 
+import { searchFacts } from '../domain/search.js';
+
 export function createIncidents(ctx, transfers, guides) {
   const { repository, jira, now } = ctx;
+
+  /** Keeps the JQL facts of a store report up to date, with the incident it belongs to. */
+  async function indexReport(report, incidentKey) {
+    await jira.index(report.issueKey, searchFacts({ kind: 'problem', ...report, store: await ctx.store(report.storeId), incidentKey }));
+  }
 
   /** Adds a report to an open incident, or starts one when enough stores agree. */
   async function group(report) {
@@ -18,6 +25,7 @@ export function createIncidents(ctx, transfers, guides) {
       const incident = await repository.update('incident', open.id, (i) => addReport(i, report, now()));
       await repository.update('report', report.id, (r) => ({ ...r, incidentId: open.id }));
       await jira.link(incident.issueKey, report.issueKey);
+      await indexReport(report, incident.issueKey);
       return incident;
     }
     const related = relatedReports(report, await repository.list('report'));
@@ -34,9 +42,11 @@ export function createIncidents(ctx, transfers, guides) {
     });
     const incident = { ...draft, issueKey };
     await repository.create('incident', incident.id, incident);
+    await jira.index(issueKey, searchFacts({ kind: 'incident', ...draft, incidentKey: issueKey }));
     for (const r of related) {
       await repository.update('report', r.id, (x) => ({ ...x, incidentId: incident.id }));
       await jira.link(issueKey, r.issueKey);
+      await indexReport(r, issueKey);
     }
     return incident;
   }
@@ -80,6 +90,7 @@ export function createIncidents(ctx, transfers, guides) {
       createdBy: actor.accountId ?? 'system', createdAt: now(), updatedAt: now(),
     };
     await repository.create('report', report.id, report);
+    await jira.index(key, searchFacts({ kind: 'problem', ...report, store }));
     if (category === 'food-safety') await transfers.rerouteHeld();
     const incident = await group(report);
     return { ...report, incidentId: incident?.id ?? null };

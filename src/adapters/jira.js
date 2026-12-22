@@ -101,6 +101,14 @@ export function createJira(getSettings) {
     }),
   );
 
+  /** Saves the ticket's facts as the issue property store-signal, which Jira indexes for JQL (jira:entityProperty). */
+  const index = bestEffort('search facts', (issueKey, facts) =>
+    request(route`/rest/api/3/issue/${issueKey}/properties/store-signal`, {
+      method: 'PUT',
+      body: JSON.stringify(facts),
+    }),
+  );
+
   /** Adds a photo or voice note to a ticket. */
   async function attach(issueKey, file) {
     const { type, body } = multipart(file);
@@ -111,7 +119,7 @@ export function createJira(getSettings) {
     });
   }
 
-  return { createIssue, attach, comment, link, close, describe, note, setDueDate };
+  return { createIssue, attach, comment, link, close, describe, note, setDueDate, index };
 }
 
 export async function listProjects() {

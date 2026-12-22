@@ -1,3 +1,4 @@
+import { searchFacts } from '../domain/search.js';
 import { inMiles } from '../domain/geo.js';
 import { KINDS, describeAmount, findItem } from '../domain/catalogue.js';
 import { conflict, invalid } from '../domain/errors.js';
@@ -94,6 +95,7 @@ export function createTransfers(ctx) {
       history: [{ status: STATUS.OPEN, at: now(), by: actor.accountId ?? 'system' }],
     };
     await repository.create('request', id, request);
+    await jira.index(key, searchFacts({ kind: 'request', severity, store, itemKey }));
     return request;
   }
 

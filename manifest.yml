@@ -153,6 +153,35 @@ modules:
     - key: ticket-reader
       queue: tickets-to-read
       function: read-ticket
+  jira:entityProperty:
+    - key: store-signal-search
+      entityType: issue
+      propertyKey: store-signal
+      values:
+        - path: kind
+          type: string
+          searchAlias: storeSignalKind
+        - path: severity
+          type: string
+          searchAlias: storeSignalSeverity
+        - path: type
+          type: string
+          searchAlias: storeSignalType
+        - path: store
+          type: string
+          searchAlias: storeSignalStore
+        - path: storeId
+          type: string
+          searchAlias: storeSignalStoreId
+        - path: item
+          type: string
+          searchAlias: storeSignalItem
+        - path: batch
+          type: string
+          searchAlias: storeSignalBatch
+        - path: incident
+          type: string
+          searchAlias: storeSignalIncident
   jira:workflowValidator:
     - key: food-safety-close-check
       name: 'Store Signal: food safety alert confirmed'
