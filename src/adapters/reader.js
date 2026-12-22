@@ -44,8 +44,11 @@ const photoPart = (url) => {
 
 /** Reads photos, messages and voice notes with Gemini. Without a key, only a simple text parser is used. */
 export function createReader({ fetch, env = process.env }) {
-  /** A key pasted with a space, a line break or quotes around it would be refused before it leaves the server. */
-  const apiKey = () => String(env.GEMINI_API_KEY ?? '').trim().replace(/^["']|["']$/g, '');
+  /**
+   * A key pasted with a space, a line break, quotes or an invisible character (from a PDF, chat or
+   * password manager) is refused before it leaves the server. Keys only use printable ASCII, so the rest goes.
+   */
+  const apiKey = () => String(env.GEMINI_API_KEY ?? '').replace(/[^\x21-\x7e]/g, '').replace(/^["']+|["']+$/g, '');
 
   async function askModel(model, request) {
     const response = await withTimeLimit(
@@ -65,7 +68,7 @@ export function createReader({ fetch, env = process.env }) {
       return await askModel(env.GEMINI_MODEL || DEFAULT_MODEL, request);
     } catch (error) {
       if (error.status && !TRY_AGAIN.includes(error.status)) throw error;
-      console.warn('Trying the backup model.', error.message);
+      console.warn('Trying the backup model.', error.message, error.cause?.code ?? '');
       return askModel(BACKUP_MODEL, request);
     }
   }
@@ -85,7 +88,7 @@ export function createReader({ fetch, env = process.env }) {
       return cleanReading(JSON.parse(answer));
     } catch (error) {
       // A ticket must still work when AI is not available.
-      console.error('AI reading failed', error.message);
+      console.error('AI reading failed', error.message, error.cause?.code ?? '', error.cause?.message ?? '');
       return null;
     }
   }
