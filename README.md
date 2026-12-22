@@ -737,3 +737,10 @@ Nothing is sent to Google until you add a Gemini API key. After that, a ticket w
 Google Calendar is separate and optional. When a person connects it, the app sends the title, time, store and ticket number of an event, and the candidate's email if someone enters it. The app does not save that email. Forge keeps the Google sign-in.
 
 </details>
+
+<h1 align="center"><b>Team</b></h1>
+
+| | GitHub |
+| --- | --- |
+| Shivam Singh | [@shivamait29-dot](https://github.com/shivamait29-dot) |
+| Nitya Prakash Pandey | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
