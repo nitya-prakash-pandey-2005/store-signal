@@ -45,10 +45,6 @@ The only thing that changes is who reports the batch, and when.
 
 Food safety needs 2 stores. Every other problem needs 3, so card readers down at Evanston, Skokie and Rogers Park become an incident only with the third report.
 
-## The story, start to finish
-
-<img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
-
 ## The agent in Rovo
 
 One agent, **Store Signal**, with 24 actions. It takes two jobs in one message, answers in the store's language, and cannot be talked into a higher level, a hidden order or an alert nobody approved.
