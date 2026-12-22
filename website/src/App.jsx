@@ -8,6 +8,7 @@ import { HELD_COUNT } from './chain.js';
 import ChainMap from './components/ChainMap.jsx';
 import Headline from './components/Headline.jsx';
 import SignalField from './components/SignalField.jsx';
+import TraceStory from './components/TraceStory.jsx';
 import { BackToTop, Wordmark, usePointerEffects } from './components/Delight.jsx';
 import ModeToggle, { useSpotlight } from './components/Theme.jsx';
 import { Clip, Counter, Reveal, Section, Source } from './components/ui.jsx';
@@ -46,6 +47,8 @@ export default function App() {
         <WhoFor />
         <Loop />
         <Rules />
+        <Trace />
+        <Proof />
         <Measured />
         <HeadOffice />
         <Agent />
@@ -550,6 +553,39 @@ function Rules() {
           </div>
         ))}
       </Reveal>
+    </Section>
+  );
+}
+
+function Trace() {
+  return (
+    <Section id="trace" kicker="New · Suspect lots" title={<>Two reports. <span className="text-brand">One cause.</span></>}
+      lead="Staff rarely know the batch, and they often blame the wrong item. Store Signal crosses every store that reported a food safety problem with every lot those stores hold or received, ranks the lot that explains them all, and lists the stores that hold it but have not noticed yet. Then it writes the recall file a regulator asks for.">
+      <TraceStory />
+    </Section>
+  );
+}
+
+function Proof() {
+  const items = [
+    [3315, 'automated tests, all passing', 'Run on every push to GitHub'],
+    [875739, 'invariant checks in a stateful fuzz', '16,246 random real service calls, 300 seeds'],
+    [553, 'red-team attack tests', 'CSV formula injection, prototype pollution, spoofed users, PII leaks'],
+    [75, 'mutation score, sampled', '79 of 105 code mutants caught by the tests', '%'],
+  ];
+  return (
+    <Section id="proof" kicker="Proof, not promises" title={<>We tried to break it. <span className="text-brand">Here is the count.</span></>}
+      lead="Every number below comes from a command in the repository. The fuzz runs real transfers, reports and alerts with random users, and checks after every step that stock never goes negative, a held batch is never sent, and no one acts for a store they do not run.">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(([n, label, sub, suffix], i) => (
+          <Reveal key={label} delay={i * 0.06} className="frame tilt p-6">
+            <p className="display text-gradient text-5xl tabular-nums"><Counter to={n} suffix={suffix ?? ''} /></p>
+            <p className="mt-3 font-medium text-white">{label}</p>
+            <p className="mt-1 text-sm text-zinc-400">{sub}</p>
+          </Reveal>
+        ))}
+      </div>
+      <p className="mt-6 text-xs text-zinc-500">Found and fixed this way before submitting: four transfer race conditions and four photo and text privacy gaps, each with a test that failed on the old code.</p>
     </Section>
   );
 }

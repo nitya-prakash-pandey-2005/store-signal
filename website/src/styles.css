@@ -112,6 +112,9 @@ body {
 .rings span:nth-child(2) { animation-delay: 2.5s; } .rings span:nth-child(3) { animation-delay: 5s; }
 @keyframes ss-ring { 0% { transform: scale(.15); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
 @keyframes ss-march { to { stroke-dashoffset: -12; } }
+@keyframes ss-fade-in { to { opacity: 1; } }
+.ss-ping { transform-box: fill-box; transform-origin: center; animation: ss-ping 1.6s ease-out infinite; }
+@keyframes ss-ping { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.4); opacity: 0; } }
 
 /* Magnetic buttons ease back when the pointer leaves. */
 .magnetic { transition: translate .35s cubic-bezier(.22,1,.36,1); }
@@ -126,7 +129,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .tilt { transform: none !important; }
-  .text-gradient, .aurora span, .ring-gradient::before, .ss-march, .marquee, .rings span { animation: none !important; }
+  .text-gradient, .aurora span, .ring-gradient::before, .ss-march, .ss-ping, .marquee, .rings span { animation: none !important; }
   .ss-draw { stroke-dashoffset: 0; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
