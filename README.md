@@ -92,81 +92,6 @@ So the demo uses an invented US chain, Brightfork Burgers, with 120 stores aroun
 The map is drawn by the app itself, so it needs no map service and sends no data. Roads, water and land come from [Natural Earth](https://www.naturalearthdata.com/) and the US Census Bureau, both public domain.
 </details>
 
-## Architecture
-
-Every decision goes through the same rules, whoever asks: a ticket, the head office page, the Rovo agent or an MCP client. AI may only read.
-
-```mermaid
-flowchart LR
-  subgraph Jira["Jira Service Management"]
-    TK[Store ticket<br/>portal, email or app]
-    HO[Head office page]
-    GP[Gadget and<br/>ticket panel]
-    CK[5 minute check<br/>scheduled trigger]
-  end
-  subgraph Agents
-    RV[Rovo agent<br/>24 actions]
-    MCP[MCP tools<br/>8 of the actions]
-  end
-  TK --> Q[Queue<br/>ticket reader]
-  Q --> RD[Gemini reads<br/>photo and voice<br/>optional]
-  RD --> CL[Fixed answer list<br/>every value checked]
-  CL --> SV[Services<br/>one flow each]
-  Q --> SV
-  HO & GP & CK & RV & MCP --> SV
-  SV --> R{{Rules in code<br/>severity, safety holds,<br/>incidents, which store,<br/>who may act}}
-  KV[(Forge storage<br/>version check<br/>on every write)] <--> SV
-  R --> OUT1[Ticket filled in,<br/>priority and due time]
-  R --> OUT2[Draft alert<br/>head office sends]
-  R --> OUT3[Store asked<br/>store accepts]
-  R --> OUT4[Guide from<br/>Confluence]
-  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
-  classDef ai fill:#F3E8FF,stroke:#7C3AED,color:#3B0764,stroke-dasharray:5 4
-  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
-  class R core
-  class RD ai
-  class OUT2,OUT3 person
-```
-
-<sub>Rust: where every decision is made. Purple dashed: AI, outside Atlassian, used only with a Gemini key. Green: a person has to act before anything reaches other stores.</sub>
-
-## Where a person must say yes
-
-The rules do the sorting. People make the moves that reach other stores. This is the path of one report:
-
-```mermaid
-flowchart TD
-  A([Report from a store]) --> P{{Rules: problem type,<br/>item, batch}}
-  P --> S[Severity from the table,<br/>not from the words]
-  P --> H[Safety hold on the batch:<br/>those stores cannot share it]
-  P --> N{{Same batch at another store<br/>within 2 hours?}}
-  N -->|no| ONE[One store ticket]
-  N -->|yes| INC[Chain-wide incident<br/>with a draft alert]
-  INC --> HQ{Head office<br/>reviews the alert}
-  HQ -->|sends| ALL[Every open store must confirm]
-  ONE --> REP[Replacement asked<br/>from the nearest safe store]
-  INC --> REP
-  REP --> ST{The other store<br/>accepts?}
-  ST -->|yes| RES[Stock reserved]
-  ST -->|no or no reply| NEXT[Next store asked]
-  NEXT -.-> ST
-  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
-  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
-  class P,N core
-  class HQ,ST person
-```
-
-The code has four layers. The domain rules import nothing from the other three, so they are easy to read and test.
-
-| Layer | Folder | Job |
-| --- | --- | --- |
-| Handlers | `src/handlers` | Receive events, Rovo actions, page calls and the timer |
-| Services | `src/services` | Run one complete flow, such as a transfer or an incident |
-| Domain | `src/domain` | Hold every business rule, with no Forge code |
-| Adapters | `src/adapters` | Talk to Forge storage, Jira and Gemini |
-
-`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site. The full diagram, with every service and adapter: [docs/architecture.md](docs/architecture.md).
-
 ## Same report, three outcomes
 
 The only thing that changes is who reports the batch, and when.
@@ -528,6 +453,81 @@ Judges can start with [JUDGES.md](JUDGES.md). To help, read [CONTRIBUTING.md](CO
 - The service dates in the demo are invented.
 - Distances are straight lines, not driving routes.
 - The app's own pages are in English. Messages can be in other languages when AI reading is on.
+
+## Architecture
+
+Every decision goes through the same rules, whoever asks: a ticket, the head office page, the Rovo agent or an MCP client. AI may only read.
+
+```mermaid
+flowchart LR
+  subgraph Jira["Jira Service Management"]
+    TK[Store ticket<br/>portal, email or app]
+    HO[Head office page]
+    GP[Gadget and<br/>ticket panel]
+    CK[5 minute check<br/>scheduled trigger]
+  end
+  subgraph Agents
+    RV[Rovo agent<br/>24 actions]
+    MCP[MCP tools<br/>8 of the actions]
+  end
+  TK --> Q[Queue<br/>ticket reader]
+  Q --> RD[Gemini reads<br/>photo and voice<br/>optional]
+  RD --> CL[Fixed answer list<br/>every value checked]
+  CL --> SV[Services<br/>one flow each]
+  Q --> SV
+  HO & GP & CK & RV & MCP --> SV
+  SV --> R{{Rules in code<br/>severity, safety holds,<br/>incidents, which store,<br/>who may act}}
+  KV[(Forge storage<br/>version check<br/>on every write)] <--> SV
+  R --> OUT1[Ticket filled in,<br/>priority and due time]
+  R --> OUT2[Draft alert<br/>head office sends]
+  R --> OUT3[Store asked<br/>store accepts]
+  R --> OUT4[Guide from<br/>Confluence]
+  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+  classDef ai fill:#F3E8FF,stroke:#7C3AED,color:#3B0764,stroke-dasharray:5 4
+  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
+  class R core
+  class RD ai
+  class OUT2,OUT3 person
+```
+
+<sub>Rust: where every decision is made. Purple dashed: AI, outside Atlassian, used only with a Gemini key. Green: a person has to act before anything reaches other stores.</sub>
+
+## Where a person must say yes
+
+The rules do the sorting. People make the moves that reach other stores. This is the path of one report:
+
+```mermaid
+flowchart TD
+  A([Report from a store]) --> P{{Rules: problem type,<br/>item, batch}}
+  P --> S[Severity from the table,<br/>not from the words]
+  P --> H[Safety hold on the batch:<br/>those stores cannot share it]
+  P --> N{{Same batch at another store<br/>within 2 hours?}}
+  N -->|no| ONE[One store ticket]
+  N -->|yes| INC[Chain-wide incident<br/>with a draft alert]
+  INC --> HQ{Head office<br/>reviews the alert}
+  HQ -->|sends| ALL[Every open store must confirm]
+  ONE --> REP[Replacement asked<br/>from the nearest safe store]
+  INC --> REP
+  REP --> ST{The other store<br/>accepts?}
+  ST -->|yes| RES[Stock reserved]
+  ST -->|no or no reply| NEXT[Next store asked]
+  NEXT -.-> ST
+  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
+  class P,N core
+  class HQ,ST person
+```
+
+The code has four layers. The domain rules import nothing from the other three, so they are easy to read and test.
+
+| Layer | Folder | Job |
+| --- | --- | --- |
+| Handlers | `src/handlers` | Receive events, Rovo actions, page calls and the timer |
+| Services | `src/services` | Run one complete flow, such as a transfer or an incident |
+| Domain | `src/domain` | Hold every business rule, with no Forge code |
+| Adapters | `src/adapters` | Talk to Forge storage, Jira and Gemini |
+
+`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site. The full diagram, with every service and adapter: [docs/architecture.md](docs/architecture.md).
 
 ## Security: AI can be fooled, the app cannot
 
