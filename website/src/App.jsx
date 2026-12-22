@@ -185,7 +185,7 @@ function Numbers() {
     { n: HELD_COUNT, label: 'stores with batch BE-203 put on hold', sub: 'the moment one store reports it' },
     { n: 0, label: 'harmful picks in 1,000 requests', sub: '642 for a nearest-store rule' },
     { n: 0, label: 'of 90 attack runs got through', sub: 'prompt injection red team' },
-    { n: 270, label: 'automated tests', sub: 'run on every push' },
+    { n: 2417, label: 'automated tests', sub: 'run on every push' },
   ];
   return (
     <section className="border-y border-white/5 bg-ink-2/60 px-5 py-12 sm:px-8">
@@ -415,6 +415,7 @@ function Faq() {
     ['Does AI make the decisions?', 'No. AI only reads a photo or a voice note. Rules in code set the severity, the safety hold, the incident and the store to ask, and a person sends every alert and accepts every transfer.'],
     ['What data leaves our Atlassian site?', 'Nothing, until you add a Gemini API key for photo and voice reading. Then only that ticket\u2019s text, up to 3 photos and 3 voice notes are sent, after phone numbers, emails, card numbers and photo GPS are removed. Google Calendar is separate and optional.'],
     ['Does it work with our POS?', 'Not yet. Stock comes from counts the stores enter. A live stock feed from the POS is the next step.'],
+    ['Can it help with a recall?', 'It helps head office find the lot. When two stores report food safety problems, the Suspect lots card ranks the lots they share and lists the stores that hold it but have not reported. Recall pack downloads a CSV for one lot, with columns after the FDA FSMA 204 shipping and receiving data, and it lists what is missing instead of guessing. It is a demo aid, not a compliance certification or legal advice, and it is not on the live site yet.'],
     ['How long does setup take?', 'A few minutes. As a Jira admin, open Apps > Store Signal and click Create demo project: it makes a service project, adds the food safety rule to its workflow, loads the 120 sample stores and makes you head office. Confluence guides are optional and take one more click.'],
   ];
   return (

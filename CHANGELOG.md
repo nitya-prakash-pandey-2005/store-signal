@@ -13,6 +13,7 @@ All notable changes to Store Signal are listed here. The format follows [Keep a 
 - `npm run accuracy`: 50 manager messages and 20 fresh ones, with honest scores.
 - `npm run redteam`: a red team test in 8 kinds with 30 prompt injection messages in 90 runs, and a check that sees real harm.
 - The text rules now read moldy, slimy and past its date as food safety, and fryer oil as oil.
+- Suspect lots: the head office page ranks the lots that explain recent food safety reports and lists the stores that hold them but have not reported. Recall pack: a CSV for one lot with shipping and receiving rows from store-to-store transfers, columns after the FSMA 204 Key Data Elements, and a list of missing facts. Demo aid, not a compliance certification. Tests now number 2,417.
 
 ## [0.1.0] - 2026-12-22
 

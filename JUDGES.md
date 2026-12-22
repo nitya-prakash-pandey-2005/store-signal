@@ -18,6 +18,7 @@ Restaurant chains already have the help and the warning signs inside the chain. 
 | 2 | The app on a phone | Choose **Lincoln Park** and tap **Take a photo** or **Speak**. A full ticket is made without a form |
 | 3 | Report sour beef, batch `BE-203`, at Lincoln Park | A **Critical** ticket. Stores with BE-203 can no longer share beef |
 | 4 | Report the same batch at **Wrigleyville** | Both tickets join into one chain-wide incident with a draft alert |
+| 4a | Optional: the head office dashboard | The **Suspect lots** card names beef BE-203 and the 32 stores to warn. **Recall pack** downloads the regulator CSV |
 | 5 | The incident | Edit and send the alert. The progress bar counts the stores that confirm |
 | 6 | The Lincoln Park ticket panel | **Ask for a replacement**: Old Town is asked for 6 lb, 1.1 miles away |
 | 7 | Rovo chat, agent **Store Signal** | Ask `What do I have to do now?` and `Lincoln Park needs 5 lb of beef by 6 PM` |
@@ -40,6 +41,8 @@ The local preview, `npm --prefix static/dashboard run dev`, shows every page.
 | Severity of each problem type | [`src/domain/problems.js`](src/domain/problems.js), [`src/domain/severity.js`](src/domain/severity.js) |
 | When reports become one incident | [`src/domain/incidents.js`](src/domain/incidents.js) |
 | Which store is asked, and which are skipped | [`src/domain/matching.js`](src/domain/matching.js) |
+| Which lot explains the reports, and who to warn | [`src/domain/trace.js`](src/domain/trace.js) |
+| What goes in the recall CSV | [`src/domain/recall.js`](src/domain/recall.js) |
 | Who may do what | [`src/domain/policy.js`](src/domain/policy.js) |
 | Limits on amounts, notes and dates | [`src/domain/limits.js`](src/domain/limits.js) |
 
@@ -50,6 +53,7 @@ AI only reads photos, voice notes and unclear messages. Its answer must fit a fi
 - Brightfork Burgers, its stores, stock and costs are invented.
 - On 20 fresh messages, the text rules alone read 13 right. With Gemini, as the app runs, 18 of 20 were right and all 4 food safety messages were caught (22 December 2026, free key, some calls throttled). Real photos and voice notes from stores are not measured yet.
 - Stock comes from manual counts. A POS connection is on the roadmap, not in the app.
+- Suspect lots and the recall pack are tested but not deployed to the live site yet. The recall CSV is a demo aid, not a compliance certification or legal advice.
 - Photo and voice reading uses Gemini, outside Atlassian. Without a key, the app still understands simple messages and asks for anything missing.
 
 More detail: [README](README.md), [architecture](docs/architecture.md), [security](SECURITY.md).

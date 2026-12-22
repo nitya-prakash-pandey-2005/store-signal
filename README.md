@@ -11,7 +11,7 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-270_passing-2E7D32) ![Coverage](https://img.shields.io/badge/coverage-92%25_lines-2E7D32)
+![Tests](https://img.shields.io/badge/tests-2%2C417_passing-2E7D32) ![Coverage](https://img.shields.io/badge/coverage-92%25_lines-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -35,7 +35,7 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > [!NOTE]
 > Built for Atlassian Codegeist 2026, Specialized Industries.
 > **Status: live.** Version 2 runs in production on Atlassian Forge since 22 December 2026, built from `main`, in Jira and Confluence with the Rovo agent. **[Install it on your site](https://developer.atlassian.com/console/install/422f3b60-a2d9-4a55-9fab-0a8e4567d95f?signature=AYABeA7yNJYcXs9krf%2BFClpmTxEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJ0ogwdQczuHHWTLdd%2BECH%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK66buX8kb%2FbcNavaJJvh6TwXpR62ru8Mc1X1jUdN6EXgJfspFUlt15%2F748%2B%2FDQ0ju0Mhp%2F9IreX9y1pBjC%2Bod35nE%3D&product=jira&product=confluence)** (Jira is required, Confluence is optional).
-> **Real and invented:** the code, the 270 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
+> **Real and invented:** the code, the 2,417 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
 <a id="why-we-built-it"></a>
@@ -115,6 +115,15 @@ The only thing that changes is who reports the batch, and when.
 | Head office | Sees one store ticket | Gets a draft alert for all stores | Sees two store tickets |
 
 Food safety needs 2 stores. Every other problem needs 3, so card readers down at Evanston, Skokie and Rogers Park become an incident only with the third report.
+
+<a id="suspect-lots-and-recall-pack"></a>
+<h1 align="center"><b>Two reports, one cause: suspect lots and the recall pack</b></h1>
+
+**Suspect lots.** The app takes the stores that reported a food safety problem in the last 2 hours. It crosses them with every lot they hold or received by transfer. Lots that explain the most reports rank first. Ties go to the lot staff named, then to the rarer lot. For each lot it lists the stores that hold it but have not reported, so head office can warn them first. On the sample chain, beef BE-203, reported at Lincoln Park and Wrigleyville, ranks first. It is held at 34 stores, so 32 more stores are warned. [`src/domain/trace.js`](src/domain/trace.js)
+
+**Recall pack.** For one lot, the app builds Shipping and Receiving rows from finished store-to-store transfers, plus the stores that hold it. It downloads as a CSV whose columns follow the FSMA 204 shipping and receiving Key Data Elements (21 CFR 1.1340, 1.1345). Store-to-store moves count as shipping and receiving there (21 CFR 1.1310, "intracompany shipment"). FDA can ask for a sortable spreadsheet within 24 hours (21 CFR 1.1455(c)(3)(ii)). Every field is quoted and safe from spreadsheet formulas. Missing facts, such as the supplier or the traceability lot code source, are listed as gaps, not invented. Beef and chicken are not on FDA's Food Traceability List (USDA regulates them); leafy greens and tomatoes are, and the CSV says so. FDA will not enforce the rule before 20 July 2028. [`src/domain/recall.js`](src/domain/recall.js)
+
+Both are on the head office page. They are not deployed to the live site yet. Demo aid, not a compliance certification or legal advice.
 
 <a id="how-it-picks-the-store"></a>
 <h1 align="center"><b>How it picks the store</b></h1>
@@ -340,7 +349,7 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 The simple rules are what a phone call does: it reaches the nearest store, not the safest one. [`test/benchmark.test.js`](test/benchmark.test.js) checks these numbers on every push.
 
-**Tests.** 270 tests in 51 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks. They cover **92% of lines** and **88% of branches** in `src` (`npm run coverage`).
+**Tests.** 2,417 tests run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks. They cover **92% of lines** and **88% of branches** in `src` (`npm run coverage`).
 
 **Reading messages.** 70 invented manager messages, read first by the text rules alone and then by the full path the app uses: the text rules, and Gemini when something is missing. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --gemini`, add `--fresh` for the 20):
 
@@ -370,10 +379,11 @@ Gemini run on 22 December 2026 with a free key. Gemini also read the Spanish mes
 | 2 stores within 2 hours for food safety, 3 for other problems | a rule | `src/domain/problems.js`, `src/domain/incidents.js` |
 | 37 stores not asked, 33 on hold and 4 with nothing spare | calculated on the sample chain | `npm run story` |
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
+| Suspect lot BE-203 first, 32 more stores to warn | calculated on the sample chain | `src/domain/trace.js`, `test/trace.test.js` |
 | 45 of 50 and 13 of 20 messages read right by the rules alone, 48 of 50 and 18 of 20 with Gemini | measured on invented messages; the Gemini run needs your own key | `npm run accuracy`, `npm run accuracy -- --gemini`, add `--fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
 | Benchmark: 0 harmful picks in 1,000 requests, against 642 and 672 for two simple rules | measured on the sample chain | `npm run benchmark`, `test/benchmark.test.js` |
-| 270 tests | measured on every push | `npm test` |
+| 2,417 tests | measured on every push | `npm test` |
 | 92% line coverage, 88% branch coverage | measured | `npm run coverage` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
@@ -578,7 +588,7 @@ If this model is busy or its free limit is reached, the app tries `gemini-3.5-fl
 | [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
 | [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
-| [`test`](test) | 270 tests and in-memory helpers |
+| [`test`](test) | 2,417 tests and in-memory helpers |
 | [`docs`](docs) | [Architecture](docs/architecture.md), images, and [the README film](docs/film/README.md) |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 

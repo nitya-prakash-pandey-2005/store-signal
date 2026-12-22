@@ -15,8 +15,12 @@ import { STATUS } from './requests.js';
 
 export const lotKey = (itemKey, batch) => `${itemKey}|${batch}`;
 
-const receivedAt = (request) =>
-  request.history?.find((h) => h.status === STATUS.RECEIVED)?.at ?? request.updatedAt ?? null;
+const eventAt = (request, status) => request.history?.find((h) => h.status === status)?.at ?? null;
+
+const receivedAt = (request) => eventAt(request, STATUS.RECEIVED) ?? request.updatedAt ?? null;
+
+/** Sent but not yet confirmed: the lot is on the road to the receiving store. */
+const inTransit = (request) => request.status === STATUS.SENT;
 
 const wasReceived = (request) =>
   request.status === STATUS.RECEIVED || request.status === STATUS.RETURNED;
@@ -37,6 +41,8 @@ export function lotsByStore(stock, requests = []) {
   };
   for (const { storeId, items } of stock) {
     for (const [itemKey, entry] of Object.entries(items ?? {})) {
+      // An empty shelf no longer holds the lot, even if its last batch is remembered.
+      if (!(entry?.quantity > 0)) continue;
       for (const batch of batchesOf(entry)) add(storeId, itemKey, batch, 'stock');
     }
   }
@@ -86,11 +92,13 @@ export function suspectLots({ reports, stock, requests = [], now, windowMs = WIN
   }
 
   const chainSize = Math.max(byStore.size, 1);
-  const named = (itemKey) => open.filter((r) => r.itemKey === itemKey).length;
+  // Hints count stores, not reports, so one store filing three times is one hint.
+  const stores = (list) => new Set(list.map((r) => r.storeId)).size;
+  const named = (itemKey) => stores(open.filter((r) => r.itemKey === itemKey));
   // Batch codes repeat across items (chicken and cheese can both be CH-203),
   // so a batch hint only counts when the report also names the same item.
   const namedBatch = (itemKey, batch) =>
-    open.filter((r) => r.itemKey === itemKey && r.batch === batch).length;
+    stores(open.filter((r) => r.itemKey === itemKey && r.batch === batch));
 
   const suspects = [...holders.entries()]
     .map(([key, lot]) => {
@@ -142,14 +150,18 @@ export function traceLot({ itemKey, batch, stock, requests = [] }) {
   const byStore = lotsByStore(stock, requests);
   const stores = [...byStore].filter(([, lots]) => lots.has(key)).map(([storeId]) => storeId);
   const moves = requests
-    .filter((r) => wasReceived(r) && r.itemKey === itemKey && (r.batches ?? []).includes(batch))
+    .filter((r) => (wasReceived(r) || inTransit(r)) && r.itemKey === itemKey && (r.batches ?? []).includes(batch))
     .map((r) => ({
       transfer: r.issueKey ?? r.id,
       from: r.donorId,
       to: r.storeId,
       quantity: r.quantity,
-      at: receivedAt(r),
+      sentAt: eventAt(r, STATUS.SENT),
+      at: inTransit(r) ? null : receivedAt(r),
+      inTransit: inTransit(r),
     }))
-    .sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
-  return { lot: key, itemKey, batch, stores, moves };
+    .sort((a, b) => (a.sentAt ?? a.at ?? 0) - (b.sentAt ?? b.at ?? 0));
+  // Stores the lot is on its way to also need the warning.
+  const arriving = moves.filter((m) => m.inTransit && !stores.includes(m.to)).map((m) => m.to);
+  return { lot: key, itemKey, batch, stores: [...stores, ...new Set(arriving)], moves };
 }

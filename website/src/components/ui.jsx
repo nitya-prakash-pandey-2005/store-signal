@@ -24,7 +24,7 @@ export function Counter({ to, decimals = 0, prefix = '', suffix = '' }) {
     const c = animate(0, to, { duration: 1.4, ease: 'easeOut', onUpdate: setValue });
     return () => c.stop();
   }, [inView, to, reduce]);
-  return <span ref={ref}>{prefix}{value.toFixed(decimals)}{suffix}</span>;
+  return <span ref={ref}>{prefix}{Number(value.toFixed(decimals)).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</span>;
 }
 
 /** A muted looping clip that only plays while visible, with a poster frame. */

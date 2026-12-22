@@ -1,4 +1,5 @@
 import { findItem } from './catalogue.js';
+import { batchesOf } from './inventory.js';
 import { traceLot } from './trace.js';
 
 /**
@@ -28,7 +29,7 @@ export const COLUMNS = Object.freeze([
   'From Coordinates',
   'To Location',
   'To Coordinates',
-  'Date (mm/dd/yyyy)',
+  'Date (mm/dd/yyyy, UTC)',
   'Traceability Lot Code Source Reference',
   'Reference Document Type',
   'Reference Document Number',
@@ -65,13 +66,17 @@ export function fdaDate(at) {
   return `${pad(d.getUTCMonth() + 1)}/${pad(d.getUTCDate())}/${d.getUTCFullYear()}`;
 }
 
+/** Marks a value the app built from numbers (coordinates), so it is not treated as a formula. */
+export const raw = (text) => ({ raw: String(text) });
+
 /**
  * One CSV field. Every field is quoted, quotes are doubled, and a value that
  * a spreadsheet would run as a formula gets a leading apostrophe.
  */
 export function csvField(value) {
-  let text = value == null ? '' : String(value);
-  if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  const trusted = value !== null && typeof value === 'object' && typeof value.raw === 'string';
+  let text = trusted ? value.raw : value == null ? '' : String(value);
+  if (!trusted && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
 }
 
@@ -80,7 +85,7 @@ export const csvRow = (values) => values.map(csvField).join(',');
 export const toCsv = (columns, rows) => [csvRow(columns), ...rows.map(csvRow)].join('\r\n');
 
 const coordinates = (store) =>
-  store && Number.isFinite(store.lat) && Number.isFinite(store.lon) ? `${store.lat}, ${store.lon}` : '';
+  store && Number.isFinite(store.lat) && Number.isFinite(store.lon) ? raw(`${store.lat}, ${store.lon}`) : '';
 
 /**
  * Builds the recall pack for one lot from stock and finished transfers.
@@ -100,19 +105,26 @@ export function recallPack({ itemKey, batch, stock, requests = [], stores = [], 
   const ftl = ftlCategory(itemKey);
 
   const rows = trace.moves.flatMap((move) => {
-    const shared = [batch, move.quantity ?? '', unit, product, ftl];
+    const shared = [batch, String(move.quantity ?? ''), unit, product, ftl];
     const route = [place(move.from), coordinates(byId.get(move.from)), place(move.to), coordinates(byId.get(move.to))];
-    const tail = [fdaDate(move.at), '', 'Store Signal transfer', move.transfer ?? ''];
-    return [
-      ['Shipping', ...shared, ...route, ...tail],
-      ['Receiving', ...shared, ...route, ...tail],
-    ];
+    const tail = (at) => [fdaDate(at), '', 'Store Signal transfer', move.transfer ?? ''];
+    const shipping = ['Shipping', ...shared, ...route, ...tail(move.sentAt ?? move.at)];
+    // A lot still on the road has been shipped but not received yet.
+    return move.inTransit ? [shipping] : [shipping, ['Receiving', ...shared, ...route, ...tail(move.at)]];
   });
+
+  const onShelf = (id) => {
+    const entry = stock.find((s) => s.storeId === id)?.items?.[itemKey];
+    const batches = entry?.quantity > 0 ? batchesOf(entry) : [];
+    if (batches.length === 1 && batches[0] === batch) return entry.quantity;
+    if (batches.includes(batch)) return 'Mixed with other batches';
+    if (trace.moves.some((m) => m.inTransit && m.to === id)) return 'In transit';
+    return 'Not on shelf now';
+  };
 
   const holders = trace.stores.map((id) => {
     const store = byId.get(id);
-    const entry = stock.find((s) => s.storeId === id)?.items?.[itemKey];
-    return [place(id), store?.area ?? '', coordinates(store), batch, product, entry?.quantity ?? '', unit];
+    return [place(id), store?.area ?? '', coordinates(store), batch, product, onShelf(id), unit];
   });
 
   const gaps = [];

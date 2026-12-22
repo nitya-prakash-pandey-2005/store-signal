@@ -92,6 +92,13 @@ async function seed() {
   const loan = await ask('west-loop', 'grill', 1);
   for (const step of ['accept', 'send', 'confirmReceipt']) await transfers[step](loan.id, actor);
   const sour = { category: 'food-safety', itemKey: 'beef', batch: 'BE-201' };
+  // One finished beef transfer of the suspect lot, so the recall pack has
+  // shipping and receiving rows. It runs before the reports: a hold blocks sending.
+  await directory.updateStock('humboldt-park', 'beef', { quantity: 20, batch: sour.batch }, actor);
+  await directory.updateStock('wicker-park', 'beef', { quantity: 2, batch: sour.batch }, actor);
+  const beef = await ask('wicker-park', 'beef', 8);
+  if (beef.donorId !== 'humboldt-park') await transfers.assign(beef.id, 'humboldt-park', actor);
+  for (const step of ['accept', 'send', 'confirmReceipt']) await transfers[step](beef.id, actor);
   for (const storeId of ['wicker-park', 'bucktown', 'humboldt-park']) {
     await directory.updateStock(storeId, 'beef', { quantity: 9, batch: sour.batch }, actor);
     await incidents.reportProblem({ storeId, ...sour }, actor);

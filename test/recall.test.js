@@ -115,7 +115,7 @@ test('toCsv puts the header first and uses CRLF line endings', () => {
 });
 
 test('columns cover every receiving Key Data Element of 21 CFR 1.1345(a)', () => {
-  for (const kde of ['Traceability Lot Code', 'Quantity', 'Unit of Measure', 'Product Description', 'From Location', 'To Location', 'Date (mm/dd/yyyy)', 'Traceability Lot Code Source Reference', 'Reference Document Type', 'Reference Document Number']) {
+  for (const kde of ['Traceability Lot Code', 'Quantity', 'Unit of Measure', 'Product Description', 'From Location', 'To Location', 'Date (mm/dd/yyyy, UTC)', 'Traceability Lot Code Source Reference', 'Reference Document Type', 'Reference Document Number']) {
     assert.ok(COLUMNS.includes(kde), kde);
   }
   assert.ok(Object.isFrozen(COLUMNS));
@@ -164,7 +164,7 @@ test('every transfer gives one shipping and one receiving row', () => {
   assert.ok(!pack.gaps.some((g) => /No transfers/.test(g)));
 });
 
-for (const status of ['OPEN', 'WAITING_FOR_STORE', 'APPROVED', 'SENT', 'ESCALATED', 'CANCELLED']) {
+for (const status of ['OPEN', 'WAITING_FOR_STORE', 'APPROVED', 'ESCALATED', 'CANCELLED']) {
   test(`a ${status} transfer is not in the regulator file`, () => {
     const [a, b] = holdersOf('beef', 'BE-203');
     const pack = recallPack({ itemKey: 'beef', batch: 'BE-203', stock, requests: [transfer('9', a, b, DAY, { status })], stores });
@@ -226,4 +226,55 @@ test('the pack does not change its inputs', () => {
   const before = JSON.stringify({ stock, requests, stores });
   recallPack({ itemKey: 'beef', batch: 'BE-203', stock, requests, stores });
   assert.equal(JSON.stringify({ stock, requests, stores }), before);
+});
+
+test('a lot still in transit gives a shipping row with the send date, and no receiving row', () => {
+  const [a] = holdersOf('beef', 'BE-203');
+  const b = stores.find((s) => !holdersOf('beef', 'BE-203').includes(s.id)).id;
+  const sent = transfer('5', a, b, null, { status: 'SENT', history: [{ status: 'SENT', at: DAY * 2 }] });
+  const pack = recallPack({ itemKey: 'beef', batch: 'BE-203', stock, requests: [sent], stores });
+  assert.equal(pack.rows.length, 1);
+  assert.equal(pack.rows[0][0], 'Shipping');
+  assert.equal(pack.rows[0][10], fdaDate(DAY * 2));
+  assert.ok(pack.stores.includes(b), 'the store the lot is driving to must be warned');
+  const row = parseCsv(pack.holdersCsv).slice(1).find((r) => r[1] === stores.find((s) => s.id === b).area);
+  assert.equal(row[5], 'In transit');
+});
+
+test('shipping uses the send date and receiving uses the receipt date', () => {
+  const [a, b] = holdersOf('beef', 'BE-203');
+  const moved = transfer('6', a, b, DAY * 3, { history: [{ status: 'SENT', at: DAY }, { status: 'RECEIVED', at: DAY * 3 }] });
+  const [ship, receive] = recallPack({ itemKey: 'beef', batch: 'BE-203', stock, requests: [moved], stores }).rows;
+  assert.equal(ship[10], fdaDate(DAY));
+  assert.equal(receive[10], fdaDate(DAY * 3));
+});
+
+test('quantity on hand is per lot: a shelf mixing batches is not counted as this lot', () => {
+  const [a] = holdersOf('beef', 'BE-203');
+  const mixed = stock.map((s) => (s.storeId === a ? { ...s, items: { ...s.items, beef: { ...s.items.beef, batch: null, batches: ['BE-203', 'BE-201'] } } } : s));
+  const pack = recallPack({ itemKey: 'beef', batch: 'BE-203', stock: mixed, stores });
+  const row = parseCsv(pack.holdersCsv).slice(1).find((r) => r[1] === stores.find((s) => s.id === a).area);
+  assert.equal(row[5], 'Mixed with other batches');
+});
+
+test('an empty shelf does not count as holding the lot', () => {
+  const [a] = holdersOf('beef', 'BE-203');
+  const empty = stock.map((s) => (s.storeId === a ? { ...s, items: { ...s.items, beef: { ...s.items.beef, quantity: 0 } } } : s));
+  assert.ok(!recallPack({ itemKey: 'beef', batch: 'BE-203', stock: empty, stores }).stores.includes(a));
+});
+
+for (const [lat, lon] of [[-33.87, 151.21], [-23.55, -46.63], [51.5, -0.12]]) {
+  test(`real coordinates ${lat}, ${lon} are exported unchanged, not as a defused formula`, () => {
+    const [a, b] = holdersOf('beef', 'BE-203');
+    const far = stores.map((s) => (s.id === a ? { ...s, lat, lon } : s));
+    const rows = parseCsv(recallPack({ itemKey: 'beef', batch: 'BE-203', stock, requests: [transfer('7', a, b, DAY)], stores: far }).csv).slice(1);
+    assert.equal(rows[0][7], `${lat}, ${lon}`);
+  });
+}
+
+test('a forged {raw} object in transfer data cannot skip the formula guard', () => {
+  const [a, b] = holdersOf('beef', 'BE-203');
+  const forged = transfer('8', a, b, DAY, { quantity: { raw: '=1+1' } });
+  const rows = parseCsv(recallPack({ itemKey: 'beef', batch: 'BE-203', stock, requests: [forged], stores }).csv).slice(1);
+  assert.ok(!rows[0][2].startsWith('='));
 });

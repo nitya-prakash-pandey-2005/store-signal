@@ -89,6 +89,8 @@ This diagram is written in Mermaid, so GitHub draws it from the text. To change 
 | Folder | Job |
 | --- | --- |
 | `src/domain` | Rules with no Forge code, such as matching and safety holds |
+| `src/domain/trace.js` | Suspect lots: crosses recent food safety reports with lots held or received, ranks them and lists stores to warn |
+| `src/domain/recall.js` | Recall pack: shipping, receiving and holding rows for one lot as a formula-safe CSV, with gaps listed |
 | `src/services` | Complete flows that use the rules, storage and Jira |
 | `src/adapters` | Forge storage, the Jira REST API and Gemini |
 | `src/handlers` | Entry points for Rovo, triggers, the timer and the pages |
