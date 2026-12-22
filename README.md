@@ -11,7 +11,7 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-252_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-258_passing-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -33,7 +33,7 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > [!NOTE]
 > Built for Atlassian Codegeist 2026, Specialized Industries.
 > **Status: live.** Version 2 runs in production on Atlassian Forge since 22 December 2026, built from `main`, in Jira and Confluence with the Rovo agent. **[Install it on your site](https://developer.atlassian.com/console/install/422f3b60-a2d9-4a55-9fab-0a8e4567d95f?signature=AYABeA7yNJYcXs9krf%2BFClpmTxEAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBbQzG9DF%2F3Ya3AX7mdMYLAQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNidTCPqmDly%2FKf8QQIBEIA7A8HYzGWNo91AIL%2B6yNKQDmEn39e%2FM2L0OBOLfvjBq3eAK0RErNtusGMy%2BtkGfcOEavQ8yK2M8zw%2BU%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGHaswS6aFuT9yX9AL%2BbFxjAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMJAJ%2FBH9UhwCGPf6bAgEQgDue9VNCLKZz0pMVSaGyMy4LCyejgbcY8tufPNSrm%2B0lAN6yIYImWrKMLePvJ60g1ykAiuywHwoFx4ZYFgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAaCjmsJo3lc7rjMQXiwwTL4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyN5vgskpvQtGs8SrQCARCAO6GtNKRUo5MMuNGcSc720pbh0%2Bj1ANeb7w2e8XOIZ74vzscOI%2BXH%2F2xwYtCqblvLPmbCp96Mw9vc8E8UAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJ0ogwdQczuHHWTLdd%2BECH%2F%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADK66buX8kb%2FbcNavaJJvh6TwXpR62ru8Mc1X1jUdN6EXgJfspFUlt15%2F748%2B%2FDQ0ju0Mhp%2F9IreX9y1pBjC%2Bod35nE%3D&product=jira&product=confluence)** (Jira is required, Confluence is optional).
-> **Real and invented:** the code, the 252 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
+> **Real and invented:** the code, the 258 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
 <a id="why-we-built-it"></a>
@@ -264,6 +264,7 @@ Then open <http://localhost:5173>. To see the numbers of the story above, run `n
 | **Jira pages** | A head office page (Custom UI, React 18), a dashboard gadget and a ticket panel (UI Kit) |
 | **Rovo agent** | One agent, *Store Signal*, with 24 actions. Each action checks who is asking and which store they run |
 | **MCP** | `rovo:mcp` shares 8 of the actions with MCP clients, with the same checks |
+| **Jira workflow validator** | `jira:workflowValidator`: Jira itself refuses to close a food safety incident until every store has confirmed the alert, so no one can skip the rule from Jira |
 | **Confluence** | 15 company guides, linked from the right ticket, plus incident reviews and first week plans for new staff |
 
 > [!IMPORTANT]
@@ -286,7 +287,7 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 `test/story.test.js` checks the same numbers, so CI fails if a rule changes and this README does not.
 
-**Tests.** 252 tests in 47 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Tests.** 258 tests in 48 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
 
 **Reading messages.** 70 invented manager messages through the text rules, with no AI. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --fresh`):
 
@@ -319,7 +320,7 @@ The fresh 20 is the fairer number. Most misses end with a question to the manage
 | Old Town, 6 lb, 1.1 miles | calculated on the sample chain | `npm run story` |
 | 45 of 50 and 13 of 20 messages read right | measured on invented messages | `npm run accuracy`, `npm run accuracy -- --fresh` |
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
-| 252 tests | measured on every push | `npm test` |
+| 258 tests | measured on every push | `npm test` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
@@ -480,6 +481,7 @@ You also need the [Forge CLI](https://developer.atlassian.com/platform/forge/get
 4. In Jira, open **Apps > Store Signal** as a Jira admin. Choose the service project and a work type.
 5. Load the sample stores, or add your own under **Settings**.
 6. Run `forge install` again and choose Confluence. Then open **Settings** in the app, choose a Confluence space and click **Add guides**. Confluence is optional.
+7. Let Jira enforce the food safety rule: in the service project, open **Project settings > Workflows**, edit the workflow, select the transition to **Done**, choose **Add rule > Validate details** and pick **Store Signal: food safety alert confirmed**. Publish the workflow.
 
 <details>
 <summary><b>Settings for AI, Google Calendar and Meet</b></summary>
@@ -522,7 +524,7 @@ If this model is busy or its free limit is reached, the app tries `gemini-3.5-fl
 | [`static/dashboard`](static/dashboard) | Head office page, and an in-memory preview that is never deployed |
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
 | [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
-| [`test`](test) | 252 tests and in-memory helpers |
+| [`test`](test) | 258 tests and in-memory helpers |
 | [`docs`](docs) | [Architecture](docs/architecture.md), images, and [the README film](docs/film/README.md) |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 
@@ -607,6 +609,7 @@ flowchart TD
   N -->|yes| INC[Chain-wide incident<br/>with a draft alert]
   INC --> HQ{Head office<br/>reviews the alert}
   HQ -->|sends| ALL[Every open store must confirm]
+  ALL --> JG{{Jira workflow validator:<br/>Done is refused until<br/>every store confirmed}}
   ONE --> REP[Replacement asked<br/>from the nearest safe store]
   INC --> REP
   REP --> ST{The other store<br/>accepts?}
@@ -615,7 +618,7 @@ flowchart TD
   NEXT -.-> ST
   classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
   classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
-  class P,N core
+  class P,N,JG core
   class HQ,ST person
 ```
 
@@ -643,6 +646,7 @@ Any AI can be tricked by a clever message. So Store Signal never lets AI decide.
 | **4. Permissions from Jira** | A manager acts only for their own store. Only head office sends alerts | [`src/domain/policy.js`](src/domain/policy.js) |
 | **5. People approve** | AI cannot send an alert, accept a transfer or choose a candidate | [`test/security.test.js`](test/security.test.js) |
 | **6. Privacy layer** | Before anything goes to Gemini, phone numbers, emails, card numbers and Jira mentions of people are removed from the text, and GPS, camera and time data are removed from photos | [`src/domain/privacy.js`](src/domain/privacy.js), [`test/privacy.test.js`](test/privacy.test.js) |
+| **7. Jira enforces it too** | A Forge workflow validator runs inside Jira. A food safety incident, or a store report inside it, cannot be moved to Done, even by hand in Jira, until head office sent the alert and every store confirmed it | [`src/handlers/workflow.js`](src/handlers/workflow.js), [`test/workflow.test.js`](test/workflow.test.js) |
 
 **Red team test.** We attacked our own app the way a hacker would: 30 prompt injection messages, each run with the AI off, the AI fooled and the AI careful.
 
