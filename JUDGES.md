@@ -53,7 +53,7 @@ AI only reads photos, voice notes and unclear messages. Its answer must fit a fi
 - Brightfork Burgers, its stores, stock and costs are invented.
 - On 20 fresh messages, the text rules alone read 13 right. With Gemini, as the app runs, 18 of 20 were right and all 4 food safety messages were caught (22 December 2026, free key, some calls throttled). Real photos and voice notes from stores are not measured yet.
 - Stock comes from manual counts. A POS connection is on the roadmap, not in the app.
-- Suspect lots and the recall pack are tested but not deployed to the live site yet. The recall CSV is a demo aid, not a compliance certification or legal advice.
+- Suspect lots and the recall pack are live in the production app. The recall CSV is a demo aid, not a compliance certification or legal advice.
 - Photo and voice reading uses Gemini, outside Atlassian. Without a key, the app still understands simple messages and asks for anything missing.
 
 More detail: [README](README.md), [architecture](docs/architecture.md), [security](SECURITY.md).

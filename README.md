@@ -11,7 +11,7 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-3%2C315_passing-2E7D32) ![Coverage](https://img.shields.io/badge/coverage-92%25_lines-2E7D32)
+![Tests](https://img.shields.io/badge/tests-3%2C315_passing-2E7D32) ![Coverage](https://img.shields.io/badge/coverage-93%25_lines-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -123,7 +123,7 @@ Food safety needs 2 stores. Every other problem needs 3, so card readers down at
 
 **Recall pack.** For one lot, the app builds Shipping and Receiving rows from finished store-to-store transfers, plus the stores that hold it. It downloads as a CSV whose columns follow the FSMA 204 shipping and receiving Key Data Elements (21 CFR 1.1340, 1.1345). Store-to-store moves count as shipping and receiving there (21 CFR 1.1310, "intracompany shipment"). FDA can ask for a sortable spreadsheet within 24 hours (21 CFR 1.1455(c)(3)(ii)). Every field is quoted and safe from spreadsheet formulas. Missing facts, such as the supplier or the traceability lot code source, are listed as gaps, not invented. Beef and chicken are not on FDA's Food Traceability List (USDA regulates them); leafy greens and tomatoes are, and the CSV says so. FDA will not enforce the rule before 20 July 2028. [`src/domain/recall.js`](src/domain/recall.js)
 
-Both are on the head office page. They are not deployed to the live site yet. Demo aid, not a compliance certification or legal advice.
+Both are on the head office page of the production app. Demo aid, not a compliance certification or legal advice.
 
 <a id="how-it-picks-the-store"></a>
 <h1 align="center"><b>How it picks the store</b></h1>
@@ -349,7 +349,18 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 The simple rules are what a phone call does: it reaches the nearest store, not the safest one. [`test/benchmark.test.js`](test/benchmark.test.js) checks these numbers on every push.
 
-**Tests.** 3,315 tests run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks. They cover **92% of lines** and **88% of branches** in `src` (`npm run coverage`).
+**Tests.** 3,315 tests run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks. They cover **93% of lines** and **92% of branches** in `src` (`npm run coverage`).
+
+**We tried to break it.** Four kinds of test go past example cases:
+
+| Test | What it does | Result | Run it |
+| --- | --- | --- | --- |
+| Stateful fuzz | 300 seeds of random real service calls (reports, transfers, alerts, stock counts) by head office, the right manager, the wrong manager and strangers. After every step it checks that stock never goes negative, reservations match accepted transfers, a held batch is never sent, status only moves along allowed steps, and no one acts for a store they do not run | **16,246 calls, 875,739 checks, 0 broken** | `node --test test/fuzz.services.test.js` |
+| Red team, code | Spreadsheet formula injection, prototype pollution, flooding, injection in batch codes, spoofed users, hidden phone numbers and photo GPS | **553 attacks, 0 got through** | `node --test test/redteam.*.test.js` |
+| Mutation | Changes the code on purpose (`<` to `<=`, `&&` to `\|\|`, numbers off by one) and checks a test fails | **79 of 105 sampled changes caught (75%)** | `node scripts/mutation.mjs`, [`docs/mutation.md`](docs/mutation.md) |
+| Table-driven | Every status pair, every category threshold, every severity deadline, every sample lot | **2,154 of the 3,315 tests** | `npm test` |
+
+The fuzz and the reviews found eight real bugs before we submitted: four in transfers (a cancel or a decline racing an accept, reassigning an accepted transfer, and a send that failed half way) and four privacy gaps (WebP photos, photo links with extra parameters, a JPEG trick that hid GPS data, and phone numbers split by invisible characters). Each is fixed, with a test that failed on the old code.
 
 **Reading messages.** 70 invented manager messages, read first by the text rules alone and then by the full path the app uses: the text rules, and Gemini when something is missing. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --gemini`, add `--fresh` for the 20):
 
@@ -384,7 +395,10 @@ Gemini run on 22 December 2026 with a free key. Gemini also read the Spanish mes
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
 | Benchmark: 0 harmful picks in 1,000 requests, against 642 and 672 for two simple rules | measured on the sample chain | `npm run benchmark`, `test/benchmark.test.js` |
 | 3,315 tests | measured on every push | `npm test` |
-| 92% line coverage, 88% branch coverage | measured | `npm run coverage` |
+| 93% line coverage, 92% branch coverage | measured | `npm run coverage` |
+| Fuzz: 16,246 service calls, 875,739 checks, 0 broken | measured, same seeds every run | `node --test test/fuzz.services.test.js` |
+| 553 code attack tests, 0 got through | measured on attacks we wrote | `node --test test/redteam.*.test.js` |
+| Mutation: 79 of 105 sampled changes caught | measured | `node scripts/mutation.mjs` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 
@@ -813,4 +827,4 @@ Google Calendar is separate and optional. When a person connects it, the app sen
 | | About | GitHub |
 | --- | --- | --- |
 | Shivam Singh | Army Institute of Technology, Pune · 3rd year Mechanical Engineering · 6x hackathon winner · Trophy and medal for Best Innovation in Defence from the Chief of Army Staff · Co-founder and CTO of Quinckle | [@shivamait29-dot](https://github.com/shivamait29-dot) |
-| Nitya Prakash Pandey | IIT Madras · 2nd year BS in Data Science · AI engineering intern at Kaya AI · Software engineer intern at the Brain Center, IIT Madras · Finalist, Scaler × Wispr Flow hackathon · Top 5 globally, ICC × Ignyte Hackathon · Rank 5, Kaya AI IIT Hackathon | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
+| Nitya Prakash Pandey | IIT Madras · 2nd year BS in Data Science · AI engineering intern at Kaya AI · Software engineer intern at the Sudha Gopalakrishnan Brain Centre, IIT Madras, credited in Software & Visualization on [C-Stroke](https://c-stroke.humanbrain.in/), the first whole-brain, cell-resolution atlas of human ischemic stroke (~1.5 PB of imaging) · Finalist, Scaler × Wispr Flow hackathon · Top 5 globally, ICC × Ignyte Hackathon · Rank 5, Kaya AI IIT Hackathon | [@nitya-prakash-pandey-2005](https://github.com/nitya-prakash-pandey-2005) |
