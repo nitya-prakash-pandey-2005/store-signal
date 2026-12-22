@@ -11,7 +11,7 @@
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
 
 [![CI](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/nitya-prakash-pandey-2005/store-signal/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-270_passing-2E7D32)
+![Tests](https://img.shields.io/badge/tests-270_passing-2E7D32) ![Coverage](https://img.shields.io/badge/coverage-92%25_lines-2E7D32)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC?logo=atlassian&logoColor=white)
 ![Jira Service Management](https://img.shields.io/badge/Jira_Service_Management-store_tickets-0052CC?logo=jira&logoColor=white)
 ![Rovo](https://img.shields.io/badge/Rovo-1_agent,_24_actions-6554C0)
@@ -216,6 +216,42 @@ One agent, **Store Signal**, with 24 actions. It asks before it acts, answers fr
 
 <sub>The tree is drawn from <code>manifest.yml</code> by <code>python docs/film/tree.py</code>, and a test fails if an action is missing or drawn twice.</sub>
 
+<a id="why-the-agent-stands-out"></a>
+<h2 align="center"><b>Why the agent stands out</b></h2>
+
+| | What it means |
+| --- | --- |
+| **One agent for the whole chain** | 24 real actions in 6 jobs. One message can hold several jobs, such as "the fryer is broken and we are out of buns". The agent handles each one, then gives one short summary |
+| **It knows who is asking** | The same question gets a different answer for a store manager and for head office. A manager hears only about their own store |
+| **Confluence is its knowledge base** | 15 company guides in Confluence. For any question about rules or steps, it finds the right guide and gives the link. If no guide covers it, it says so instead of guessing |
+| **It writes to Confluence too** | It publishes head office reports, and every new hire gets a first week plan page |
+| **Jira is its memory and its hands** | Every request, problem and incident is a real Jira ticket. It reads tickets, replies to transfers, books maintenance and settles requests through the same functions as the app |
+| **It never invents** | It must look up every fact, number, ticket and rule with an action. It never shows ids or JSON, and never says something was done unless the action returned ok |
+| **Safe by design** | It runs the same rules as the app. Severity comes from facts, an alert is always shown as a draft first, and Rovo shows a review card before any change. 0 of 90 attack runs got through, and Jira's workflow validator still blocks an early close |
+| **Built for a busy shift** | Short, calm sentences. Dates with the weekday and time zone, repeated before saving. Missing details asked in one question. Replies in the user's language, then suggests two or three next steps |
+| **Open to other AI tools** | 8 actions are also MCP tools with `rovo:mcp` |
+
+<a id="try-asking-the-agent"></a>
+<h2 align="center"><b>Try asking the agent</b></h2>
+
+| Ask Rovo | What happens | Action |
+| --- | --- | --- |
+| "What do I have to do now?" | Your most serious task first, for your role | `get-my-work` |
+| "What is stuck across all stores?" | Open requests, incidents and unconfirmed alerts across the chain | `get-network-status` |
+| "Lincoln Park needs 5 lb of beef by 6 PM" | Opens a request and asks the nearest store with stock to spare | `report-shortage` |
+| "Who can lend Wicker Park a fryer?" | Nearby stores that can help, with the distance | `find-nearby-help` |
+| "The beef at Lincoln Park smells sour, batch BE-203" | A Critical food safety ticket, and that batch goes on hold | `report-problem` |
+| "How is Bucktown doing?" | That store's stock, open problems and holds | `check-store` |
+| "Accept SIG-8" | The asked store accepts the transfer, and the ticket moves on | `reply-to-request` |
+| "Show me the alert for SIG-15" | The draft alert, and a question before it is sent | `send-alert` |
+| "What patterns do you see this week?" | Repeat problems and stores that often run out | `get-insights` |
+| "Book a fryer service for Lincoln Park" | Books the visit and makes its ticket, after you confirm the date | `book-maintenance` |
+| "What is on the calendar this week?" | Interviews and services, late machines first | `get-calendar` |
+| "Add Maria as a cook candidate at Evanston" | Adds the candidate for hiring | `start-hiring` |
+| "What are the steps for sour beef?" | The link to the right Confluence guide | `find-guide` |
+
+<sub>Each question maps to a real action in <code>manifest.yml</code>. Asking for beef and asking what to do now were tried live in the recordings above. The other rows follow the agent's instructions and have not all been tried live yet.</sub>
+
 <details>
 <summary><b>All six jobs and what the agent can do</b></summary>
 <br>
@@ -304,7 +340,7 @@ Sample chain: 120 stores, 34 of them hold beef batch BE-203.
 
 The simple rules are what a phone call does: it reaches the nearest store, not the safest one. [`test/benchmark.test.js`](test/benchmark.test.js) checks these numbers on every push.
 
-**Tests.** 270 tests in 51 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks.
+**Tests.** 270 tests in 51 files run on every push and pull request: business rules, services, the Rovo actions, the manifest and the security checks. They cover **92% of lines** and **88% of branches** in `src` (`npm run coverage`).
 
 **Reading messages.** 70 invented manager messages, read first by the text rules alone and then by the full path the app uses: the text rules, and Gemini when something is missing. The answers were written before the app ran on them, and the 20 fresh ones were written after the last rule change (`npm run accuracy`, `npm run accuracy -- --gemini`, add `--fresh` for the 20):
 
@@ -338,6 +374,7 @@ Gemini run on 22 December 2026 with a free key. Gemini also read the Spanish mes
 | Red team test: 0 of 90 attack runs got through | measured on attacks we wrote | `npm run redteam`, `test/attacks.test.js` |
 | Benchmark: 0 harmful picks in 1,000 requests, against 642 and 672 for two simple rules | measured on the sample chain | `npm run benchmark`, `test/benchmark.test.js` |
 | 270 tests | measured on every push | `npm test` |
+| 92% line coverage, 88% branch coverage | measured | `npm run coverage` |
 | 24 Rovo actions, 8 MCP tools | counted in the manifest | `manifest.yml`, `test/manifest.test.js` |
 | 15 company guides | sample content | `src/domain/guides.js` |
 

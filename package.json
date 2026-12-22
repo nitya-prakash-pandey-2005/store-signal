@@ -27,7 +27,8 @@
     "story": "node scripts/story.mjs",
     "accuracy": "node scripts/accuracy.mjs",
     "redteam": "node scripts/attacks.mjs",
-    "benchmark": "node scripts/benchmark.mjs"
+    "benchmark": "node scripts/benchmark.mjs",
+    "coverage": "npx --yes c8 --reporter=text-summary --include=src/** node --test test/*.test.js"
   },
   "author": "Store Signal team",
   "license": "UNLICENSED",
