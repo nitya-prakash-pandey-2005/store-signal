@@ -23,4 +23,4 @@ Only the latest version on the `main` branch gets security fixes.
 - AI cannot accept a transfer, send an alert or choose a candidate. A person does that.
 - Keys and secrets are kept in Forge encrypted variables, never in the code.
 
-The README describes this in more detail, with the results of our prompt injection tests, in [Security and privacy](README.md#security-and-privacy).
+The README describes this in more detail, with the results of our prompt injection tests, in [Security](README.md#security-ai-can-be-fooled-the-app-cannot).
