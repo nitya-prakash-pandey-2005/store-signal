@@ -31,6 +31,37 @@ A Forge app for restaurant chains that run store support in Jira Service Managem
 > **Real and invented:** the code, the 238 tests and every number on this page are real, and each has a command to run it again. Brightfork Burgers, its 120 stores, its stock and the 70 test messages are invented for the demo.
 > **Pictures:** the screenshots come from the local preview, which runs the real services on the sample chain. The terminal is drawn from the real `npm run redteam` output. Tests fail if the story, reading or red team numbers drift.
 
+## What it looks like
+
+<img src="docs/images/phone.gif" alt="Store Signal on a phone, real screens playing inside a phone frame. 1: Open Store Signal, no form to fill in. 2: Tap Speak and say it, the voice note records. 3: The ticket fills itself in with severity, the steps to take and the nearest store with stock to share. 4: All open work by severity, critical first with its next step." width="100%">
+
+![Home page with critical work, every operation and a map of all 120 stores](docs/images/home.png)
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>Store map.</b> Pin colour shows how serious, dashed lines join stores with the same problem.<br><img src="docs/images/store-map.png" alt="Map of 120 stores around Chicago with a card about unsafe beef at two stores"></td>
+<td width="50%" valign="top"><b>Work queue.</b> All open work by severity, each with its next step.<br><img src="docs/images/work-queue.png" alt="Work queue grouped into critical, high, medium and low, next to a live map of the stores"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Store details.</b> Beef on a safety hold cannot be shared.<br><img src="docs/images/store.png" alt="Stock table of one store with beef on a safety hold"></td>
+<td width="50%" valign="top"><b>Chain-wide alert.</b> Head office edits the draft, then every store confirms.<br><img src="docs/images/alert.png" alt="A sent alert that names the beef batch and counts the stores that confirmed"></td>
+</tr>
+</table>
+
+<details>
+<summary><b>More screens</b>: hiring, calendar</summary>
+<br>
+
+<table>
+<tr>
+<td width="50%" valign="top"><b>Hiring.</b> Three safety and document tasks must be done before anyone is ready to work.<br><img src="docs/images/hiring.png" alt="Hiring board with the stages new, interview planned, onboarding and ready to work"></td>
+<td width="50%" valign="top"><b>Calendar.</b> Interviews and service visits, late machines first.<br><img src="docs/images/calendar.png" alt="Calendar with a fryer service, an interview and a list of machines that need a service"></td>
+</tr>
+</table>
+
+The map is drawn by the app itself, so it needs no map service and sends no data. Roads, water and land come from [Natural Earth](https://www.naturalearthdata.com/) and the US Census Bureau, both public domain.
+</details>
+
 ## Same report, three outcomes
 
 The only thing that changes is who reports the batch, and when.
@@ -44,6 +75,23 @@ The only thing that changes is who reports the batch, and when.
 | Head office | Sees one store ticket | Gets a draft alert for all stores | Sees two store tickets |
 
 Food safety needs 2 stores. Every other problem needs 3, so card readers down at Evanston, Skokie and Rogers Park become an incident only with the third report.
+
+## How it picks the store
+
+| Step | Lincoln Park needs beef | Rule |
+| --- | --- | --- |
+| How much | 6 lb, the store's usual minimum | [`requestReplacement`](src/services/incidents.js) |
+| Stores in the chain | 119 others | [`rankDonors`](src/domain/matching.js) |
+| On a safety hold | 33 skipped, they hold BE-203 | [`exclusionReason`](src/domain/matching.js) |
+| Nothing spare | 4 skipped, giving would put them under their own minimum | [`spareQuantity`](src/domain/matching.js) |
+| Order | Stores that cover the full amount first, then the nearest | [`rankDonors`](src/domain/matching.js) |
+| **Asked** | **Old Town: 6 lb spare, 1.1 miles away, batch BE-201** | |
+
+Three rules keep it fair:
+
+- **A louder message does not get a higher level.** Severity comes from the type of problem, not from the words.
+- **Unsafe stock is never shared.** A store with the batch on hold is skipped, and open transfers of that batch move to a safe store.
+- **No store gives away what it needs.** Only stock above the store's own minimum can be shared.
 
 ## The agent in Rovo
 
@@ -75,162 +123,6 @@ The agent answers questions from the company guides in Confluence and gives the 
 Eight of the 24 actions are also MCP tools, so other AI assistants can find help, read guides, check the calendar and report work.
 
 </details>
-
-## How it picks the store
-
-| Step | Lincoln Park needs beef | Rule |
-| --- | --- | --- |
-| How much | 6 lb, the store's usual minimum | [`requestReplacement`](src/services/incidents.js) |
-| Stores in the chain | 119 others | [`rankDonors`](src/domain/matching.js) |
-| On a safety hold | 33 skipped, they hold BE-203 | [`exclusionReason`](src/domain/matching.js) |
-| Nothing spare | 4 skipped, giving would put them under their own minimum | [`spareQuantity`](src/domain/matching.js) |
-| Order | Stores that cover the full amount first, then the nearest | [`rankDonors`](src/domain/matching.js) |
-| **Asked** | **Old Town: 6 lb spare, 1.1 miles away, batch BE-201** | |
-
-Three rules keep it fair:
-
-- **A louder message does not get a higher level.** Severity comes from the type of problem, not from the words.
-- **Unsafe stock is never shared.** A store with the batch on hold is skipped, and open transfers of that batch move to a safe store.
-- **No store gives away what it needs.** Only stock above the store's own minimum can be shared.
-
-## Try it in 3 minutes
-
-**On Jira**, once Store Signal is installed:
-
-1. Open **Apps > Store Signal** as a Jira admin, choose the service project, tick **Load the sample network** and click **Finish setup**.
-2. On a phone, open the app, choose **Lincoln Park** and tap **Take a photo** or **Speak**. The ticket fills itself in.
-3. Report sour beef with batch `BE-203` at **Lincoln Park** and **Wrigleyville**. The home page shows one chain-wide incident.
-4. Open the incident, check the draft alert and send it. Every open store has to confirm it.
-5. Ask the Rovo agent **Store Signal**: `Lincoln Park needs 5 lb of beef by 6 PM`.
-
-**Without Jira**, the local preview runs the same services on the sample chain:
-
-```sh
-npm install && npm --prefix static/dashboard install && npm --prefix static/dashboard run dev
-```
-
-Then open <http://localhost:5173>. To see the numbers of the story above, run `npm run story`.
-
-## What it looks like
-
-![Home page with critical work, every operation and a map of all 120 stores](docs/images/home.png)
-
-<table>
-<tr>
-<td width="50%" valign="top"><b>Store map.</b> Pin colour shows how serious, dashed lines join stores with the same problem.<br><img src="docs/images/store-map.png" alt="Map of 120 stores around Chicago with a card about unsafe beef at two stores"></td>
-<td width="50%" valign="top"><b>Work queue.</b> All open work by severity, each with its next step.<br><img src="docs/images/work-queue.png" alt="Work queue grouped into critical, high, medium and low, next to a live map of the stores"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>Store details.</b> Beef on a safety hold cannot be shared.<br><img src="docs/images/store.png" alt="Stock table of one store with beef on a safety hold"></td>
-<td width="50%" valign="top"><b>Chain-wide alert.</b> Head office edits the draft, then every store confirms.<br><img src="docs/images/alert.png" alt="A sent alert that names the beef batch and counts the stores that confirmed"></td>
-</tr>
-</table>
-
-**Report with one tap.** A photo or a voice note becomes a ticket. If something is unclear, the app asks for only that.
-
-<img src="docs/images/quick-report.png" alt="Three phone screens: the report buttons, a voice note being recorded, and the finished ticket with next steps" width="100%">
-
-<details>
-<summary><b>More screens</b>: hiring, calendar, phone</summary>
-<br>
-
-<table>
-<tr>
-<td width="50%" valign="top"><b>Hiring.</b> Three safety and document tasks must be done before anyone is ready to work.<br><img src="docs/images/hiring.png" alt="Hiring board with the stages new, interview planned, onboarding and ready to work"></td>
-<td width="50%" valign="top"><b>Calendar.</b> Interviews and service visits, late machines first.<br><img src="docs/images/calendar.png" alt="Calendar with a fryer service, an interview and a list of machines that need a service"></td>
-</tr>
-</table>
-
-<img src="docs/images/mobile.png" alt="Home page and work queue on a phone" width="520">
-
-The map is drawn by the app itself, so it needs no map service and sends no data. Roads, water and land come from [Natural Earth](https://www.naturalearthdata.com/) and the US Census Bureau, both public domain.
-</details>
-
-## Architecture
-
-Every decision goes through the same rules, whoever asks: a ticket, the head office page, the Rovo agent or an MCP client. AI may only read.
-
-```mermaid
-flowchart LR
-  subgraph Jira["Jira Service Management"]
-    TK[Store ticket<br/>portal, email or app]
-    HO[Head office page]
-    GP[Gadget and<br/>ticket panel]
-    CK[5 minute check<br/>scheduled trigger]
-  end
-  subgraph Agents
-    RV[Rovo agent<br/>24 actions]
-    MCP[MCP tools<br/>8 of the actions]
-  end
-  TK --> Q[Queue<br/>ticket reader]
-  Q --> RD[Gemini reads<br/>photo and voice<br/>optional]
-  RD --> CL[Fixed answer list<br/>every value checked]
-  CL --> SV[Services<br/>one flow each]
-  Q --> SV
-  HO & GP & CK & RV & MCP --> SV
-  SV --> R{{Rules in code<br/>severity, safety holds,<br/>incidents, which store,<br/>who may act}}
-  KV[(Forge storage<br/>version check<br/>on every write)] <--> SV
-  R --> OUT1[Ticket filled in,<br/>priority and due time]
-  R --> OUT2[Draft alert<br/>head office sends]
-  R --> OUT3[Store asked<br/>store accepts]
-  R --> OUT4[Guide from<br/>Confluence]
-  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
-  classDef ai fill:#F3E8FF,stroke:#7C3AED,color:#3B0764,stroke-dasharray:5 4
-  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
-  class R core
-  class RD ai
-  class OUT2,OUT3 person
-```
-
-<sub>Rust: where every decision is made. Purple dashed: AI, outside Atlassian, used only with a Gemini key. Green: a person has to act before anything reaches other stores.</sub>
-
-## Where a person must say yes
-
-The rules do the sorting. People make the moves that reach other stores. This is the path of one report:
-
-```mermaid
-flowchart TD
-  A([Report from a store]) --> P{{Rules: problem type,<br/>item, batch}}
-  P --> S[Severity from the table,<br/>not from the words]
-  P --> H[Safety hold on the batch:<br/>those stores cannot share it]
-  P --> N{{Same batch at another store<br/>within 2 hours?}}
-  N -->|no| ONE[One store ticket]
-  N -->|yes| INC[Chain-wide incident<br/>with a draft alert]
-  INC --> HQ{Head office<br/>reviews the alert}
-  HQ -->|sends| ALL[Every open store must confirm]
-  ONE --> REP[Replacement asked<br/>from the nearest safe store]
-  INC --> REP
-  REP --> ST{The other store<br/>accepts?}
-  ST -->|yes| RES[Stock reserved]
-  ST -->|no or no reply| NEXT[Next store asked]
-  NEXT -.-> ST
-  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
-  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
-  class P,N core
-  class HQ,ST person
-```
-
-The code has four layers. The domain rules import nothing from the other three, so they are easy to read and test.
-
-| Layer | Folder | Job |
-| --- | --- | --- |
-| Handlers | `src/handlers` | Receive events, Rovo actions, page calls and the timer |
-| Services | `src/services` | Run one complete flow, such as a transfer or an incident |
-| Domain | `src/domain` | Hold every business rule, with no Forge code |
-| Adapters | `src/adapters` | Talk to Forge storage, Jira and Gemini |
-
-`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site. The full diagram, with every service and adapter: [docs/architecture.md](docs/architecture.md).
-
-## What runs on Atlassian
-
-| Platform piece | What Store Signal does with it |
-| --- | --- |
-| **Forge** | The whole app on Node.js 22: triggers for new tickets and replies, a queue that reads photos and voice notes, a scheduled trigger every 5 minutes, and the custom entity store |
-| **Jira Service Management** | Every store problem is a ticket in a service project. The app fills it in, sets the priority and due time, links tickets into one incident and closes them when solved |
-| **Jira pages** | A head office page (Custom UI, React 18), a dashboard gadget and a ticket panel (UI Kit) |
-| **Rovo agent** | One agent, *Store Signal*, with 24 actions. Each action checks who is asking and which store they run |
-| **MCP** | `rovo:mcp` shares 8 of the actions with MCP clients, with the same checks |
-| **Confluence** | 15 company guides, linked from the right ticket, plus incident reviews and first week plans for new staff |
 
 ## Security: AI can be fooled, the app cannot
 
@@ -330,6 +222,110 @@ Nothing is sent to Google until you add a Gemini API key. After that, a ticket w
 Google Calendar is separate and optional. When a person connects it, the app sends the title, time, store and ticket number of an event, and the candidate's email if someone enters it. The app does not save that email. Forge keeps the Google sign-in.
 
 </details>
+
+## Try it in 3 minutes
+
+**On Jira**, once Store Signal is installed:
+
+1. Open **Apps > Store Signal** as a Jira admin, choose the service project, tick **Load the sample network** and click **Finish setup**.
+2. On a phone, open the app, choose **Lincoln Park** and tap **Take a photo** or **Speak**. The ticket fills itself in.
+3. Report sour beef with batch `BE-203` at **Lincoln Park** and **Wrigleyville**. The home page shows one chain-wide incident.
+4. Open the incident, check the draft alert and send it. Every open store has to confirm it.
+5. Ask the Rovo agent **Store Signal**: `Lincoln Park needs 5 lb of beef by 6 PM`.
+
+**Without Jira**, the local preview runs the same services on the sample chain:
+
+```sh
+npm install && npm --prefix static/dashboard install && npm --prefix static/dashboard run dev
+```
+
+Then open <http://localhost:5173>. To see the numbers of the story above, run `npm run story`.
+
+## Architecture
+
+Every decision goes through the same rules, whoever asks: a ticket, the head office page, the Rovo agent or an MCP client. AI may only read.
+
+```mermaid
+flowchart LR
+  subgraph Jira["Jira Service Management"]
+    TK[Store ticket<br/>portal, email or app]
+    HO[Head office page]
+    GP[Gadget and<br/>ticket panel]
+    CK[5 minute check<br/>scheduled trigger]
+  end
+  subgraph Agents
+    RV[Rovo agent<br/>24 actions]
+    MCP[MCP tools<br/>8 of the actions]
+  end
+  TK --> Q[Queue<br/>ticket reader]
+  Q --> RD[Gemini reads<br/>photo and voice<br/>optional]
+  RD --> CL[Fixed answer list<br/>every value checked]
+  CL --> SV[Services<br/>one flow each]
+  Q --> SV
+  HO & GP & CK & RV & MCP --> SV
+  SV --> R{{Rules in code<br/>severity, safety holds,<br/>incidents, which store,<br/>who may act}}
+  KV[(Forge storage<br/>version check<br/>on every write)] <--> SV
+  R --> OUT1[Ticket filled in,<br/>priority and due time]
+  R --> OUT2[Draft alert<br/>head office sends]
+  R --> OUT3[Store asked<br/>store accepts]
+  R --> OUT4[Guide from<br/>Confluence]
+  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+  classDef ai fill:#F3E8FF,stroke:#7C3AED,color:#3B0764,stroke-dasharray:5 4
+  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20
+  class R core
+  class RD ai
+  class OUT2,OUT3 person
+```
+
+<sub>Rust: where every decision is made. Purple dashed: AI, outside Atlassian, used only with a Gemini key. Green: a person has to act before anything reaches other stores.</sub>
+
+## Where a person must say yes
+
+The rules do the sorting. People make the moves that reach other stores. This is the path of one report:
+
+```mermaid
+flowchart TD
+  A([Report from a store]) --> P{{Rules: problem type,<br/>item, batch}}
+  P --> S[Severity from the table,<br/>not from the words]
+  P --> H[Safety hold on the batch:<br/>those stores cannot share it]
+  P --> N{{Same batch at another store<br/>within 2 hours?}}
+  N -->|no| ONE[One store ticket]
+  N -->|yes| INC[Chain-wide incident<br/>with a draft alert]
+  INC --> HQ{Head office<br/>reviews the alert}
+  HQ -->|sends| ALL[Every open store must confirm]
+  ONE --> REP[Replacement asked<br/>from the nearest safe store]
+  INC --> REP
+  REP --> ST{The other store<br/>accepts?}
+  ST -->|yes| RES[Stock reserved]
+  ST -->|no or no reply| NEXT[Next store asked]
+  NEXT -.-> ST
+  classDef core fill:#9A3412,stroke:#7C2D12,color:#FFFFFF,stroke-width:2px
+  classDef person fill:#E8F5E9,stroke:#2E7D32,color:#1B5E20,stroke-width:2px
+  class P,N core
+  class HQ,ST person
+```
+
+The code has four layers. The domain rules import nothing from the other three, so they are easy to read and test.
+
+| Layer | Folder | Job |
+| --- | --- | --- |
+| Handlers | `src/handlers` | Receive events, Rovo actions, page calls and the timer |
+| Services | `src/services` | Run one complete flow, such as a transfer or an incident |
+| Domain | `src/domain` | Hold every business rule, with no Forge code |
+| Adapters | `src/adapters` | Talk to Forge storage, Jira and Gemini |
+
+`src/container.js` connects the layers. Tests and the local preview use the same services with in-memory storage, so most of the app can be tested without a Jira site. The full diagram, with every service and adapter: [docs/architecture.md](docs/architecture.md).
+
+## What runs on Atlassian
+
+| Platform piece | What Store Signal does with it |
+| --- | --- |
+| **Forge** | The whole app on Node.js 22: triggers for new tickets and replies, a queue that reads photos and voice notes, a scheduled trigger every 5 minutes, and the custom entity store |
+| **Jira Service Management** | Every store problem is a ticket in a service project. The app fills it in, sets the priority and due time, links tickets into one incident and closes them when solved |
+| **Jira pages** | A head office page (Custom UI, React 18), a dashboard gadget and a ticket panel (UI Kit) |
+| **Rovo agent** | One agent, *Store Signal*, with 24 actions. Each action checks who is asking and which store they run |
+| **MCP** | `rovo:mcp` shares 8 of the actions with MCP clients, with the same checks |
+| **Confluence** | 15 company guides, linked from the right ticket, plus incident reviews and first week plans for new staff |
 
 ## Measured
 
