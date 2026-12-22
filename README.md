@@ -1,12 +1,10 @@
 <div align="center">
 
-<img src="static/icons/store-signal.svg" alt="Store Signal logo" width="72">
+<img src="docs/images/hero.gif" alt="Store Signal. Quick cuts of the app: the store map, a Critical sour beef report at Lincoln Park, the one tap report, and Old Town found with 6 lb, 1.1 miles away. A wall of screens folds into the three dots of the Store Signal logo, a signal pulses out, and the name appears with screens moving above and below it." width="752">
 
 # Store Signal
 
 **One store's problem, every store's signal.** Store support for restaurant chains, inside Jira.
-
-<img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
 
 [![CI](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/shivamait29-dot/store-signal/actions/workflows/ci.yml)
 ![Tests](https://img.shields.io/badge/tests-238_passing-2E7D32)
@@ -121,6 +119,8 @@ Think of a burger chain with 120 stores. One store runs out of beef at 5 PM. Ano
 The help and the warning signs are already in the chain. They are just not connected. Store Signal connects them, and uses Jira as the place where all of this work is tracked.
 
 ## One example from start to finish
+
+<img src="docs/images/demo.gif" alt="Animation: Lincoln Park and Wrigleyville report the same bad beef batch, Store Signal finds the pattern, warns all 120 stores, and Old Town sends 6 lb of beef" width="100%">
 
 1. A cook opens Store Signal on a phone, taps **Take a photo**, and sends a photo of green beef and its label.
 2. Store Signal reads the photo and fills in the ticket: food safety, beef, batch BE-203, Critical.
@@ -340,7 +340,7 @@ The code has four layers. The domain rules import nothing from the other three, 
 | [`bench`](bench) | 50 manager messages and 20 fresh ones, with their right answers |
 | [`scripts`](scripts) | `story`, `accuracy` and `redteam`: the numbers in this README, and the terminal picture |
 | [`test`](test) | 238 tests and in-memory helpers |
-| [`docs`](docs) | [Architecture](docs/architecture.md) and images |
+| [`docs`](docs) | [Architecture](docs/architecture.md), images, and [the README film](docs/film/README.md) |
 | [`manifest.yml`](manifest.yml) | Forge modules and permissions |
 
 ## How the main parts work
